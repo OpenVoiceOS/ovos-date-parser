@@ -200,8 +200,6 @@ class TestKabRelativeOffsets(unittest.TestCase):
         self.assertIsNone(extract_datetime("10 n tesdidin", "kab",
                                            anchorDate=OFFSET_ANCHOR))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/992")
     def test_a_compound_cardinal_is_not_split_by_a_clock_hour(self):
         """"mraw d yiwen" is eleven, and extract_duration reads "mraw d
         yiwen n tesdidin" as 660 seconds. Reading "d yiwen" as the

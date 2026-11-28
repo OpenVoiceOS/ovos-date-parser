@@ -120,13 +120,9 @@ class TestLastDayOfMonth(unittest.TestCase):
     def test_this_month(self):
         self.assertEqual(parse("the last day of this month")[0], at(2026, 10, 31))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1034")
     def test_of_february(self):
         self.assertEqual(parse("the last day of february")[0], at(2027, 2, 28))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1034")
     def test_of_a_leap_february(self):
         anchor = datetime(2027, 10, 17, 12, 0, tzinfo=TZ)
         self.assertEqual(parse("the last day of february", anchor)[0],

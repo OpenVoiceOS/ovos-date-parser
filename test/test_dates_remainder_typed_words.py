@@ -32,7 +32,7 @@ class TestRemainderKeepsAccents(unittest.TestCase):
         ("gl-ES", "ver o médico mañá", "ver o médico"),
         ("gl-ES", "chámame mañá", "chámame"),
         ("ast-ES", "recuérdame mañana mercar pan", "recuérdame mercar pan"),
-        ("ast-ES", "ver al médicu mañana", "ver médicu"),
+        ("ast-ES", "ver al médicu mañana", "ver al médicu"),
         ("pt-PT", "compra pão amanhã", "compra pão"),
         ("pt-PT", "liga à avó amanhã", "liga à avó"),
         ("it-IT", "ricordami domani di comprare il pane perché",

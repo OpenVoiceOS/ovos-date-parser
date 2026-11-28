@@ -12,8 +12,6 @@ import pytest
 
 from ovos_date_parser import extract_datetime
 
-TWELVE_AT_NIGHT = "https://github.com/TigreGotico/chronologia/issues/1002"
-HOUR_WITH_DAYPART = "https://github.com/TigreGotico/chronologia/issues/1002"
 
 DAY = datetime(2026, 10, 23)
 ANCHORS = [
@@ -204,7 +202,6 @@ def end_of_day(anchor, days=1, minute=0):
 
 # "12 tonight" is 00:MM at the end of the anchor's day: "tonight" is the
 # night of the anchor's own day (ruling 10), even when said at 00:00:30.
-@pytest.mark.xfail(strict=True, reason=TWELVE_AT_NIGHT)
 @pytest.mark.parametrize("text,anchor,expected", [
     *(row for text, minute in (("at 12 tonight", 0),
                                ("at 12:30 tonight", 30),
@@ -223,7 +220,6 @@ def test_twelve_tonight_is_the_midnight_that_ends_the_day(text, anchor,
     assert got[1] == ""
 
 
-@pytest.mark.xfail(strict=True, reason=HOUR_WITH_DAYPART)
 def test_tonight_at_eleven_is_unchanged():
     got = extract_datetime("at 11 tonight", lang="en-US",
                            anchorDate=datetime(2026, 10, 23, 15, 0))
@@ -239,7 +235,6 @@ NAMED_DAY_ANCHORS = [datetime(2026, 10, 23, 0, 0, 30),
 
 
 # With a named day, "12 tonight" is the midnight that ends that day.
-@pytest.mark.xfail(strict=True, reason=TWELVE_AT_NIGHT)
 @pytest.mark.parametrize("text,anchor,expected", [
     *(row for text, days in (("at 12 tonight today", 1),
                              # 2026-10-23 is a Friday

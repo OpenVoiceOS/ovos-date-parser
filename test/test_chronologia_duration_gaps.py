@@ -50,8 +50,6 @@ ROWS = [
     # a unit the locale does not know
     gap(1211, "kab", "tlatin tasint", timedelta(seconds=30)),
     # a compound number
-    gap(1210, "kab", "mraw d yiwen n tesdidin", timedelta(minutes=11)),
-    gap(1210, "kab", "mraw d sin n tesdidin", timedelta(minutes=12)),
     gap(1210, "kab", "ɛecrin d yiwen n tesdidin", timedelta(minutes=21)),
     gap(1239, "kab", "sin mraw n tesdidin", timedelta(minutes=12)),
     # the dual and the count written after the unit
@@ -68,11 +66,17 @@ ROWS = [
         timedelta(hours=2, minutes=15), "hämta mig om"),
     gap(1240, "sv", "två timmar och en halvtimme",
         timedelta(hours=2, minutes=30)),
+]
+
+
+READ_ROWS = [
+    # a compound number
+    ("kab", "mraw d yiwen n tesdidin", timedelta(minutes=11), ""),
+    ("kab", "mraw d sin n tesdidin", timedelta(minutes=12), ""),
     # "the hour" is no count
-    gap(1206, "nl", "vijf minuten na het uur", timedelta(minutes=5),
-        "na het uur"),
-    gap(1237, "en", "five minutes past the hour", timedelta(minutes=5),
-        "past the hour"),
+    ("nl", "vijf minuten na het uur", timedelta(minutes=5), "na het uur"),
+    ("en", "five minutes past the hour", timedelta(minutes=5),
+     "past the hour"),
 ]
 
 
@@ -84,6 +88,11 @@ def now(monkeypatch):
 @pytest.mark.parametrize("lang,text,duration,remainder", ROWS)
 def test_a_length_chronologia_does_not_read_yet(lang, text, duration,
                                                 remainder):
+    assert extract_duration(text, lang) == (duration, remainder)
+
+
+@pytest.mark.parametrize("lang,text,duration,remainder", READ_ROWS)
+def test_a_length_chronologia_reads(lang, text, duration, remainder):
     assert extract_duration(text, lang) == (duration, remainder)
 
 

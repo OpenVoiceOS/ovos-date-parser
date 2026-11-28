@@ -27,8 +27,6 @@ class TestExtractDatetimeEN(unittest.TestCase):
         self._assert_dt("meeting on June 15 at three in the afternoon",
                         "2018-06-15 15:00:00")
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1002")
     def test_an_hour_before_tonight(self):
         self._assert_dt("eight tonight", "2017-06-27 20:00:00")
 

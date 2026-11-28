@@ -303,11 +303,8 @@ class TestExtractDuration(unittest.TestCase):
         "2017-06-27 20:30:00", "setze den frisörtermin auf",
         marks=pytest.mark.xfail(
             strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1002")),
-    pytest.param(
-        "setze den frisörtermin in 5 tagen um halb 10",
-        "2017-07-02 09:30:00", "setze den frisörtermin",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1034")),
+    ("setze den frisörtermin in 5 tagen um halb 10",
+     "2017-07-02 09:30:00", "setze den frisörtermin"),
     pytest.param(
         "setze den frisörtermin auf 5 tage von heute",
         "2017-07-02 00:00:00", "setze den frisörtermin auf",

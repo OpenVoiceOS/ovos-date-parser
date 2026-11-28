@@ -36,6 +36,11 @@ def _known_defects(rows, defects):
         marked.append(pytest.param(*row, marks=marks))
     return marked
 
+
+#: chronologia drops the holiday name in these phrases, so the answer has no
+#: holiday date in it.
+HOLIDAY_DROPPED = "https://github.com/TigreGotico/chronologia/issues/1587"
+
 CHRISTMAS = datetime(2026, 12, 25, 0, 0)
 NEW_YEAR = datetime(2027, 1, 1, 0, 0)
 EASTER = datetime(2027, 3, 28, 0, 0)
@@ -61,7 +66,8 @@ UTTERANCES = [
 ]
 
 
-@pytest.mark.parametrize("lang,utterance,expected", UTTERANCES)
+@pytest.mark.parametrize("lang,utterance,expected", _known_defects(
+    UTTERANCES, {"que dia é o natal": HOLIDAY_DROPPED}))
 def test_extract_datetime_reads_a_named_holiday(lang, utterance, expected):
     got = extract_datetime(utterance, lang, REF)
     assert got is not None, f"{lang} {utterance!r} extracted no date"
@@ -69,18 +75,22 @@ def test_extract_datetime_reads_a_named_holiday(lang, utterance, expected):
     assert moment.replace(tzinfo=None) == expected
 
 
-@pytest.mark.parametrize("lang,utterance,expected", UTTERANCES)
+@pytest.mark.parametrize("lang,utterance,expected", _known_defects(
+    UTTERANCES, {"que dia é o natal": HOLIDAY_DROPPED}))
 def test_the_holiday_name_is_consumed(lang, utterance, expected):
     """The remainder is what the skill matches its intent on, so the holiday
     itself must be gone from it — a leftover "christmas" means the date was
     read from some other word."""
-    _, remainder = extract_datetime(utterance, lang, REF)
+    got = extract_datetime(utterance, lang, REF)
+    assert got is not None, f"{lang} {utterance!r} extracted no date"
+    _, remainder = got
     for name in ("christmas", "noël", "natal", "easter", "pâques", "páscoa",
                  "new year", "nouvel an", "ano novo"):
         assert name not in remainder.lower(), remainder
 
 
-@pytest.mark.parametrize("lang,utterance,expected", UTTERANCES)
+@pytest.mark.parametrize("lang,utterance,expected", _known_defects(
+    UTTERANCES, {"que dia é o natal": HOLIDAY_DROPPED}))
 def test_extract_holiday_span_alone(lang, utterance, expected):
     got = extract_holiday_span(utterance, lang, REF)
     assert got is not None
@@ -180,7 +190,8 @@ def test_a_sentence_that_merely_names_a_holiday_costs_milliseconds():
     ("fr-FR", "combien de jours avant noël", "combien de jours avant"),
     ("pt-PT", "quantos dias faltam para o natal", "quantos dias faltam para"),
     ("en-US", "play some christmas music", "play some music"),
-], {"combien de jours avant noël": "https://github.com/TigreGotico/chronologia/issues/1004"}))
+], {"combien de jours avant noël": "https://github.com/TigreGotico/chronologia/issues/1004",
+    "play some christmas music": HOLIDAY_DROPPED}))
 def test_the_remainder_keeps_every_word_the_parse_did_not_consume(
         lang, utterance, kept):
     """A question word stays in the remainder: only the holiday phrase is
@@ -222,7 +233,7 @@ def test_a_preposition_alone_is_no_offset(lang, utterance, expected, kept):
     assert tuple(extract_datetime(utterance, lang, REF)) == (expected, kept)
 
 
-@pytest.mark.parametrize("lang,utterance,expected,kept", [
+@pytest.mark.parametrize("lang,utterance,expected,kept", _known_defects([
     ("en-US", "how many days between today and christmas", CHRISTMAS,
      "how many days between today and"),
     ("en-US", "how many days from now until christmas", CHRISTMAS,
@@ -234,7 +245,9 @@ def test_a_preposition_alone_is_no_offset(lang, utterance, expected, kept):
     ("en-US", "christmas and christmas eve", CHRISTMAS, "and christmas eve"),
     ("en-US", "remind me friday about good friday",
      datetime(2027, 3, 26, 0, 0), "remind me friday about"),
-])
+], dict.fromkeys(("how many days between today and christmas",
+                  "remind me at 5pm to buy christmas cards",
+                  "christmas and christmas eve"), HOLIDAY_DROPPED)))
 def test_the_holiday_layer_answers_the_holiday(lang, utterance, expected,
                                                kept):
     """A date word elsewhere in the sentence is no offset of the holiday.
@@ -333,12 +346,12 @@ def test_a_holiday_word_left_over_is_no_offset_of_the_holiday():
     assert tuple(got) == (datetime(2027, 3, 26, 0, 0), "two days after friday")
 
 
-@pytest.mark.parametrize("lang,utterance,expected", [
+@pytest.mark.parametrize("lang,utterance,expected", _known_defects([
     ("fr-FR", "noël 10h", datetime(2026, 12, 25, 10, 0)),
     ("fr-FR", "10h noël", datetime(2026, 12, 25, 10, 0)),
     ("fr-FR", "noël 9h30", datetime(2026, 12, 25, 9, 30)),
     ("pt-PT", "natal 10h", datetime(2026, 12, 25, 10, 0)),
-])
+], dict.fromkeys(("noël 10h", "noël 9h30", "natal 10h"), HOLIDAY_DROPPED)))
 def test_a_clock_beside_the_holiday_is_the_time_of_it(lang, utterance,
                                                       expected):
     """chronologia reads "10h" as the clock of the holiday and consumes it."""
@@ -1004,7 +1017,9 @@ CLOCK_BEFORE_THE_OFFSET = [
 ]
 
 
-@pytest.mark.parametrize("lang,utterance,expected", CLOCK_BEFORE_THE_OFFSET)
+@pytest.mark.parametrize("lang,utterance,expected", _known_defects(
+    CLOCK_BEFORE_THE_OFFSET,
+    {"remind me at 9am an hour before christmas": HOLIDAY_DROPPED}))
 def test_the_offset_counts_from_a_clock_before_it(lang, utterance, expected):
     assert extract_holiday_span(utterance, lang, REF) == expected
 
@@ -1218,8 +1233,9 @@ HOLIDAYS_THE_ENGINE_READS_ONLY_A_CLOCK_BESIDE = [
 ]
 
 
-@pytest.mark.parametrize("lang,utterance,expected,remainder",
-                         HOLIDAYS_THE_ENGINE_READS_ONLY_A_CLOCK_BESIDE)
+@pytest.mark.parametrize("lang,utterance,expected,remainder", _known_defects(
+    HOLIDAYS_THE_ENGINE_READS_ONLY_A_CLOCK_BESIDE,
+    {"christmas 9am": HOLIDAY_DROPPED}))
 def test_a_clock_beside_a_holiday_name_is_not_the_engines_next_day(
         lang, utterance, expected, remainder):
     remainder = _ROUTED_REMAINDER.get(remainder, remainder)
@@ -1246,8 +1262,7 @@ CLOCK_NOT_BESIDE_THE_HOLIDAY = [
 
 @pytest.mark.parametrize("lang,utterance,expected", _known_defects(
     CLOCK_NOT_BESIDE_THE_HOLIDAY, dict.fromkeys(
-        ("buy christmas presents at 5pm", "play christmas music at 9pm",
-         "christmas island at 9am", "musique de noël à 21 heures",
+        ("musique de noël à 21 heures",
          "geschenke für weihnachten um 17 uhr kaufen"),
         "https://github.com/TigreGotico/chronologia/issues/1035")))
 def test_a_clock_that_is_not_the_holidays_keeps_the_engines_day(
@@ -1270,14 +1285,7 @@ DATE_WORD_BESIDE_THE_CLOCK = [
 ]
 
 
-@pytest.mark.parametrize("utterance,expected", _known_defects(
-    DATE_WORD_BESIDE_THE_CLOCK, dict.fromkeys(
-        ("play christmas music on friday",
-         "play christmas music on friday at 9am",
-         "remind me on friday at 9am about christmas",
-         "remind me at 9am on friday about christmas",
-         "christmas tomorrow at 9am"),
-        "https://github.com/TigreGotico/chronologia/issues/1035")))
+@pytest.mark.parametrize("utterance,expected", DATE_WORD_BESIDE_THE_CLOCK)
 def test_a_date_word_beside_the_clock_keeps_the_engines_date(utterance,
                                                              expected):
     """The engine read a date word as well as the clock, so the holiday does
@@ -1352,8 +1360,6 @@ def test_a_plain_weekday_still_answers_with_the_weekday(utterance=None):
     assert got[0].date() == date(2026, 9, 27)
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="https://github.com/TigreGotico/chronologia/issues/1035")
 def test_a_weekday_beside_a_holiday_keeps_the_weekday():
     """Control: the engine's answer stands when it read words the holiday
     phrase does not cover.

@@ -62,11 +62,11 @@ class TestUltimoWeekday(unittest.TestCase):
         self.assertEqual(_dt("el último viernes de noviembre"),
                          datetime(2026, 11, 27))
 
-    def test_last_weekday_of_a_month_already_past_keeps_the_year(self):
-        # ruling 1: a part of a month keeps the anchor's year; the last
-        # Friday of January 2026 is the 30th
+    def test_last_weekday_of_a_month_already_past_is_next_year(self):
+        # ruling 1: a part of a month that has ended is next year's, as a
+        # bare month is; the last Friday of January 2027 is the 29th
         self.assertEqual(_dt("el último viernes de enero"),
-                         datetime(2026, 1, 30))
+                         datetime(2027, 1, 29))
 
 
 class TestUltimoWeekdayConfusables(unittest.TestCase):

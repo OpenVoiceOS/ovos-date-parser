@@ -24,7 +24,9 @@ locale it routes to chronologia:
 * the first, second or third day or weekday of a period is counted from its
   start, and the last one back from its end; said of "o mês" it moves to
   the next month when the day or week has already ended, and said of "deste
-  mês" it stays in the anchor's month (ruling 13);
+  mês" it stays in the anchor's month (ruling 13); said of a month name
+  with no year it moves to next year's month when the day or week has
+  already ended (ruling 1);
 * a week of a month starts on a Monday and counts only when that Monday
   is inside the month: the first week starts on the first Monday on or
   after the first day, and the last week on the last Monday;
@@ -349,6 +351,9 @@ def cases(a, lang):
                       begin + relativedelta(day=31)))
     for tail, begin, end in tails:
         rolls = tail == "do mês"
+        # a bare month name: a part that has ended is next year's (ruling 1)
+        rolls_year = tail.split()[0] == "de" and tail.split()[1] in MONTHS \
+            and len(tail.split()) == 2
         of_year = tail in ("do ano", "deste ano", f"de {a.year}",
                            f"de {a.year + 1}")
 
@@ -357,12 +362,16 @@ def cases(a, lang):
             length = timedelta(days=7 if kind == "semana" else 1)
             if rolls and day + length <= midnight(a):
                 day = nth(kind, n, begin + relativedelta(months=1), d)
+            if rolls_year and day + length <= midnight(a):
+                day = nth(kind, n, begin + relativedelta(years=1), d)
             return day
 
         def last_weekday(d):
             day = last_on_or_before(end, d)
             if rolls and day < midnight(a):
                 day = last_on_or_before(month_end(a, 1), d)
+            if rolls_year and day < midnight(a):
+                day = last_on_or_before(end + relativedelta(years=1, day=31), d)
             return day
 
         out.append(("o último dia " + tail, end))
@@ -376,12 +385,7 @@ def cases(a, lang):
         else:
             out.append(("a última semana " + tail,
                         end - timedelta(end.weekday())))
-        first_day = pick("dia", 1)
-        # a year-less ordinal day takes the next occurrence, like "dia 1 de dezembro"
-        if tail.split()[0] == "de" and tail.split()[1] in MONTHS \
-                and first_day < midnight(a):
-            first_day += relativedelta(years=1)
-        out.append(("o primeiro dia " + tail, first_day))
+        out.append(("o primeiro dia " + tail, pick("dia", 1)))
         for word, n in (("primeira", 1), ("segunda", 2), ("terceira", 3)):
             out.append((f"a {word} semana {tail}",
                         iso_week(end.year, n) if of_year

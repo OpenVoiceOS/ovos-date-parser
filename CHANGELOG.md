@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.41.6a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a3) (2026-11-28)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a2...0.41.6a3)
+
+**Merged pull requests:**
+
+- test: match chronologia 0.48.6a1 [\#712](https://github.com/OpenVoiceOS/ovos-date-parser/pull/712) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.41.6a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a2) (2026-11-26)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a1...0.41.6a2)
@@ -311,7 +319,6 @@
 **Merged pull requests:**
 
 - fix\(gl, an\): join the date and the time without a doubled article or verb [\#610](https://github.com/OpenVoiceOS/ovos-date-parser/pull/610) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: count one of a unit by its gender in nice\_duration, one space per part [\#604](https://github.com/OpenVoiceOS/ovos-date-parser/pull/604) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.48a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.48a1) (2026-11-12)
 
@@ -342,7 +349,6 @@
 - fix\(gl\): write weekday and month names with a lowercase initial [\#617](https://github.com/OpenVoiceOS/ovos-date-parser/pull/617) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(sv\): read a year in Swedish hundreds, written as one word [\#616](https://github.com/OpenVoiceOS/ovos-date-parser/pull/616) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(fr\): keep "cent" invariable in a year [\#606](https://github.com/OpenVoiceOS/ovos-date-parser/pull/606) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(it\): accent the compounds of "tre" in years and day names [\#605](https://github.com/OpenVoiceOS/ovos-date-parser/pull/605) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.43a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.43a1) (2026-11-12)
 

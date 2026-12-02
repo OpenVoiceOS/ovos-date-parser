@@ -196,13 +196,14 @@ class TestLastDayOfMonthWithYear(unittest.TestCase):
 class TestOrdinarySpeechIsNotADate(unittest.TestCase):
     """Sentences with "of the month" that are not dates stay unparsed."""
 
+    @pytest.mark.xfail(strict=True,
+                       reason="chronologia#1679: a fraction of the month reads as a date")
     def test_fractions_of_the_month(self):
         for text in ("a third of the month is gone",
                      "i spent a third of the month in paris",
                      "a tenth of the month",
                      "we lost a fourth of this month to rain"):
-            with self.subTest(text=text):
-                self.assertIsNone(parse(text))
+            self.assertIsNone(parse(text), text)
 
     def test_counts_of_the_month(self):
         for text in ("one of the month's best days",

@@ -76,8 +76,8 @@ def test_a_date_beside_presto_or_tardi_is_still_read():
     ("domani alle 7", datetime(2026, 10, 18, 7)),
     _row("domani alle 7 presto", datetime(2026, 10, 18, 6), marks=EARLY_LATE),
     # either word before the hour changes nothing
-    _row("domani presto alle 7", datetime(2026, 10, 18, 7), marks=EARLY_LATE),
-    _row("domani tardi alle 7", datetime(2026, 10, 18, 7), marks=EARLY_LATE),
+    _row("domani presto alle 7", datetime(2026, 10, 18, 7)),
+    _row("domani tardi alle 7", datetime(2026, 10, 18, 7)),
 ])
 def test_presto_and_tardi_beside_an_hour(text, expected):
     assert _dt(text) == expected

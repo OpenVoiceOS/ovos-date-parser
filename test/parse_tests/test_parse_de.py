@@ -382,9 +382,7 @@ class TestExtractDuration(unittest.TestCase):
             strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1002")),
     pytest.param(
         "wie ist das wetter am mittwoch um 11 uhr mittags",
-        "2017-06-28 11:00:00", "wie ist das wetter",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1002")),
+        "2017-06-28 11:00:00", "wie ist das wetter"),
     pytest.param(
         "Mache einen Termin um 12:45 pm nächsten donnerstag",
         "2017-06-29 12:45:00", "Mache einen Termin",

@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_hu import pronounce_number_hu, _NUM_STRING_HU
+from ovos_number_parser.numbers_hu import pronounce_number_hu
 
 
 def nice_time_hu(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -36,7 +36,7 @@ def nice_time_hu(dt, speech=True, use_24hour=False, use_ampm=False):
     speak = ""
     if use_24hour:
         speak += pronounce_number_hu(dt.hour)
-        speak = speak.replace(_NUM_STRING_HU[2], 'két')
+        speak = speak.replace(pronounce_number_hu(2), 'két')
         speak += " óra"
         if not dt.minute == 0:  # zero minutes are not pronounced
             speak += " " + pronounce_number_hu(dt.minute)
@@ -56,7 +56,7 @@ def nice_time_hu(dt, speech=True, use_24hour=False, use_ampm=False):
         else:
             speak = pronounce_number_hu(dt.hour - 12)
 
-        speak = speak.replace(_NUM_STRING_HU[2], 'két')
+        speak = speak.replace(pronounce_number_hu(2), 'két')
         speak += " óra"
 
         if not dt.minute == 0:

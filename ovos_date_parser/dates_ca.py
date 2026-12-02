@@ -1,6 +1,6 @@
 from enum import IntEnum
 
-from ovos_number_parser.numbers_ca import pronounce_number_ca
+from ovos_number_parser import pronounce_number
 
 
 class TimeVariantCA(IntEnum):
@@ -116,15 +116,15 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
             speak += "un quart i un minut"
             next_hour = True
         elif dt.minute < 21:
-            speak += "un quart i " + pronounce_number_ca(
-                dt.minute - 15) + " minuts"
+            speak += "un quart i " + pronounce_number(
+                dt.minute - 15, lang="ca") + " minuts"
             next_hour = True
         elif dt.minute == 22 or dt.minute == 23:
             speak += "un quart i mig"
             next_hour = True
         elif dt.minute < 30:
-            speak += "un quart i " + pronounce_number_ca(
-                dt.minute - 15) + " minuts"
+            speak += "un quart i " + pronounce_number(
+                dt.minute - 15, lang="ca") + " minuts"
             next_hour = True
         elif dt.minute == 30:
             speak += "dos quarts"
@@ -133,15 +133,15 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
             speak += "dos quarts i un minut"
             next_hour = True
         elif dt.minute < 37:
-            speak += "dos quarts i " + pronounce_number_ca(
-                dt.minute - 30) + " minuts"
+            speak += "dos quarts i " + pronounce_number(
+                dt.minute - 30, lang="ca") + " minuts"
             next_hour = True
         elif dt.minute == 37 or dt.minute == 38:
             speak += "dos quarts i mig"
             next_hour = True
         elif dt.minute < 45:
-            speak += "dos quarts i " + pronounce_number_ca(
-                dt.minute - 30) + " minuts"
+            speak += "dos quarts i " + pronounce_number(
+                dt.minute - 30, lang="ca") + " minuts"
             next_hour = True
         elif dt.minute == 45:
             speak += "tres quarts"
@@ -150,15 +150,15 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
             speak += "tres quarts i un minut"
             next_hour = True
         elif dt.minute < 52:
-            speak += "tres quarts i " + pronounce_number_ca(
-                dt.minute - 45) + " minuts"
+            speak += "tres quarts i " + pronounce_number(
+                dt.minute - 45, lang="ca") + " minuts"
             next_hour = True
         elif dt.minute == 52 or dt.minute == 53:
             speak += "tres quarts i mig"
             next_hour = True
         elif dt.minute > 53:
-            speak += "tres quarts i " + pronounce_number_ca(
-                dt.minute - 45) + " minuts"
+            speak += "tres quarts i " + pronounce_number(
+                dt.minute - 45, lang="ca") + " minuts"
             next_hour = True
 
         if next_hour == True:
@@ -190,7 +190,7 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
                 else:
                     speak += " del matí"
             else:
-                speak += " de " + pronounce_number_ca(next_hour)
+                speak += " de " + pronounce_number(next_hour, lang="ca")
                 if dt.hour == 0 and dt.hour < 5:
                     speak += " de la matinada"
                 elif dt.hour >= 5 and dt.hour < 11:
@@ -214,14 +214,14 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
             elif hour == 2:
                 speak += "les dues"
             else:
-                speak += "les " + pronounce_number_ca(hour)
+                speak += "les " + pronounce_number(hour, lang="ca")
 
             if dt.minute == 0:
                 speak += " en punt"
             elif dt.minute == 1:
                 speak += " i un minut"
             else:
-                speak += " i " + pronounce_number_ca(dt.minute) + " minuts"
+                speak += " i " + pronounce_number(dt.minute, lang="ca") + " minuts"
 
             if dt.hour == 0:
                 speak += " de la nit"
@@ -349,7 +349,7 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
                 else:
                     speak += " del matí"
             else:
-                speak += " de " + pronounce_number_ca(next_hour)
+                speak += " de " + pronounce_number(next_hour, lang="ca")
                 if dt.hour == 0 and dt.hour < 5:
                     speak += " de la matinada"
                 elif dt.hour >= 5 and dt.hour < 11:
@@ -374,7 +374,7 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
             elif hour == 2:
                 speak += "les dues"
             else:
-                speak += "les " + pronounce_number_ca(hour)
+                speak += "les " + pronounce_number(hour, lang="ca")
 
             if dt.minute == 0:
                 speak += " en punt"
@@ -448,9 +448,9 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
         elif hour == 1 or hour == 13:
             speak += "la una"
         elif hour < 13:
-            speak = "les " + pronounce_number_ca(hour)
+            speak = "les " + pronounce_number(hour, lang="ca")
         else:
-            speak = "les " + pronounce_number_ca(hour - 12)
+            speak = "les " + pronounce_number(hour - 12, lang="ca")
 
         if minute != 0:
             # les hores especials
@@ -462,9 +462,9 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
                 speak += " menys quart"
             else:  # sis i nou. set i veint-i-cinc
                 if minute > 0:
-                    speak += " i " + pronounce_number_ca(minute)
+                    speak += " i " + pronounce_number(minute, lang="ca")
                 else:  # si son las set menys vint, no posem la "i"
-                    speak += " " + pronounce_number_ca(minute)
+                    speak += " " + pronounce_number(minute, lang="ca")
 
     # Default Watch Time Sytem
     else:
@@ -479,10 +479,10 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
             elif dt.hour == 22:
                 speak += "les vint-i-dues"
             else:
-                speak += "les " + pronounce_number_ca(dt.hour)
+                speak += "les " + pronounce_number(dt.hour, lang="ca")
 
             if dt.minute > 0:
-                speak += " i " + pronounce_number_ca(dt.minute)
+                speak += " i " + pronounce_number(dt.minute, lang="ca")
 
         else:
             # speak number and add daytime identifier
@@ -495,9 +495,9 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
             elif dt.hour == 2 or dt.hour == 14:
                 speak += "les dues"
             elif dt.hour < 13:
-                speak = "les " + pronounce_number_ca(dt.hour)
+                speak = "les " + pronounce_number(dt.hour, lang="ca")
             else:
-                speak = "les " + pronounce_number_ca(dt.hour - 12)
+                speak = "les " + pronounce_number(dt.hour - 12, lang="ca")
 
             # exact time
             if dt.minute == 0:
@@ -505,7 +505,7 @@ def nice_time_ca(dt, speech=True, use_24hour=False, use_ampm=False,
                 speak += " en punt"
             # else
             else:
-                speak += " i " + pronounce_number_ca(dt.minute)
+                speak += " i " + pronounce_number(dt.minute, lang="ca")
 
             # TODO: review day-periods
             if use_ampm:

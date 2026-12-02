@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_hu import pronounce_number_hu
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_hu(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -35,11 +35,11 @@ def nice_time_hu(dt, speech=True, use_24hour=False, use_ampm=False):
     # Generate a speakable version of the time
     speak = ""
     if use_24hour:
-        speak += pronounce_number_hu(dt.hour)
-        speak = speak.replace(pronounce_number_hu(2), 'két')
+        speak += pronounce_number(dt.hour, lang="hu")
+        speak = speak.replace(pronounce_number(2, lang="hu"), 'két')
         speak += " óra"
         if not dt.minute == 0:  # zero minutes are not pronounced
-            speak += " " + pronounce_number_hu(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="hu")
 
         return speak  # ampm is ignored when use_24hour is true
     else:
@@ -50,17 +50,17 @@ def nice_time_hu(dt, speech=True, use_24hour=False, use_ampm=False):
         # TODO: "half past 3", "a quarter of 4" and other idiomatic times
 
         if dt.hour == 0:
-            speak += pronounce_number_hu(12)
+            speak += pronounce_number(12, lang="hu")
         elif dt.hour < 13:
-            speak = pronounce_number_hu(dt.hour)
+            speak = pronounce_number(dt.hour, lang="hu")
         else:
-            speak = pronounce_number_hu(dt.hour - 12)
+            speak = pronounce_number(dt.hour - 12, lang="hu")
 
-        speak = speak.replace(pronounce_number_hu(2), 'két')
+        speak = speak.replace(pronounce_number(2, lang="hu"), 'két')
         speak += " óra"
 
         if not dt.minute == 0:
-            speak += " " + pronounce_number_hu(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="hu")
 
         if use_ampm:
             if dt.hour > 11:

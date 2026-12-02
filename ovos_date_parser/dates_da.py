@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_da import pronounce_number_da
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_da(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -36,11 +36,11 @@ def nice_time_da(dt, speech=True, use_24hour=False, use_ampm=False):
         if dt.hour == 1:
             speak += "et"  # 01:00 is "et" not "en"
         else:
-            speak += pronounce_number_da(dt.hour)
+            speak += pronounce_number(dt.hour, lang="da")
         if not dt.minute == 0:
             if dt.minute < 10:
                 speak += ' nul'
-            speak += " " + pronounce_number_da(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="da")
 
         return speak  # ampm is ignored when use_24hour is true
     else:
@@ -57,7 +57,7 @@ def nice_time_da(dt, speech=True, use_24hour=False, use_ampm=False):
         nextHour12 = (hour12 % 12) + 1
 
         def _speakHour(h):
-            return 'et' if h == 1 else pronounce_number_da(h)
+            return 'et' if h == 1 else pronounce_number(h, lang="da")
 
         if dt.minute == 15:
             speak += "kvart over " + _speakHour(hour12)
@@ -67,19 +67,19 @@ def nice_time_da(dt, speech=True, use_24hour=False, use_ampm=False):
             speak += "kvart i " + _speakHour(nextHour12)
         else:
             if dt.hour == 0:
-                speak += pronounce_number_da(12)
+                speak += pronounce_number(12, lang="da")
             elif dt.hour <= 13:
                 if dt.hour == 1 or dt.hour == 13:  # 01:00 and 13:00 is "et"
                     speak += 'et'
                 else:
-                    speak += pronounce_number_da(dt.hour)
+                    speak += pronounce_number(dt.hour, lang="da")
             else:
-                speak += pronounce_number_da(dt.hour - 12)
+                speak += pronounce_number(dt.hour - 12, lang="da")
 
             if not dt.minute == 0:
                 if dt.minute < 10:
                     speak += ' nul'
-                speak += " " + pronounce_number_da(dt.minute)
+                speak += " " + pronounce_number(dt.minute, lang="da")
 
         if use_ampm:
             if dt.hour > 11:

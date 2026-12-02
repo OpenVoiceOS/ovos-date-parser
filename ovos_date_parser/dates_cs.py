@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_cs import pronounce_number_cs
+from ovos_number_parser import pronounce_number
 
 
 #: The hundreds as ÚJČ declines "sto": "dvě stě", then "tři sta", then
@@ -29,7 +29,7 @@ def nice_year_cs(dt, bc=False):
         (str): the year in words
     """
     if dt.year < 1:
-        year = pronounce_number_cs(dt.year)
+        year = pronounce_number(dt.year, lang="cs")
         return f"{year} př. n. l." if bc else year
     thousands, rest = divmod(dt.year, 1000)
     hundreds, below = divmod(rest, 100)
@@ -39,7 +39,7 @@ def nice_year_cs(dt, bc=False):
     if hundreds:
         words.append(_HUNDREDS_CS[hundreds])
     if below:
-        words.append(pronounce_number_cs(below))
+        words.append(pronounce_number(below, lang="cs"))
     year = " ".join(words)
     return f"{year} př. n. l." if bc else year
 
@@ -79,20 +79,20 @@ def nice_time_cs(dt, speech=True, use_24hour=True, use_ampm=False):
 
         # Either "0 8 hundred" or "13 hundred"
         if string[0] == '0':
-            speak += pronounce_number_cs(int(string[0])) + " "
-            speak += pronounce_number_cs(int(string[1]))
+            speak += pronounce_number(int(string[0]), lang="cs") + " "
+            speak += pronounce_number(int(string[1]), lang="cs")
         else:
-            speak = pronounce_number_cs(int(string[0:2]))
+            speak = pronounce_number(int(string[0:2]), lang="cs")
 
         speak += " "
         if string[3:5] == '00':
             speak += "sto"
         else:
             if string[3] == '0':
-                speak += pronounce_number_cs(0) + " "
-                speak += pronounce_number_cs(int(string[4]))
+                speak += pronounce_number(0, lang="cs") + " "
+                speak += pronounce_number(int(string[4]), lang="cs")
             else:
-                speak += pronounce_number_cs(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="cs")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -102,14 +102,14 @@ def nice_time_cs(dt, speech=True, use_24hour=True, use_ampm=False):
 
         hour = dt.hour % 12 or 12  # 12 hour clock and 0 is spoken as 12
         if dt.minute == 15:
-            speak = "čtvrt po " + pronounce_number_cs(hour)
+            speak = "čtvrt po " + pronounce_number(hour, lang="cs")
         elif dt.minute == 30:
-            speak = "půl po " + pronounce_number_cs(hour)
+            speak = "půl po " + pronounce_number(hour, lang="cs")
         elif dt.minute == 45:
             next_hour = (dt.hour + 1) % 12 or 12
-            speak = "třičtvrtě na " + pronounce_number_cs(next_hour)
+            speak = "třičtvrtě na " + pronounce_number(next_hour, lang="cs")
         else:
-            speak = pronounce_number_cs(hour)
+            speak = pronounce_number(hour, lang="cs")
 
             if dt.minute == 0:
                 if not use_ampm:
@@ -117,7 +117,7 @@ def nice_time_cs(dt, speech=True, use_24hour=True, use_ampm=False):
             else:
                 if dt.minute < 10:
                     speak += " oh"
-                speak += " " + pronounce_number_cs(dt.minute)
+                speak += " " + pronounce_number(dt.minute, lang="cs")
 
         if use_ampm:
             if dt.hour > 11:

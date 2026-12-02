@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_eu import pronounce_number_eu
+from ovos_number_parser import pronounce_number
 from ovos_date_parser.common import _translate_word
 
 # Euskaltzaindia Araua 35, "Orduak nola esan", decision 1: "ordu bata, ordu
@@ -62,9 +62,9 @@ def nice_time_eu(dt, speech=True, use_24hour=False, use_ampm=False):
         elif dt.hour <= 12:
             speak = HOUR_STRING_EU[dt.hour]
         else:
-            speak = pronounce_number_eu(dt.hour) + "ak"
+            speak = pronounce_number(dt.hour, lang="eu") + "ak"
         if dt.minute:
-            speak += " eta " + pronounce_number_eu(dt.minute)
+            speak += " eta " + pronounce_number(dt.minute, lang="eu")
 
     else:
         minute = dt.minute
@@ -90,15 +90,15 @@ def nice_time_eu(dt, speech=True, use_24hour=False, use_ampm=False):
                     # Araua 35, decision 2: the plural mark goes on erdi only,
                     # "ordu bat eta erdiak", "hiru eta erdiak"
                     hour_number = {1: "ordu bat", 2: "ordu bi"}.get(
-                        _hour, pronounce_number_eu(_hour))
+                        _hour, pronounce_number(_hour, lang="eu"))
                     speak = f"{hour_number} eta erdiak"
                 else:
-                    speak += " eta " + pronounce_number_eu(minute)
+                    speak += " eta " + pronounce_number(minute, lang="eu")
             else:
                 if minute == 45:
                     speak += " laurden gutxi"
                 else:
-                    speak += " " + pronounce_number_eu(60 - minute) + " gutxi"
+                    speak += " " + pronounce_number(60 - minute, lang="eu") + " gutxi"
 
         # si no especificamos de la tarde, noche, mañana, etc
         if minute == 0 and not use_ampm:
@@ -185,7 +185,7 @@ def nice_year_eu(dt, bc=False):
     Returns:
         (str): the year formatted as a string
     """
-    year = pronounce_number_eu(dt.year)
+    year = pronounce_number(dt.year, lang="eu")
     if bc:
         return f"{year} k.a."
     return year
@@ -203,7 +203,7 @@ def nice_date_year_eu(dt):
     Returns:
         (str): the year in words with its suffix
     """
-    year = pronounce_number_eu(dt.year)
+    year = pronounce_number(dt.year, lang="eu")
     if year[-1] in "aeiou":
         return f"{year}ko"
     if year[-1] == "r":
@@ -224,7 +224,7 @@ def nice_date_day_eu(dt):
     Returns:
         (str): the day in words with its article
     """
-    day = pronounce_number_eu(dt.day)
+    day = pronounce_number(dt.day, lang="eu")
     if day[-1] == "a":
         return day
     if day[-1] == "r":
@@ -250,11 +250,11 @@ def nice_relative_time_eu(when, relative_to):
         try:
             return _translate_word("now", "eu")
         except NotImplementedError:
-            nice = pronounce_number_eu(0)
+            nice = pronounce_number(0, lang="eu")
             return f"{nice} " + _translate_word("seconds", "eu")
 
     if seconds < 90:
-        nice = pronounce_number_eu(seconds)
+        nice = pronounce_number(seconds, lang="eu")
         s = _translate_word("second", "eu")
         if seconds == 1:
             return f"{s} bat"
@@ -263,7 +263,7 @@ def nice_relative_time_eu(when, relative_to):
 
     minutes = int((delta.total_seconds() + 30) // 60)  # +30 to round minutes
     if minutes < 90:
-        nice = pronounce_number_eu(minutes)
+        nice = pronounce_number(minutes, lang="eu")
         s = _translate_word("minute", "eu")
         if minutes == 1:
             return f"{s} bat"
@@ -272,7 +272,7 @@ def nice_relative_time_eu(when, relative_to):
 
     hours = int((minutes + 30) // 60)  # +30 to round hours
     if hours < 36:
-        nice = pronounce_number_eu(hours)
+        nice = pronounce_number(hours, lang="eu")
         s = _translate_word("hour", "eu")
         if hours == 1:
             return f"{s} bat"
@@ -281,7 +281,7 @@ def nice_relative_time_eu(when, relative_to):
 
     # TODO: "2 weeks", "3 months", "4 years", etc
     days = int((hours + 12) // 24)  # +12 to round days
-    nice = pronounce_number_eu(days)
+    nice = pronounce_number(days, lang="eu")
     s = _translate_word("day", "eu")
     if days == 1:
         return f"{s} bat"

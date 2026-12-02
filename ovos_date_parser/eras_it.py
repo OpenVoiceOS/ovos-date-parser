@@ -16,7 +16,7 @@ bare "nel" would falsely claim ordinary phrasing like "nel 1996".
 """
 from functools import lru_cache
 
-from ovos_number_parser.numbers_it import IT
+from ovos_number_parser import numbers_to_digits
 
 from ovos_date_parser.eras_scan import (EraPatterns, extract_era_date,
                                         load_era_patterns)
@@ -43,4 +43,4 @@ def extract_era_date_it(text: str):
     :func:`ovos_date_parser.eras_scan.extract_era_date` for the contract.
     """
     return extract_era_date(text, _era_patterns_it(),
-                            normalize=IT.numbers_to_digits)
+                            normalize=lambda s: numbers_to_digits(s, "it"))

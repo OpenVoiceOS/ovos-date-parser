@@ -1,7 +1,7 @@
 from datetime import datetime
 from datetime import timedelta
 
-from ovos_number_parser.numbers_gl import pronounce_number_gl
+from ovos_number_parser import pronounce_number
 from ovos_utils.time import now_local
 
 WEEKDAYS_GL = {
@@ -41,7 +41,7 @@ def nice_year_gl(dt, bc=False):
         Returns:
             (str): O ano formatado como cadea
     """
-    year = pronounce_number_gl(dt.year)
+    year = pronounce_number(dt.year, lang="gl")
     if bc:
         return f"{year} a.C."
     return year
@@ -114,7 +114,7 @@ def nice_date_gl(dt: datetime, now: datetime = None, include_weekday=True):
     Returns:
         (str): A cadea de data formatada
     """
-    day = pronounce_number_gl(dt.day)
+    day = pronounce_number(dt.day, lang="gl")
     if now is not None:
         nice = day
         if dt.date() == now.date():
@@ -172,12 +172,12 @@ def nice_time_gl(dt, speech=True, use_24hour=False, use_ampm=False):
         if dt.hour == 1:
             speak += "a unha"
         else:
-            speak += "as " + pronounce_number_gl(dt.hour)
+            speak += "as " + pronounce_number(dt.hour, lang="gl")
 
         if dt.minute < 10:
-            speak += " cero " + pronounce_number_gl(dt.minute)
+            speak += " cero " + pronounce_number(dt.minute, lang="gl")
         else:
-            speak += " " + pronounce_number_gl(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="gl")
 
     else:
         if dt.minute == 35:
@@ -204,9 +204,9 @@ def nice_time_gl(dt, speech=True, use_24hour=False, use_ampm=False):
         elif hour == 1 or hour == 13:
             speak += "a unha"
         elif hour < 13:
-            speak = "as " + pronounce_number_gl(hour)
+            speak = "as " + pronounce_number(hour, lang="gl")
         else:
-            speak = "as " + pronounce_number_gl(hour - 12)
+            speak = "as " + pronounce_number(hour - 12, lang="gl")
 
         if minute != 0:
             if minute == 15:
@@ -217,9 +217,9 @@ def nice_time_gl(dt, speech=True, use_24hour=False, use_ampm=False):
                 speak += " menos cuarto"
             else:
                 if minute > 0:
-                    speak += " e " + pronounce_number_gl(minute)
+                    speak += " e " + pronounce_number(minute, lang="gl")
                 else:
-                    speak += " " + pronounce_number_gl(minute)
+                    speak += " " + pronounce_number(minute, lang="gl")
 
         if minute == 0 and not use_ampm:
             speak += " en punto"

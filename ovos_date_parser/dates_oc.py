@@ -13,7 +13,7 @@ Sources:
 """
 from datetime import datetime
 
-from ovos_number_parser.numbers_oc import OC
+from ovos_number_parser import pronounce_number
 from ovos_number_parser.util import GrammaticalGender
 
 WEEKDAYS_OC = {
@@ -44,7 +44,7 @@ MONTHS_OC = {
 def _pronounce_oc(number, feminine=False):
     gender = GrammaticalGender.FEMININE if feminine \
         else GrammaticalGender.MASCULINE
-    return OC.pronounce_number(number, gender=gender)
+    return pronounce_number(number, lang="oc", gender=gender)
 
 
 def nice_year_oc(dt, bc=False):

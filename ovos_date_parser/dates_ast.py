@@ -1,7 +1,7 @@
 from datetime import datetime
 from datetime import timedelta
 
-from ovos_number_parser.numbers_ast import AST
+from ovos_number_parser import pronounce_number
 from ovos_utils.time import now_local
 
 WEEKDAYS_AST = {
@@ -30,7 +30,7 @@ MONTHS_AST = {
 
 
 def pronounce_number_ast(number, **kwargs):
-    return AST.pronounce_number(number, **kwargs)
+    return pronounce_number(number, lang="ast", **kwargs)
 
 
 def nice_year_ast(dt, bc=False):

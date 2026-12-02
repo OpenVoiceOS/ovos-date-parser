@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from ovos_number_parser.numbers_ru import pronounce_number_ru
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_ru(dt, speech=True, use_24hour=True, use_ampm=False):
@@ -47,7 +47,7 @@ def nice_time_ru(dt, speech=True, use_24hour=True, use_ampm=False):
         # Either "0 8 hundred" or "13 hundred"
         if string[0] == '0':
             speak += pronounce_hour_ru(int(string[0])) + " "
-            speak += pronounce_number_ru(int(string[1]))
+            speak += pronounce_number(int(string[1]), lang="ru")
         else:
             speak = pronounce_hour_ru(int(string[0:2]))
 
@@ -56,10 +56,10 @@ def nice_time_ru(dt, speech=True, use_24hour=True, use_ampm=False):
             speak += "ровно"
         else:
             if string[3] == '0':
-                speak += pronounce_number_ru(0) + " "
-                speak += pronounce_number_ru(int(string[4]))
+                speak += pronounce_number(0, lang="ru") + " "
+                speak += pronounce_number(int(string[4]), lang="ru")
             else:
-                speak += pronounce_number_ru(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="ru")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -86,7 +86,7 @@ def nice_time_ru(dt, speech=True, use_24hour=True, use_ampm=False):
             else:
                 if dt.minute < 10:
                     speak += " ноль"
-                speak += " " + pronounce_number_ru(dt.minute)
+                speak += " " + pronounce_number(dt.minute, lang="ru")
 
         if use_ampm:
             if dt.hour < 4:
@@ -143,12 +143,12 @@ def nice_duration_ru(duration, speech=True):
     out = ''
 
     if days > 0:
-        out += pronounce_number_ru(days)
+        out += pronounce_number(days, lang="ru")
         out += " " + plural_ru(days, "день", "дня", "дней")
     if hours > 0:
         if out:
             out += " "
-        out += pronounce_number_ru(hours)
+        out += pronounce_number(hours, lang="ru")
         out += " " + plural_ru(hours, "час", "часа", "часов")
     if minutes > 0:
         if out:
@@ -167,11 +167,11 @@ def nice_duration_ru(duration, speech=True):
 def pronounce_hour_ru(num):
     if num == 1:
         return "час"
-    return pronounce_number_ru(num)
+    return pronounce_number(num, lang="ru")
 
 
 def pronounce_number_feminine_ru(num):
-    pronounced = pronounce_number_ru(num)
+    pronounced = pronounce_number(num, lang="ru")
 
     num %= 100
     if num % 10 == 1 and num // 10 != 1:

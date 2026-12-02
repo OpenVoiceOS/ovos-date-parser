@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from ovos_number_parser.numbers_ro import RO
+from ovos_number_parser import pronounce_number
 from ovos_number_parser.util import GrammaticalGender
 from ovos_utils.time import now_local
 
@@ -33,15 +33,15 @@ MONTHS_RO = {
 # ("douăzeci și unu" before "douăzeci")
 _NUM_WORDS = {}
 for _n in range(1, 60):
-    _NUM_WORDS[RO.pronounce_number(_n)] = _n
-    _NUM_WORDS[RO.pronounce_number(_n, gender=GrammaticalGender.FEMININE)] = _n
+    _NUM_WORDS[pronounce_number(_n, lang="ro")] = _n
+    _NUM_WORDS[pronounce_number(_n, lang="ro", gender=GrammaticalGender.FEMININE)] = _n
 
 
 def _spoken_hour_ro(hour: int) -> str:
     """Hours are counted with feminine numerals ("ora două",
     "ora douăsprezece") except for "unu" ("ora unu", "ora douăzeci și unu").
     """
-    word = RO.pronounce_number(hour, gender=GrammaticalGender.FEMININE)
+    word = pronounce_number(hour, lang="ro", gender=GrammaticalGender.FEMININE)
     if word == "una":
         return "unu"
     if word.endswith(" una"):
@@ -55,7 +55,7 @@ def nice_year_ro(dt, bc=False):
     Years are read as full numbers: 1984 is
     "o mie nouă sute optzeci și patru".
     """
-    year = RO.pronounce_number(dt.year)
+    year = pronounce_number(dt.year, lang="ro")
     if bc:
         return f"{year} î.Hr."
     return year
@@ -76,7 +76,7 @@ def _nice_day_of_month_ro(day: int) -> str:
     # are read as cardinals
     if day == 1:
         return "întâi"
-    return RO.pronounce_number(day)
+    return pronounce_number(day, lang="ro")
 
 
 def nice_day_ro(dt, date_format='DMY', include_month=True):
@@ -152,11 +152,11 @@ def nice_time_ro(dt, speech=True, use_24hour=False, use_ampm=False):
         if dt.minute == 0:
             speak += " fix"
         elif dt.minute < 10:
-            speak += " zero " + RO.pronounce_number(
-                dt.minute, gender=GrammaticalGender.FEMININE)
+            speak += " zero " + pronounce_number(
+                dt.minute, lang="ro", gender=GrammaticalGender.FEMININE)
         else:
-            speak += " " + RO.pronounce_number(
-                dt.minute, gender=GrammaticalGender.FEMININE)
+            speak += " " + pronounce_number(
+                dt.minute, lang="ro", gender=GrammaticalGender.FEMININE)
     else:
         # quarter-to and minutes-to forms use "fără" against the next hour
         if dt.minute in (35, 40, 45, 50, 55):
@@ -177,11 +177,11 @@ def nice_time_ro(dt, speech=True, use_24hour=False, use_ampm=False):
             elif minute == -15:
                 speak += " fără un sfert"
             elif minute > 0:
-                speak += " și " + RO.pronounce_number(
-                    minute, gender=GrammaticalGender.FEMININE)
+                speak += " și " + pronounce_number(
+                    minute, lang="ro", gender=GrammaticalGender.FEMININE)
             else:
-                speak += " fără " + RO.pronounce_number(
-                    -minute, gender=GrammaticalGender.FEMININE)
+                speak += " fără " + pronounce_number(
+                    -minute, lang="ro", gender=GrammaticalGender.FEMININE)
 
         if minute == 0 and not use_ampm:
             speak += " fix"

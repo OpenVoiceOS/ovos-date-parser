@@ -85,7 +85,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from ovos_number_parser.numbers_nl import pronounce_number_nl
+from ovos_number_parser import pronounce_number
 
 
 @lru_cache(maxsize=None)
@@ -104,15 +104,15 @@ def spoken_year_nl(year: int) -> str:
     if 1100 <= year < 2000:
         rest = year % 100
         tail = "" if not rest else "een" if rest == 1 \
-            else pronounce_number_nl(rest)
-        return pronounce_number_nl(year // 100) + "honderd" + tail
+            else pronounce_number(rest, lang="nl")
+        return pronounce_number(year // 100, lang="nl") + "honderd" + tail
     if year < 1000:
-        return pronounce_number_nl(year)
+        return pronounce_number(year, lang="nl")
     thousands, rest = year - year % 1000, year % 1000
-    head = pronounce_number_nl(thousands)
+    head = pronounce_number(thousands, lang="nl")
     if not rest:
         return head
-    return f"{head} {'een' if rest == 1 else pronounce_number_nl(rest)}"
+    return f"{head} {'een' if rest == 1 else pronounce_number(rest, lang='nl')}"
 
 
 def spoken_date_nl(day: Optional[int], month: Optional[int],
@@ -161,30 +161,30 @@ def spoken_time_nl(hour: int, minute: int, second: Optional[int] = None,
     if style == "phrase":
         if clock != "12h":
             return None
-        now = pronounce_number_nl(shown)
-        following = pronounce_number_nl(shown % 12 + 1)
+        now = pronounce_number(shown, lang="nl")
+        following = pronounce_number(shown % 12 + 1, lang="nl")
         # inside the compound "halfeen" the "een" has no accent
         half = "half" + ("een" if following == "één" else following)
         if minute == 0:
             speak = f"{now} uur"
         elif minute < 15:
-            speak = f"{pronounce_number_nl(minute)} over {now}"
+            speak = f"{pronounce_number(minute, lang='nl')} over {now}"
         elif minute == 15:
             speak = f"kwart over {now}"
         elif minute < 30:
-            speak = f"{pronounce_number_nl(30 - minute)} voor {half}"
+            speak = f"{pronounce_number(30 - minute, lang='nl')} voor {half}"
         elif minute == 30:
             speak = half
         elif minute < 45:
-            speak = f"{pronounce_number_nl(minute - 30)} over {half}"
+            speak = f"{pronounce_number(minute - 30, lang='nl')} over {half}"
         elif minute == 45:
             speak = f"kwart voor {following}"
         else:
-            speak = f"{pronounce_number_nl(60 - minute)} voor {following}"
+            speak = f"{pronounce_number(60 - minute, lang='nl')} voor {following}"
     else:
-        speak = f"{pronounce_number_nl(shown)} uur"
+        speak = f"{pronounce_number(shown, lang='nl')} uur"
         if minute:
-            speak += " " + pronounce_number_nl(minute)
+            speak += " " + pronounce_number(minute, lang="nl")
     if clock == "12h" and period:
         speak += " " + _day_period_nl(hour)
     return speak
@@ -224,11 +224,11 @@ def nice_time_nl(dt, speech=True, use_24hour=False, use_ampm=False):
     # Generate a speakable version of the time
     speak = ""
     if use_24hour:
-        speak += pronounce_number_nl(dt.hour)
+        speak += pronounce_number(dt.hour, lang="nl")
         speak += " uur"
         if not dt.minute == 0:  # zero minutes are not pronounced, 13:00 is
             # "13 uur" not "13 hundred hours"
-            speak += " " + pronounce_number_nl(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="nl")
         return speak  # ampm is ignored when use_24hour is true
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -236,33 +236,33 @@ def nice_time_nl(dt, speech=True, use_24hour=False, use_ampm=False):
         hour = dt.hour % 12
         if dt.minute == 0:
             hour = _fix_hour_nl(hour)
-            speak += pronounce_number_nl(hour)
+            speak += pronounce_number(hour, lang="nl")
             speak += " uur"
         elif dt.minute == 30:
             speak += "half "
             hour += 1
             hour = _fix_hour_nl(hour)
-            speak += pronounce_number_nl(hour)
+            speak += pronounce_number(hour, lang="nl")
         elif dt.minute == 15:
             speak += "kwart over "
             hour = _fix_hour_nl(hour)
-            speak += pronounce_number_nl(hour)
+            speak += pronounce_number(hour, lang="nl")
         elif dt.minute == 45:
             speak += "kwart voor "
             hour += 1
             hour = _fix_hour_nl(hour)
-            speak += pronounce_number_nl(hour)
+            speak += pronounce_number(hour, lang="nl")
         elif dt.minute > 30:
-            speak += pronounce_number_nl(60 - dt.minute)
+            speak += pronounce_number(60 - dt.minute, lang="nl")
             speak += " voor "
             hour += 1
             hour = _fix_hour_nl(hour)
-            speak += pronounce_number_nl(hour)
+            speak += pronounce_number(hour, lang="nl")
         else:
-            speak += pronounce_number_nl(dt.minute)
+            speak += pronounce_number(dt.minute, lang="nl")
             speak += " over "
             hour = _fix_hour_nl(hour)
-            speak += pronounce_number_nl(hour)
+            speak += pronounce_number(hour, lang="nl")
 
         if use_ampm:
             speak += nice_part_of_day_nl(dt)

@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_fr import pronounce_number_fr
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_fr(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -44,10 +44,10 @@ def nice_time_fr(dt, speech=True, use_24hour=False, use_ampm=False):
         elif dt.hour == 1:
             speak += "une heure"
         else:
-            speak += pronounce_number_fr(dt.hour) + " heures"
+            speak += pronounce_number(dt.hour, lang="fr") + " heures"
 
         if dt.minute != 0:
-            speak += " " + pronounce_number_fr(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="fr")
 
     else:
         # Prepare for "trois heures moins le quart"
@@ -77,9 +77,9 @@ def nice_time_fr(dt, speech=True, use_24hour=False, use_ampm=False):
         elif hour == 1 or hour == 13:
             speak += "une heure"
         elif hour < 13:
-            speak = pronounce_number_fr(hour) + " heures"
+            speak = pronounce_number(hour, lang="fr") + " heures"
         else:
-            speak = pronounce_number_fr(hour - 12) + " heures"
+            speak = pronounce_number(hour - 12, lang="fr") + " heures"
 
         if minute != 0:
             if minute == 15:
@@ -89,7 +89,7 @@ def nice_time_fr(dt, speech=True, use_24hour=False, use_ampm=False):
             elif minute == -15:
                 speak += " moins le quart"
             else:
-                speak += " " + pronounce_number_fr(minute)
+                speak += " " + pronounce_number(minute, lang="fr")
 
         if use_ampm:
             if hour > 17:

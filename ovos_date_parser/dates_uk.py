@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from ovos_number_parser.numbers_uk import pronounce_number_uk
+from ovos_number_parser import pronounce_number
 
 # hours
 HOURS_UK = {
@@ -64,22 +64,22 @@ def nice_time_uk(dt, speech=True, use_24hour=True, use_ampm=False):
         if string[0] == '0':
             speak = pronounce_hour_uk(int(string[0]))
             if not speak:
-                speak = pronounce_number_uk(int(string[0])) + ' '
-            speak += pronounce_number_uk(int(string[1]))
+                speak = pronounce_number(int(string[0]), lang="uk") + ' '
+            speak += pronounce_number(int(string[1]), lang="uk")
         else:
             speak = pronounce_hour_uk(int(string[0:2]))
             if speak is None:
-                speak = pronounce_number_uk(int(string[0:2]))
+                speak = pronounce_number(int(string[0:2]), lang="uk")
 
         speak += " "
         if string[3:5] == '00':
             speak += "рівно"
         else:
             if string[3] == '0':
-                speak += pronounce_number_uk(0) + " "
-                speak += pronounce_number_uk(int(string[4]))
+                speak += pronounce_number(0, lang="uk") + " "
+                speak += pronounce_number(int(string[4]), lang="uk")
             else:
-                speak += pronounce_number_uk(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="uk")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -119,7 +119,7 @@ def nice_time_uk(dt, speech=True, use_24hour=True, use_ampm=False):
             else:
                 if dt.minute < 10:
                     speak += " нуль"
-                speak += " " + pronounce_number_uk(dt.minute)
+                speak += " " + pronounce_number(dt.minute, lang="uk")
 
         return speak
 
@@ -166,7 +166,7 @@ def nice_duration_uk(duration, speech=True):
     out = ''
 
     if days > 0:
-        out += pronounce_number_uk(days)
+        out += pronounce_number(days, lang="uk")
         out += " " + plural_uk(days, "день", "дня", "днів")
     if hours > 0:
         if out:
@@ -211,7 +211,7 @@ def pronounce_hour_genitive_uk(num):
 
 
 def pronounce_number_feminine_uk(num):
-    pronounced = pronounce_number_uk(num)
+    pronounced = pronounce_number(num, lang="uk")
 
     num %= 100
     if num % 10 == 1 and num // 10 != 1:

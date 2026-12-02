@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.41.8a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a1) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.7a1...0.41.8a1)
+
+**Merged pull requests:**
+
+- test: unmark three rows chronologia 0.55.13a1 reads [\#720](https://github.com/OpenVoiceOS/ovos-date-parser/pull/720) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.41.7a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.7a1) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a4...0.41.7a1)
@@ -328,10 +336,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.48a1...0.35.49a1)
 
-**Merged pull requests:**
-
-- fix\(gl, an\): join the date and the time without a doubled article or verb [\#610](https://github.com/OpenVoiceOS/ovos-date-parser/pull/610) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.35.48a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.48a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.47a1...0.35.48a1)
@@ -380,10 +384,6 @@
 ## [0.35.41a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.41a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.40a1...0.35.41a1)
-
-**Merged pull requests:**
-
-- fix\(ast\): elide "de" to "d'" before a month that starts with a vowel [\#611](https://github.com/OpenVoiceOS/ovos-date-parser/pull/611) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.40a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.40a1) (2026-11-12)
 

@@ -50,7 +50,6 @@ ROWS = [
     # a unit the locale does not know
     gap(1211, "kab", "tlatin tasint", timedelta(seconds=30)),
     # a compound number
-    gap(1210, "kab", "ɛecrin d yiwen n tesdidin", timedelta(minutes=21)),
     gap(1239, "kab", "sin mraw n tesdidin", timedelta(minutes=12)),
     # the dual and the count written after the unit
     gap(1209, "ar", "ثانية واحدة", timedelta(seconds=1)),
@@ -73,6 +72,7 @@ READ_ROWS = [
     # a compound number
     ("kab", "mraw d yiwen n tesdidin", timedelta(minutes=11), ""),
     ("kab", "mraw d sin n tesdidin", timedelta(minutes=12), ""),
+    ("kab", "ɛecrin d yiwen n tesdidin", timedelta(minutes=21), ""),
     # "the hour" is no count
     ("nl", "vijf minuten na het uur", timedelta(minutes=5), "na het uur"),
     ("en", "five minutes past the hour", timedelta(minutes=5),

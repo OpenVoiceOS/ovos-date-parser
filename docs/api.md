@@ -14,7 +14,7 @@ Three engines answer the functions.
 
 | Functions | Answered by |
 |---|---|
-| `extract_datetime`, `extract_duration`, `extract_datetime_spans`, `extract_duration_spans`, `holidays.*`, `extract_timespan` | [chronologia](https://github.com/TigreGotico/chronologia), for the 61 locales in `ovos_date_parser.CHRONOLOGIA_LOCALES` |
+| `extract_datetime`, `extract_duration`, `extract_datetime_spans`, `extract_duration_spans`, `holidays.*`, `extract_timespan` | [chronologia](https://github.com/TigreGotico/chronologia), for the 63 locales in `ovos_date_parser.CHRONOLOGIA_LOCALES` |
 | `extract_datetime` for any other locale | [dateparser](https://dateparser.readthedocs.io), the fallback |
 | `nice_*`, `spoken_*`, `get_date_strings`, `nice_span` | The writers in this package |
 

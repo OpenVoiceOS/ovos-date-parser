@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.41.7a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.7a1) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a4...0.41.7a1)
+
+**Merged pull requests:**
+
+- fix: stop importing private names from ovos-number-parser [\#717](https://github.com/OpenVoiceOS/ovos-date-parser/pull/717) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.41.6a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a4) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a3...0.41.6a4)
@@ -308,10 +316,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.50a1...0.35.51a1)
 
-**Merged pull requests:**
-
-- fix\(gl, ast, an\): compare whole dates in nice\_date with `now` [\#609](https://github.com/OpenVoiceOS/ovos-date-parser/pull/609) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.35.50a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.50a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.49a1...0.35.50a1)
@@ -380,7 +384,6 @@
 **Merged pull requests:**
 
 - fix\(ast\): elide "de" to "d'" before a month that starts with a vowel [\#611](https://github.com/OpenVoiceOS/ovos-date-parser/pull/611) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(cs, pl\): put the genitive month in nice\_day [\#608](https://github.com/OpenVoiceOS/ovos-date-parser/pull/608) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.40a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.40a1) (2026-11-12)
 

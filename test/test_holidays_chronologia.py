@@ -1262,8 +1262,7 @@ CLOCK_NOT_BESIDE_THE_HOLIDAY = [
 
 @pytest.mark.parametrize("lang,utterance,expected", _known_defects(
     CLOCK_NOT_BESIDE_THE_HOLIDAY, dict.fromkeys(
-        ("musique de noël à 21 heures",
-         "geschenke für weihnachten um 17 uhr kaufen"),
+        ("geschenke für weihnachten um 17 uhr kaufen",),
         "https://github.com/TigreGotico/chronologia/issues/1035")))
 def test_a_clock_that_is_not_the_holidays_keeps_the_engines_day(
         lang, utterance, expected):

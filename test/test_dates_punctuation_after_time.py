@@ -167,8 +167,6 @@ def test_a_lone_hour_before_a_comma_takes_the_next_twelve_hour_reading():
                                               "tak"]
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="https://github.com/TigreGotico/chronologia/issues/1588")
 def test_a_length_after_jornada_is_not_an_hour():
     assert read("es-es", "mañana jornada de 8h, gracias")[0] == \
         datetime(2026, 1, 6)

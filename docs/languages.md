@@ -28,26 +28,26 @@ The Portuguese writers speak the Brazilian forms when the region of the tag is `
 
 ## Languages that read
 
-`extract_datetime` reads the 61 locales in `CHRONOLOGIA_LOCALES`:
+`extract_datetime` reads the 63 locales in `CHRONOLOGIA_LOCALES`:
 
 ```text
-an Aragonese, ar Arabic, ast Asturian, az Azerbaijani, be Belarusian, bg Bulgarian, ca Catalan
+an Aragonese, ar Arabic, ast Asturian, az Azerbaijani, be Belarusian, bg Bulgarian, bn Bengali, ca Catalan
 cs Czech, cy Welsh, da Danish, de German, el Greek, en English, eo Esperanto
 es Spanish, et Estonian, eu Basque, fa Persian, fi Finnish, fil Filipino, fr French
 fy Western Frisian, ga Irish, gl Galician, ha Hausa, he Hebrew, hi Hindi, hr Croatian
 hu Hungarian, hy Armenian, id Indonesian, is Icelandic, it Italian, ka Georgian, kab Kabyle
-ko Korean, lt Lithuanian, lv Latvian, mk Macedonian, ms Malay, mt Maltese, mwl Mirandese
+ko Korean, lt Lithuanian, lv Latvian, mk Macedonian, ms Malay, mt Maltese, mwl Mirandese, mwr Marwari
 nb Norwegian Bokmål, nl Dutch, nn Norwegian Nynorsk, oc Occitan, pl Polish, pt Portuguese, ro Romanian
 ru Russian, sk Slovak, sl Slovenian, sq Albanian, sr Serbian, sv Swedish, sw Swahili
 ta Tamil, th Thai, tr Turkish, uk Ukrainian, vi Vietnamese
 ```
 
-The set has 61 codes.
+The set has 63 codes.
 
 ```python
 >>> from ovos_date_parser import CHRONOLOGIA_LOCALES
 >>> len(CHRONOLOGIA_LOCALES)
-61
+63
 ```
 
 Any other language goes to [dateparser](https://dateparser.readthedocs.io). Japanese has its own weekday reader in front of dateparser. Chinese has an unspaced-text reader behind it. The fallback reads absolute dates well and conversational phrases poorly, and it logs a warning.
@@ -56,7 +56,7 @@ Any other language goes to [dateparser](https://dateparser.readthedocs.io). Japa
 
 ## Languages that write
 
-All writers but `bs` are also reader locales, and `bs` reads as Croatian. The 40 writers have the codes `an, ar, ast, az, bg, bs, ca, cs, da, de, el, en, es, et, eu, fa, fi, fr, fy, gl, he, hr, hu, id, it, kab, ms, nb, nl, nn, oc, pl, pt, ro, ru, sk, sl, sv, tr, uk`. Thirty-six of them write the whole set of functions. Four write less:
+All writers but `bs` are also reader locales, and `bs` reads as Croatian. The reader locales `bn`, `hi` and `mwr` have no writer, and `nice_time` raises `NotImplementedError` for each of them. The 40 writers have the codes `an, ar, ast, az, bg, bs, ca, cs, da, de, el, en, es, et, eu, fa, fi, fr, fy, gl, he, hr, hu, id, it, kab, ms, nb, nl, nn, oc, pl, pt, ro, ru, sk, sl, sv, tr, uk`. Thirty-six of them write the whole set of functions. Four write less:
 
 | Language | Missing |
 |---|---|

@@ -31,6 +31,8 @@ ROWS = [
     # (lang, text, seconds, remainder)
     ("an", "aguardar 3 horas y 20 minutos", 12000, "aguardar"),
     ("ast", "2 meses", 61 * DAY, ""),
+    ("bn", "পাঁচ মিনিট", 300, ""),
+    ("bn", "তিন দিন", 3 * DAY, ""),
     ("bg", "сложи таймер за два часа и тридесет минути", 9000,
      "сложи таймер за"),
     ("ca", "2 mesos", 61 * DAY, ""),
@@ -55,6 +57,8 @@ ROWS = [
     ("it", "2 anni e 3 mesi", 822 * DAY, ""),
     ("it", "imposta un timer di dieci minuti", 600, "imposta un timer"),
     ("ms", "tiga tahun dua bulan", 1157 * DAY, ""),
+    ("mwr", "5 मिनट", 300, ""),
+    ("mwr", "तीन दिनां", 3 * DAY, ""),
     ("nb", "2 timer og 30 minutter", 9000, ""),
     ("nn", "2 timar og 30 minutt", 9000, ""),
     ("oc", "1 an", 365 * DAY, ""),

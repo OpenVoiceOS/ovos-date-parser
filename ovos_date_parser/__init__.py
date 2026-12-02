@@ -522,12 +522,12 @@ def _extract_date_zh_unspaced(text: str, settings: dict,
 #: A reading that chronologia gets wrong is a chronologia defect, and the
 #: test that pins it is marked with the chronologia issue that tracks it.
 CHRONOLOGIA_LOCALES = frozenset({
-    "an", "ar", "ast", "az", "be", "bg", "ca", "cs", "cy", "da", "de", "el",
-    "en", "eo", "es", "et", "eu", "fa", "fi", "fil", "fr", "fy", "ga", "gl",
-    "ha", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "ka", "kab", "ko",
-    "lt", "lv", "mk", "ms", "mt", "mwl", "nb", "nl", "nn", "oc", "pl", "pt",
-    "ro", "ru", "sk", "sl", "sq", "sr", "sv", "sw", "ta", "th", "tr", "uk",
-    "vi",
+    "an", "ar", "ast", "az", "be", "bg", "bn", "ca", "cs", "cy", "da", "de",
+    "el", "en", "eo", "es", "et", "eu", "fa", "fi", "fil", "fr", "fy", "ga",
+    "gl", "ha", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "ka", "kab",
+    "ko", "lt", "lv", "mk", "ms", "mt", "mwl", "mwr", "nb", "nl", "nn",
+    "oc", "pl", "pt", "ro", "ru", "sk", "sl", "sq", "sr", "sv", "sw", "ta",
+    "th", "tr", "uk", "vi",
 })
 
 #: A span this narrow names an instant rather than a stretch: "at 9am

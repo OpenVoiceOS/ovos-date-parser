@@ -11,14 +11,37 @@ the gender opposite the counted noun (§319-§321), so the feminine
 nouns ساعة/دقيقة/ثانية take the bare numeral forms ثلاث/أربع/خمس while
 the masculine يوم takes ثلاثة/أربعة/خمسة.
 """
+import re
 from datetime import timedelta
 
-from ovos_number_parser.numbers_ar import (
-    pronounce_number_ar,
-    _normalize_ar,
-    _ONES_FEM_AR,
-    _TENS_AR,
-)
+from ovos_number_parser.numbers_ar import pronounce_number_ar
+
+# Copied from ovos_number_parser.numbers_ar: private names there may change.
+_NORM_TABLE = {ord(e): w for e, w in zip("٠١٢٣٤٥٦٧٨٩", "0123456789")}
+_NORM_TABLE.update({ord(e): w for e, w in zip("۰۱۲۳۴۵۶۷۸۹", "0123456789")})
+_NORM_TABLE[ord("٫")] = "."
+_NORM_TABLE[ord("٬")] = None
+_NORM_TABLE[ord("أ")] = "ا"
+_NORM_TABLE[ord("إ")] = "ا"
+_NORM_TABLE[ord("آ")] = "ا"
+_NORM_TABLE[ord("ى")] = "ي"
+_NORM_TABLE[ord("ـ")] = None  # tatweel
+for _c in range(0x064B, 0x0653):  # tashkeel
+    _NORM_TABLE[_c] = None
+_NORM_TABLE[0x0670] = None  # superscript alef
+_TAA_MARBUTA_RE = re.compile(r"(?<!مي)ة")
+_MEEH_RE = re.compile(r"(?<=مي)ه(?!\w)")
+
+
+def _normalize_ar(text: str) -> str:
+    text = _TAA_MARBUTA_RE.sub("ه", text.translate(_NORM_TABLE))
+    return _MEEH_RE.sub("ة", text)
+
+
+_ONES_FEM_AR = ["", "واحدة", "اثنتان", "ثلاث", "أربع", "خمس",
+                "ست", "سبع", "ثمان", "تسع", "عشر"]
+_TENS_AR = {20: "عشرون", 30: "ثلاثون", 40: "أربعون", 50: "خمسون",
+            60: "ستون", 70: "سبعون", 80: "ثمانون", 90: "تسعون"}
 
 # feminine cardinals for counting feminine nouns like دقيقة (gender polarity)
 _FEM_TEENS_AR = {11: "إحدى عشرة", 12: "اثنتا عشرة"}

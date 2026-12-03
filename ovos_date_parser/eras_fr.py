@@ -10,9 +10,8 @@ temps unix, jour julien, ère holocène/humaine, anno mundi, "en l'an
 12000", and BC-axis siècle/millénaire ordinals.
 
 This module contributes only the French spelled-number normaliser.  One
-genuinely non-translatable guard is needed: :func:`FR.numbers_to_digits
-<ovos_number_parser.numbers_fr.FR.numbers_to_digits>` unconditionally
-splits every hyphen in the input into ``" - "`` while tokenising for
+genuinely non-translatable guard is needed: :func:`ovos_number_parser.numbers_to_digits`
+unconditionally splits every hyphen in the input into ``" - "`` while tokenising for
 compound numbers (a library quirk unrelated to era phrasing — it fires
 even when no number word is present), so "Jésus-Christ" becomes
 "Jésus - Christ" after normalisation.  Rather than special-case the
@@ -21,7 +20,7 @@ the natural and post-split spellings as translatable alternates.
 """
 from functools import lru_cache
 
-from ovos_number_parser.numbers_fr import FR
+from ovos_number_parser import numbers_to_digits
 
 from ovos_date_parser.eras_scan import (EraPatterns, extract_era_date,
                                         load_era_patterns)
@@ -48,4 +47,4 @@ def extract_era_date_fr(text: str):
     :func:`ovos_date_parser.eras_scan.extract_era_date` for the contract.
     """
     return extract_era_date(text, _era_patterns_fr(),
-                            normalize=FR.numbers_to_digits)
+                            normalize=lambda s: numbers_to_digits(s, "fr"))

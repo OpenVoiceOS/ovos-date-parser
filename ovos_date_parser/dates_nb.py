@@ -3,11 +3,11 @@
 Ported from the Danish (da) module — the nearest Scandinavian relative —
 and adapted to Bokmål orthography and the modern tens-first counting
 reform ("den nye tellemåten", ``tjueen`` = 21). Number and ordinal words
-come from :mod:`ovos_number_parser.numbers_nb`; month, weekday, article
+come from :func:`ovos_number_parser.pronounce_number`; month, weekday, article
 and time-of-day vocabulary follow Bokmålsordboka / Språkrådet.
 """
 
-from ovos_number_parser.numbers_nb import pronounce_number_nb
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_nb(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -41,11 +41,11 @@ def nice_time_nb(dt, speech=True, use_24hour=False, use_ampm=False):
         if dt.hour == 1:
             speak += "ett"  # klokka 01:00 is "ett"
         else:
-            speak += pronounce_number_nb(dt.hour)
+            speak += pronounce_number(dt.hour, lang="nb")
         if not dt.minute == 0:
             if dt.minute < 10:
                 speak += ' null'
-            speak += " " + pronounce_number_nb(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="nb")
 
         return speak  # ampm is ignored when use_24hour is true
     else:
@@ -55,19 +55,19 @@ def nice_time_nb(dt, speech=True, use_24hour=False, use_ampm=False):
             return "middag"
 
         if dt.hour == 0:
-            speak += pronounce_number_nb(12)
+            speak += pronounce_number(12, lang="nb")
         elif dt.hour <= 13:
             if dt.hour == 1 or dt.hour == 13:  # 01:00 and 13:00 is "ett"
                 speak += 'ett'
             else:
-                speak += pronounce_number_nb(dt.hour)
+                speak += pronounce_number(dt.hour, lang="nb")
         else:
-            speak += pronounce_number_nb(dt.hour - 12)
+            speak += pronounce_number(dt.hour - 12, lang="nb")
 
         if not dt.minute == 0:
             if dt.minute < 10:
                 speak += ' null'
-            speak += " " + pronounce_number_nb(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="nb")
 
         if use_ampm:
             if dt.hour > 11:

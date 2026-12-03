@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_sv import pronounce_number_sv
+from ovos_number_parser import pronounce_number
 
 
 def nice_year_sv(dt, bc=False):
@@ -18,7 +18,7 @@ def nice_year_sv(dt, bc=False):
         (str): the year in words
     """
     def words(number):
-        return pronounce_number_sv(number).replace(" ", "")
+        return pronounce_number(number, lang="sv").replace(" ", "")
 
     hundreds, below = divmod(dt.year, 100)
     if 11 <= hundreds <= 99:
@@ -63,7 +63,7 @@ def nice_time_sv(dt, speech=True, use_24hour=False, use_ampm=False):
         if dt.hour == 1:
             speak += "ett"  # 01:00 is "ett" not "en"
         else:
-            speak += pronounce_number_sv(dt.hour)
+            speak += pronounce_number(dt.hour, lang="sv")
         if not dt.minute == 0:
             if dt.minute < 10:
                 speak += ' noll'
@@ -71,7 +71,7 @@ def nice_time_sv(dt, speech=True, use_24hour=False, use_ampm=False):
             if dt.minute == 1:
                 speak += ' ett'
             else:
-                speak += " " + pronounce_number_sv(dt.minute)
+                speak += " " + pronounce_number(dt.minute, lang="sv")
 
         return speak  # ampm is ignored when use_24hour is true
     else:
@@ -80,7 +80,7 @@ def nice_time_sv(dt, speech=True, use_24hour=False, use_ampm=False):
         if not dt.minute == 0:
             if dt.minute < 30:
                 if dt.minute != 15:
-                    speak += pronounce_number_sv(dt.minute)
+                    speak += pronounce_number(dt.minute, lang="sv")
                 else:
                     speak += 'kvart'
 
@@ -92,7 +92,7 @@ def nice_time_sv(dt, speech=True, use_24hour=False, use_ampm=False):
                     speak += ' över '
             elif dt.minute > 30:
                 if dt.minute != 45:
-                    speak += pronounce_number_sv((60 - dt.minute))
+                    speak += pronounce_number((60 - dt.minute), lang="sv")
                 else:
                     speak += 'kvart'
 
@@ -115,14 +115,14 @@ def nice_time_sv(dt, speech=True, use_24hour=False, use_ampm=False):
         # TODO: "half past 3", "a quarter of 4" and other idiomatic times
 
         if hour == 0:
-            speak += pronounce_number_sv(12)
+            speak += pronounce_number(12, lang="sv")
         elif hour <= 13:
             if hour == 1 or hour == 13:  # 01:00 and 13:00 is "ett"
                 speak += 'ett'
             else:
-                speak += pronounce_number_sv(hour)
+                speak += pronounce_number(hour, lang="sv")
         else:
-            speak += pronounce_number_sv(hour - 12)
+            speak += pronounce_number(hour - 12, lang="sv")
 
         if use_ampm:
             if dt.hour > 11:

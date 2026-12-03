@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_en import pronounce_number_en
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_en(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -36,20 +36,20 @@ def nice_time_en(dt, speech=True, use_24hour=False, use_ampm=False):
 
         # Either "0 8 hundred" or "13 hundred"
         if string[0] == '0':
-            speak += pronounce_number_en(int(string[0])) + " "
-            speak += pronounce_number_en(int(string[1]))
+            speak += pronounce_number(int(string[0]), lang="en") + " "
+            speak += pronounce_number(int(string[1]), lang="en")
         else:
-            speak = pronounce_number_en(int(string[0:2]))
+            speak = pronounce_number(int(string[0:2]), lang="en")
 
         speak += " "
         if string[3:5] == '00':
             speak += "hundred"
         else:
             if string[3] == '0':
-                speak += pronounce_number_en(0) + " "
-                speak += pronounce_number_en(int(string[4]))
+                speak += pronounce_number(0, lang="en") + " "
+                speak += pronounce_number(int(string[4]), lang="en")
             else:
-                speak += pronounce_number_en(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="en")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -59,14 +59,14 @@ def nice_time_en(dt, speech=True, use_24hour=False, use_ampm=False):
 
         hour = dt.hour % 12 or 12  # 12 hour clock and 0 is spoken as 12
         if dt.minute == 15:
-            speak = "quarter past " + pronounce_number_en(hour)
+            speak = "quarter past " + pronounce_number(hour, lang="en")
         elif dt.minute == 30:
-            speak = "half past " + pronounce_number_en(hour)
+            speak = "half past " + pronounce_number(hour, lang="en")
         elif dt.minute == 45:
             next_hour = (dt.hour + 1) % 12 or 12
-            speak = "quarter to " + pronounce_number_en(next_hour)
+            speak = "quarter to " + pronounce_number(next_hour, lang="en")
         else:
-            speak = pronounce_number_en(hour)
+            speak = pronounce_number(hour, lang="en")
 
             if dt.minute == 0:
                 if not use_ampm:
@@ -74,7 +74,7 @@ def nice_time_en(dt, speech=True, use_24hour=False, use_ampm=False):
             else:
                 if dt.minute < 10:
                     speak += " oh"
-                speak += " " + pronounce_number_en(dt.minute)
+                speak += " " + pronounce_number(dt.minute, lang="en")
 
         if use_ampm:
             if dt.hour > 11:

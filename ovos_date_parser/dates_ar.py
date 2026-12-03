@@ -14,9 +14,9 @@ the masculine يوم takes ثلاثة/أربعة/خمسة.
 import re
 from datetime import timedelta
 
-from ovos_number_parser.numbers_ar import pronounce_number_ar
+from ovos_number_parser import pronounce_number
 
-# Copied from ovos_number_parser.numbers_ar: private names there may change.
+# Digit tables, kept here so the module does not import number-parser internals.
 _NORM_TABLE = {ord(e): w for e, w in zip("٠١٢٣٤٥٦٧٨٩", "0123456789")}
 _NORM_TABLE.update({ord(e): w for e, w in zip("۰۱۲۳۴۵۶۷۸۹", "0123456789")})
 _NORM_TABLE[ord("٫")] = "."
@@ -145,7 +145,7 @@ def nice_time_ar(dt, speech=True, use_24hour=False, use_ampm=False):
         return string
 
     if use_24hour:
-        speak = pronounce_number_ar(dt.hour)
+        speak = pronounce_number(dt.hour, lang="ar")
         if dt.minute:
             speak += " و" + _nice_minutes_ar(dt.minute)
         return speak
@@ -194,7 +194,7 @@ def _count_unit_ar(count, singular, dual, plural, feminine):
     if count == 2:
         return dual
     number = _fem_cardinal_ar(count) if feminine \
-        else pronounce_number_ar(count)
+        else pronounce_number(count, lang="ar")
     if 3 <= count <= 10:
         return f"{number} {plural}"
     return f"{number} {singular}"

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from ovos_number_parser.numbers_az import pronounce_number_az
+from ovos_number_parser import pronounce_number
 
 
 def _get_full_time_ak(hour):
@@ -73,17 +73,17 @@ def nice_time_az(dt, speech=True, use_24hour=False, use_ampm=False):
 
         # Either "0 8" or "13"
         if string[0] == '0':
-            speak += pronounce_number_az(int(string[0])) + " "
-            speak += pronounce_number_az(int(string[1]))
+            speak += pronounce_number(int(string[0]), lang="az") + " "
+            speak += pronounce_number(int(string[1]), lang="az")
         else:
-            speak = pronounce_number_az(int(string[0:2]))
+            speak = pronounce_number(int(string[0:2]), lang="az")
 
         speak += " "
         if string[3] == '0':
-            speak += pronounce_number_az(0) + " "
-            speak += pronounce_number_az(int(string[4]))
+            speak += pronounce_number(0, lang="az") + " "
+            speak += pronounce_number(int(string[4]), lang="az")
         else:
-            speak += pronounce_number_az(int(string[3:5]))
+            speak += pronounce_number(int(string[3:5]), lang="az")
         return speak
     else:
 
@@ -94,15 +94,15 @@ def nice_time_az(dt, speech=True, use_24hour=False, use_ampm=False):
             speak += _get_daytime(dt.hour) + " "
 
         if dt.minute == 0:
-            speak += "{} tamamdır".format(pronounce_number_az(hour))
+            speak += "{} tamamdır".format(pronounce_number(hour, lang="az"))
         elif dt.minute < 30:
-            speak += "{}{} {} dəqiqə işləyib".format(pronounce_number_az(next_hour), _get_full_time_ak(next_hour),
-                                                     pronounce_number_az(dt.minute))
+            speak += "{}{} {} dəqiqə işləyib".format(pronounce_number(next_hour, lang="az"), _get_full_time_ak(next_hour),
+                                                     pronounce_number(dt.minute, lang="az"))
         elif dt.minute == 30:
-            speak += "{}{} yarısı".format(pronounce_number_az(next_hour), _get_half_time_ak(next_hour))
+            speak += "{}{} yarısı".format(pronounce_number(next_hour, lang="az"), _get_half_time_ak(next_hour))
         else:
-            speak += "{}{} {} dəqiqə qalıb".format(pronounce_number_az(next_hour), _get_full_time_ak(next_hour),
-                                                   pronounce_number_az(dt.minute - 30))
+            speak += "{}{} {} dəqiqə qalıb".format(pronounce_number(next_hour, lang="az"), _get_full_time_ak(next_hour),
+                                                   pronounce_number(dt.minute - 30, lang="az"))
 
         return speak
 
@@ -138,22 +138,22 @@ def nice_duration_az(duration, speech=True):
     if speech:
         out = ""
         if days > 0:
-            out += pronounce_number_az(days) + " "
+            out += pronounce_number(days, lang="az") + " "
             out += "gün"
         if hours > 0:
             if out:
                 out += " "
-            out += pronounce_number_az(hours) + " "
+            out += pronounce_number(hours, lang="az") + " "
             out += "saat"
         if minutes > 0:
             if out:
                 out += " "
-            out += pronounce_number_az(minutes) + " "
+            out += pronounce_number(minutes, lang="az") + " "
             out += "dəqiqə"
         if seconds > 0:
             if out:
                 out += " "
-            out += pronounce_number_az(seconds) + " "
+            out += pronounce_number(seconds, lang="az") + " "
             out += "saniyə"
     else:
         # M:SS, MM:SS, H:MM:SS, Dd H:MM:SS format

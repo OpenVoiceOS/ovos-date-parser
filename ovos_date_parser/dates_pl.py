@@ -1,7 +1,7 @@
 import re
 from datetime import timedelta
 
-from ovos_number_parser.numbers_pl import pronounce_number_pl
+from ovos_number_parser import pronounce_number
 from ovos_number_parser.util import GrammaticalGender
 
 
@@ -29,7 +29,7 @@ def nice_time_pl(dt, speech=True, use_24hour=True, use_ampm=False):
     if string[0:2] == '00':
         speak = ""
     else:
-        speak = pronounce_number_pl(int(string[0:2]), ordinals=True,
+        speak = pronounce_number(int(string[0:2]), lang="pl", ordinals=True,
                                     gender=GrammaticalGender.FEMININE)
 
     speak += ' ' if string[0:2] != '00' else ''
@@ -37,9 +37,9 @@ def nice_time_pl(dt, speech=True, use_24hour=True, use_ampm=False):
         speak += 'zero zero'
     else:
         if string[3] == '0':
-            speak += pronounce_number_pl(int(string[4]))
+            speak += pronounce_number(int(string[4]), lang="pl")
         else:
-            speak += pronounce_number_pl(int(string[3:5]))
+            speak += pronounce_number(int(string[3:5]), lang="pl")
 
     if string[0:2] == '00':
         speak += " po północy"
@@ -90,7 +90,7 @@ def nice_duration_pl(duration, speech=True):
     hour_main, hour_div = divmod(hours, 10)
 
     if days > 0:
-        out += pronounce_number_pl(days) + " "
+        out += pronounce_number(days, lang="pl") + " "
         if days == 1:
             out += 'dzień'
         else:
@@ -132,7 +132,7 @@ def nice_duration_pl(duration, speech=True):
 
 
 def get_pronounce_number_for_duration(num):
-    pronounced = pronounce_number_pl(num)
+    pronounced = pronounce_number(num, lang="pl")
 
     return 'jedna' if pronounced == 'jeden' else pronounced
 
@@ -194,7 +194,7 @@ def nice_year_pl(dt, bc=False, genitive=False):
     if not rest:
         words = [_ORDINAL_THOUSANDS_PL[thousands]]
     else:
-        words = [pronounce_number_pl(thousands * 1000)] if thousands else []
+        words = [pronounce_number(thousands * 1000, lang="pl")] if thousands else []
         if not below:
             words.append(_ORDINAL_HUNDREDS_PL[hundreds])
         else:

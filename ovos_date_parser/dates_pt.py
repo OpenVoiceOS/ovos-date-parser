@@ -52,10 +52,7 @@ from typing import Optional
 
 from linguatag import default_region
 
-from ovos_number_parser.numbers_pt import (
-    PortugueseVariant,
-    pronounce_number_pt,
-)
+from ovos_number_parser import pronounce_number
 from ovos_number_parser.util import GrammaticalGender
 from ovos_utils.time import now_local
 
@@ -87,17 +84,17 @@ MONTHS_PT = {
 
 
 @lru_cache(maxsize=4096)
-def portuguese_variant(lang: str) -> PortugueseVariant:
+def portuguese_variant(lang: str) -> str:
     """The spelling of the numbers for a Portuguese BCP-47 tag.
 
     Priberam, "dezesseis": "Grafia no Brasil: dezesseis. Grafia em Portugal:
     dezasseis." Brazil (BR) takes the Brazilian forms; every other region,
     and a tag with no region, takes the European ones.
     """
-    return PortugueseVariant.BR if default_region(lang.strip()) == "BR" else PortugueseVariant.PT
+    return "pt-BR" if default_region(lang.strip()) == "BR" else "pt-PT"
 
 
-def nice_year_pt(dt, bc=False, variant=PortugueseVariant.PT):
+def nice_year_pt(dt, bc=False, variant="pt-PT"):
     """
         Format a datetime to a pronounceable year
 
@@ -107,7 +104,7 @@ def nice_year_pt(dt, bc=False, variant=PortugueseVariant.PT):
             dt (datetime): date to format (assumes already in local timezone)
             bc (bool) pust B.C. after the year (python does not support dates
                 B.C. in datetime)
-            variant (PortugueseVariant): the spelling of the numbers
+            variant (str): "pt-PT" or "pt-BR", the spelling of the numbers
         Returns:
             (str): The formatted year string
     """
@@ -117,23 +114,23 @@ def nice_year_pt(dt, bc=False, variant=PortugueseVariant.PT):
     return year
 
 
-def spoken_year_pt(year: int, variant=PortugueseVariant.PT) -> str:
+def spoken_year_pt(year: int, variant="pt-PT") -> str:
     """A year read as a masculine cardinal: "dois mil e vinte e quatro"."""
-    return pronounce_number_pt(year, variant=variant,
-                               gender=GrammaticalGender.MASCULINE)
+    return pronounce_number(year, lang=variant,
+                            gender=GrammaticalGender.MASCULINE)
 
 
-def spoken_day_pt(day: int, variant=PortugueseVariant.PT) -> str:
+def spoken_day_pt(day: int, variant="pt-PT") -> str:
     """The day of the month: an ordinal for the first day, else a cardinal."""
     if day == 1:
         return "primeiro"
-    return pronounce_number_pt(day, variant=variant,
-                               gender=GrammaticalGender.MASCULINE)
+    return pronounce_number(day, lang=variant,
+                            gender=GrammaticalGender.MASCULINE)
 
 
 def spoken_date_pt(day: Optional[int], month: Optional[int],
                    year: Optional[int], weekday: Optional[int] = None,
-                   variant=PortugueseVariant.PT) -> str:
+                   variant="pt-PT") -> str:
     """The fields of a date that are given, joined by "de", with no comma:
     "primeiro de maio de dois mil e vinte e quatro", "março de dois mil"."""
     words = []
@@ -152,24 +149,24 @@ def spoken_date_pt(day: Optional[int], month: Optional[int],
 def _hours_pt(hour: int, variant) -> str:
     """A count of hours with the noun: "uma hora", "vinte e uma horas";
     zero takes the singular in pt-BR and the plural in pt-PT."""
-    count = pronounce_number_pt(hour, variant=variant,
-                                gender=GrammaticalGender.FEMININE)
-    if hour == 1 or (hour == 0 and variant == PortugueseVariant.BR):
+    count = pronounce_number(hour, lang=variant,
+                             gender=GrammaticalGender.FEMININE)
+    if hour == 1 or (hour == 0 and variant == "pt-BR"):
         return f"{count} hora"
     return f"{count} horas"
 
 
 def _count_pt(value: int, noun: str, variant) -> str:
     """A masculine count with its noun: "um minuto", "trinta segundos"."""
-    count = pronounce_number_pt(value, variant=variant,
-                                gender=GrammaticalGender.MASCULINE)
+    count = pronounce_number(value, lang=variant,
+                             gender=GrammaticalGender.MASCULINE)
     return f"{count} {noun}" if value == 1 else f"{count} {noun}s"
 
 
 def spoken_time_pt(hour: int, minute: int, second: Optional[int] = None,
                    clock: str = "24h", style: str = "digits",
                    period: bool = False,
-                   variant=PortugueseVariant.PT) -> Optional[str]:
+                   variant="pt-PT") -> Optional[str]:
     """A clock time in one style, or None for a style with no reading.
 
     digits: "catorze e trinta", and "vinte e uma horas" on the hour.
@@ -196,10 +193,10 @@ def spoken_time_pt(hour: int, minute: int, second: Optional[int] = None,
         if second is not None:
             return None
         if minute:
-            speak = pronounce_number_pt(
-                shown, variant=variant, gender=GrammaticalGender.FEMININE
-            ) + " e " + pronounce_number_pt(
-                minute, variant=variant, gender=GrammaticalGender.MASCULINE)
+            speak = pronounce_number(
+                shown, lang=variant, gender=GrammaticalGender.FEMININE
+            ) + " e " + pronounce_number(
+                minute, lang=variant, gender=GrammaticalGender.MASCULINE)
         else:
             speak = _hours_pt(shown, variant)
     if clock == "12h" and period:
@@ -242,7 +239,7 @@ def nice_day_pt(dt, date_format='DMY', include_month=True):
 
 
 def nice_date_time_pt(dt, now=None, use_24hour=False,
-                      use_ampm=False, variant=PortugueseVariant.PT):
+                      use_ampm=False, variant="pt-PT"):
     """
         Format a datetime to a pronounceable date and time
 
@@ -257,7 +254,7 @@ def nice_date_time_pt(dt, now=None, use_24hour=False,
                 is returned.
             use_24hour (bool): output in 24-hour/military or 12-hour format
             use_ampm (bool): include the am/pm for 12-hour format
-            variant (PortugueseVariant): the spelling of the numbers
+            variant (str): "pt-PT" or "pt-BR", the spelling of the numbers
         Returns:
             (str): The formatted date time string
     """
@@ -275,7 +272,7 @@ def nice_date_time_pt(dt, now=None, use_24hour=False,
 
 
 def nice_date_pt(dt: datetime, now: datetime = None, include_weekday=True,
-                 variant=PortugueseVariant.PT):
+                 variant="pt-PT"):
     """
     Format a datetime to a pronounceable date
 
@@ -288,7 +285,7 @@ def nice_date_pt(dt: datetime, now: datetime = None, include_weekday=True,
             same year as td, no month is returned if now is in the same month
             as td. If now and td is the same day, 'today' is returned.
         include_weekday (bool, optional): Whether to include the weekday name in the output. Defaults to True.
-        variant (PortugueseVariant): the spelling of the numbers
+        variant (str): "pt-PT" or "pt-BR", the spelling of the numbers
 
     Returns:
         (str): The formatted date string
@@ -315,7 +312,7 @@ def nice_date_pt(dt: datetime, now: datetime = None, include_weekday=True,
 
 
 def nice_time_pt(dt, speech=True, use_24hour=False, use_ampm=False,
-                 variant=PortugueseVariant.PT):
+                 variant="pt-PT"):
     """
     Format a time to a comfortable human format
      For example, generate 'cinco treinta' for speech or '5:30' for
@@ -325,7 +322,7 @@ def nice_time_pt(dt, speech=True, use_24hour=False, use_ampm=False,
         speech (bool): format for speech (default/True) or display (False)=Fal
         use_24hour (bool): output in 24-hour/military or 12-hour format
         use_ampm (bool): include the am/pm for 12-hour format
-        variant (PortugueseVariant): the spelling of the numbers
+        variant (str): "pt-PT" or "pt-BR", the spelling of the numbers
     Returns:
         (str): The formatted time string
     """
@@ -349,13 +346,13 @@ def nice_time_pt(dt, speech=True, use_24hour=False, use_ampm=False,
     speak = ""
     if use_24hour:
         # simply speak the number
-        speak += pronounce_number_pt(dt.hour, variant=variant,
-                                     gender=GrammaticalGender.FEMININE)
+        speak += pronounce_number(dt.hour, lang=variant,
+                                  gender=GrammaticalGender.FEMININE)
 
         # equivalent to "quarter past ten"
         if dt.minute > 0:
-            speak += " e " + pronounce_number_pt(
-                dt.minute, variant=variant,
+            speak += " e " + pronounce_number(
+                dt.minute, lang=variant,
                 gender=GrammaticalGender.MASCULINE)
 
     else:
@@ -386,11 +383,11 @@ def nice_time_pt(dt, speech=True, use_24hour=False, use_ampm=False,
         elif hour == 12:
             speak += "meio-dia"
         elif hour < 13:
-            speak = pronounce_number_pt(hour, variant=variant,
-                                        gender=GrammaticalGender.FEMININE)
+            speak = pronounce_number(hour, lang=variant,
+                                     gender=GrammaticalGender.FEMININE)
         else:
-            speak = pronounce_number_pt(hour - 12, variant=variant,
-                                        gender=GrammaticalGender.FEMININE)
+            speak = pronounce_number(hour - 12, lang=variant,
+                                     gender=GrammaticalGender.FEMININE)
 
         if minute != 0:
             if minute == 15:
@@ -401,12 +398,12 @@ def nice_time_pt(dt, speech=True, use_24hour=False, use_ampm=False,
                 speak += " menos um quarto"
             else:
                 if minute > 0:
-                    speak += " e " + pronounce_number_pt(
-                        minute, variant=variant,
+                    speak += " e " + pronounce_number(
+                        minute, lang=variant,
                         gender=GrammaticalGender.MASCULINE)
                 else:
-                    speak += " " + pronounce_number_pt(
-                        minute, variant=variant,
+                    speak += " " + pronounce_number(
+                        minute, lang=variant,
                         gender=GrammaticalGender.MASCULINE)
 
         # exact time

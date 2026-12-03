@@ -23,7 +23,7 @@ as "im Jahr 1996" still fall through to the ordinary scanner because
 """
 from functools import lru_cache
 
-from ovos_number_parser.numbers_de import numbers_to_digits_de
+from ovos_number_parser import numbers_to_digits
 
 from ovos_date_parser.eras_scan import (EraPatterns, extract_era_date,
                                         load_era_patterns)
@@ -50,9 +50,8 @@ def extract_era_date_de(text: str):
     :func:`ovos_date_parser.eras_scan.extract_era_date` for the contract.
 
     German has no non-deprecated ``RomanceNumberExtractor``-style class
-    (unlike pt/es/fr/it); :func:`numbers_to_digits_de
-    <ovos_number_parser.numbers_de.numbers_to_digits_de>` is the public,
-    non-deprecated entry point used instead.
+    (unlike pt/es/fr/it); :func:`ovos_number_parser.numbers_to_digits` is
+    used instead.
     """
     return extract_era_date(text, _era_patterns_de(),
-                            normalize=numbers_to_digits_de)
+                            normalize=lambda s: numbers_to_digits(s, "de"))

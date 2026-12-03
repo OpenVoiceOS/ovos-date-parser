@@ -85,7 +85,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from ovos_number_parser.numbers_it import pronounce_number_it
+from ovos_number_parser import pronounce_number
 
 @lru_cache(maxsize=None)
 def _date_names_it():
@@ -101,12 +101,12 @@ def _date_names_it():
 
 def spoken_year_it(year: int) -> str:
     """A year read as one cardinal word: "duemilaventiquattro"."""
-    return pronounce_number_it(year)
+    return pronounce_number(year, lang="it")
 
 
 def spoken_day_it(day: int) -> str:
     """The day of the month: an ordinal for the first day, else a cardinal."""
-    return "primo" if day == 1 else pronounce_number_it(day)
+    return "primo" if day == 1 else pronounce_number(day, lang="it")
 
 
 def spoken_date_it(day: Optional[int], month: Optional[int],
@@ -128,7 +128,7 @@ def spoken_date_it(day: Optional[int], month: Optional[int],
 
 def _hour_it(hour: int) -> str:
     """An hour on its own: "una" for 1, else the cardinal ("zero", "ventuno")."""
-    return "una" if hour == 1 else pronounce_number_it(hour)
+    return "una" if hour == 1 else pronounce_number(hour, lang="it")
 
 
 def _day_period_it(hour: int) -> str:
@@ -178,13 +178,13 @@ def spoken_time_it(hour: int, minute: int, second: Optional[int] = None,
         elif minute == 45:
             speak = f"{word} meno un quarto"
         else:
-            speak = f"{word} e {pronounce_number_it(minute)}"
+            speak = f"{word} e {pronounce_number(minute, lang='it')}"
     else:
         if second is not None:
             return None
         speak = _hour_it(shown)
         if minute:
-            speak += " e " + pronounce_number_it(minute)
+            speak += " e " + pronounce_number(minute, lang="it")
     if clock == "12h" and period:
         speak += " " + _day_period_it(hour)
     return speak
@@ -229,13 +229,13 @@ def nice_time_it(dt, speech=True, use_24hour=False, use_ampm=False):
         if string[0:2] == '00':
             speak += "zerozero"
         elif string[0] == '0':
-            speak += pronounce_number_it(int(string[0])) + " "
+            speak += pronounce_number(int(string[0]), lang="it") + " "
             if int(string[1]) == 1:
                 speak = "una"
             else:
-                speak += pronounce_number_it(int(string[1]))
+                speak += pronounce_number(int(string[1]), lang="it")
         else:
-            speak = pronounce_number_it(int(string[0:2]))
+            speak = pronounce_number(int(string[0:2]), lang="it")
 
         # in italian  "13 e 25"
         speak += " e "
@@ -244,10 +244,10 @@ def nice_time_it(dt, speech=True, use_24hour=False, use_ampm=False):
             speak += "zerozero"
         else:
             if string[3] == '0':
-                speak += pronounce_number_it(0) + " "
-                speak += pronounce_number_it(int(string[4]))
+                speak += pronounce_number(0, lang="it") + " "
+                speak += pronounce_number(int(string[4]), lang="it")
             else:
-                speak += pronounce_number_it(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="it")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -261,9 +261,9 @@ def nice_time_it(dt, speech=True, use_24hour=False, use_ampm=False):
         elif dt.hour == 1 or dt.hour == 13:
             speak = "una"
         elif dt.hour > 13:  # era minore
-            speak = pronounce_number_it(dt.hour - 12)
+            speak = pronounce_number(dt.hour - 12, lang="it")
         else:
-            speak = pronounce_number_it(dt.hour)
+            speak = pronounce_number(dt.hour, lang="it")
 
         speak += " e"
         if dt.minute == 0:
@@ -277,7 +277,7 @@ def nice_time_it(dt, speech=True, use_24hour=False, use_ampm=False):
         else:
             if dt.minute < 10:
                 speak += " zero"
-            speak += " " + pronounce_number_it(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="it")
 
         if use_ampm:
 

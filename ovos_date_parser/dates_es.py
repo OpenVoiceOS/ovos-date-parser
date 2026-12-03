@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from ovos_number_parser.numbers_es import pronounce_number_es
+from ovos_number_parser import pronounce_number
 from ovos_utils.time import now_local
 
 # Lowercase, as the Ortografía de la lengua española (RAE and ASALE, 2010)
@@ -43,7 +43,7 @@ def nice_year_es(dt, bc=False):
         Returns:
             (str): El año formateado como cadena
     """
-    year = pronounce_number_es(dt.year)
+    year = pronounce_number(dt.year, lang="es")
     if bc:
         return f"{year} a.C."
     return year
@@ -107,7 +107,7 @@ def nice_date_es(dt: datetime, now: datetime = None, include_weekday=True):
     Returns:
         (str): La cadena de fecha formateada
     """
-    day = pronounce_number_es(dt.day)
+    day = pronounce_number(dt.day, lang="es")
     if now is not None:
         nice = day
         if dt.date() == now.date():
@@ -170,13 +170,13 @@ def nice_time_es(dt, speech=True, use_24hour=False, use_ampm=False):
         if dt.hour == 1:
             speak += "la una"
         else:
-            speak += "las " + pronounce_number_es(dt.hour)
+            speak += "las " + pronounce_number(dt.hour, lang="es")
 
         # las 14:04 son "las catorce cero cuatro"
         if dt.minute < 10:
-            speak += " cero " + pronounce_number_es(dt.minute)
+            speak += " cero " + pronounce_number(dt.minute, lang="es")
         else:
-            speak += " " + pronounce_number_es(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="es")
 
     else:
         # Prepare for "tres menos cuarto" ??
@@ -204,9 +204,9 @@ def nice_time_es(dt, speech=True, use_24hour=False, use_ampm=False):
         elif hour == 1 or hour == 13:
             speak += "la una"
         elif hour < 13:
-            speak = "las " + pronounce_number_es(hour)
+            speak = "las " + pronounce_number(hour, lang="es")
         else:
-            speak = "las " + pronounce_number_es(hour - 12)
+            speak = "las " + pronounce_number(hour - 12, lang="es")
 
         if minute != 0:
             # las horas especiales
@@ -218,9 +218,9 @@ def nice_time_es(dt, speech=True, use_24hour=False, use_ampm=False):
                 speak += " menos cuarto"
             else:  # seis y nueve. siete y veinticinco
                 if minute > 0:
-                    speak += " y " + pronounce_number_es(minute)
+                    speak += " y " + pronounce_number(minute, lang="es")
                 else:  # si son las siete menos veinte, no ponemos la "y"
-                    speak += " " + pronounce_number_es(minute)
+                    speak += " " + pronounce_number(minute, lang="es")
 
         # si no especificamos de la tarde, noche, mañana, etc
         if minute == 0 and not use_ampm:

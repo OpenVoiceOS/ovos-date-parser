@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from ovos_number_parser.numbers_an import AN
+from ovos_number_parser import pronounce_number
 
 # Standard written Aragonese weekday names.
 # Sources: Biquipedia "Nombre d'os días d'a semana" and "Semana"
@@ -54,7 +54,7 @@ _VOWELS_AN = "aeiou"
 
 
 def pronounce_number_an(number, **kwargs):
-    return AN.pronounce_number(number, **kwargs)
+    return pronounce_number(number, lang="an", **kwargs)
 
 
 def _starts_with_vowel_an(word):

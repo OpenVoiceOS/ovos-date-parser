@@ -14,7 +14,7 @@ named holidays English binds in chronologia ("christmas", "next easter").
 """
 from functools import lru_cache
 
-from ovos_number_parser.numbers_en import numbers_to_digits_en
+from ovos_number_parser import numbers_to_digits
 
 from ovos_date_parser.ranges import Hemisphere
 from ovos_date_parser.scoped_scan import (ScopedVocabulary,
@@ -43,5 +43,5 @@ def extract_scoped_date_en(text: str, ref_date=None,
     :func:`ovos_date_parser.scoped_scan.extract_scoped_date`.
     """
     return extract_scoped_date(
-        numbers_to_digits_en(text, ordinals=True), _scoped_vocab_en(),
+        numbers_to_digits(text, "en"), _scoped_vocab_en(),
         ref_date=ref_date, hemisphere=hemisphere, lang="en")

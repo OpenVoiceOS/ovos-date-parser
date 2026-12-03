@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_de import pronounce_number_de
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_de(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -26,10 +26,10 @@ def nice_time_de(dt, speech=True, use_24hour=False, use_ampm=False):
         if dt.hour == 1:
             string += "ein"  # 01:00 is "ein Uhr" not "eins Uhr"
         else:
-            string += pronounce_number_de(dt.hour)
+            string += pronounce_number(dt.hour, lang="de")
         string += " uhr"
         if not dt.minute == 0:  # zero minutes are not pronounced
-            string += " " + pronounce_number_de(dt.minute)
+            string += " " + pronounce_number(dt.minute, lang="de")
     else:
         next_hour = (dt.hour + 1) % 12 or 12
         if dt.hour == 0 and dt.minute == 0:
@@ -37,21 +37,21 @@ def nice_time_de(dt, speech=True, use_24hour=False, use_ampm=False):
         elif dt.hour == 12 and dt.minute == 0:
             return "mittag"
         elif dt.minute == 15:
-            string = "viertel " + pronounce_number_de(next_hour)
+            string = "viertel " + pronounce_number(next_hour, lang="de")
         elif dt.minute == 30:
-            string = "halb " + pronounce_number_de(next_hour)
+            string = "halb " + pronounce_number(next_hour, lang="de")
         elif dt.minute == 45:
-            string = "dreiviertel " + pronounce_number_de(next_hour)
+            string = "dreiviertel " + pronounce_number(next_hour, lang="de")
         else:
             hour = dt.hour % 12
             if hour == 1:  # 01:00 and 13:00 is "ein Uhr" not "eins Uhr"
                 string += 'ein'
             else:
-                string += pronounce_number_de(hour)
+                string += pronounce_number(hour, lang="de")
             string += " uhr"
 
             if not dt.minute == 0:
-                string += " " + pronounce_number_de(dt.minute)
+                string += " " + pronounce_number(dt.minute, lang="de")
 
     if use_ampm:
         if 3 <= dt.hour < 12:

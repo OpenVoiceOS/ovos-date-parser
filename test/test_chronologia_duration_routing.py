@@ -79,6 +79,8 @@ ROWS = [
     ("tr", "bir sene", 365 * DAY, ""),
     ("uk", "2 місяці", 61 * DAY, ""),
     ("uk", "1 рік", 365 * DAY, ""),
+    ("zh", "3天", 3 * DAY, ""),
+    ("ja", "2時間", 7200, ""),
 ]
 
 #: five minutes, the same length in every other locale chronologia reads
@@ -162,7 +164,7 @@ def test_the_options_convert_the_answer():
         timedelta(minutes=5), "set a timer <d>")
 
 
-@pytest.mark.parametrize("lang,text", [("ja", "2時間"), ("zh", "两小时")])
+@pytest.mark.parametrize("lang,text", [("lb", "2 Stonnen")])
 def test_a_locale_chronologia_does_not_read_answers_no_duration(lang, text):
     assert lang not in ovos_date_parser.CHRONOLOGIA_LOCALES
     assert extract_duration(text, lang) == (None, text)

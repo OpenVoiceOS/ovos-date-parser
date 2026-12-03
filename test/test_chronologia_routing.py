@@ -26,7 +26,19 @@ def when(text, lang, **kw):
     return None if got is None else got[0]
 
 
-@pytest.mark.parametrize("lang", sorted(CHRONOLOGIA_LOCALES))
+# zh and ja read no clock yet: https://github.com/TigreGotico/chronologia/issues/1639
+UNREAD_CLOCK = {"zh", "ja"}
+
+
+def _clock_langs():
+    return [pytest.param(lang, marks=pytest.mark.xfail(
+                strict=True,
+                reason="https://github.com/TigreGotico/chronologia/issues/1639"))
+            if lang in UNREAD_CLOCK else lang
+            for lang in sorted(CHRONOLOGIA_LOCALES)]
+
+
+@pytest.mark.parametrize("lang", _clock_langs())
 def test_a_routed_locale_reads_an_iso_clock(lang):
     assert when("23:30", lang) == datetime(2017, 6, 27, 23, 30)
 
@@ -40,7 +52,7 @@ def test_the_at_preposition_is_consumed(text, lang):
     assert got[1] == ""
 
 
-@pytest.mark.parametrize("lang", sorted(CHRONOLOGIA_LOCALES))
+@pytest.mark.parametrize("lang", _clock_langs())
 def test_midnight_rolls_forward(lang):
     """00:00 has already gone at 13:04, so it names tomorrow."""
     assert when("00:00", lang) == datetime(2017, 6, 28, 0, 0)
@@ -175,7 +187,7 @@ def test_no_text_is_no_date(lang):
     assert extract_datetime("", lang, anchorDate=ANCHOR) is None
 
 
-@pytest.mark.parametrize("lang", ["ja", "zh"])
+@pytest.mark.parametrize("lang", ["lb"])
 def test_no_text_is_no_date_on_an_unrouted_locale(lang):
     """The contract does not depend on routing."""
     assert lang not in CHRONOLOGIA_LOCALES
@@ -301,7 +313,7 @@ def test_the_readings_that_must_not_move(text, lang, expected):
     assert got[1] == ""
 
 
-@pytest.mark.parametrize("lang", ["ja", "zh"])
+@pytest.mark.parametrize("lang", ["lb"])
 def test_an_unrouted_locale_keeps_its_own_extractor(lang):
     """Routing is per locale, so the rest are untouched."""
     assert lang not in CHRONOLOGIA_LOCALES

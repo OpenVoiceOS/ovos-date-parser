@@ -9,7 +9,7 @@ see: docs/index.md, docs/getting-started.md, docs/how-it-works.md, docs/api.md, 
 -->
 
 This library turns date, time and duration phrases into `datetime` and
-`timedelta` values, and turns those values back into words. It reads 63
+`timedelta` values, and turns those values back into words. It reads 65
 languages through [chronologia](https://github.com/TigreGotico/chronologia)
 and writes 40 languages with its own `nice_*` formatters.
 
@@ -63,13 +63,13 @@ functions are the stable API. [How it works](docs/how-it-works.md) shows the
 path of a call, and [Language writers](docs/writers.md) names the writer of each
 language.
 
-A language that chronologia does not read, such as Japanese or Chinese, goes to
+A language that chronologia does not read goes to
 [dateparser](https://dateparser.readthedocs.io). That fallback reads absolute
 dates well and conversational phrases poorly.
 
 ## Languages
 
-`extract_datetime` reads the 63 locales in `CHRONOLOGIA_LOCALES`. The `nice_*` formatters write 40 languages, and chronologia reads every one of them except Bosnian, which reads as Croatian. [docs/languages.md](docs/languages.md) lists both sets. A tag in any case, with `_` or `-`, reaches the same reader: `"EN-US"`, `"pt_br"` and `"deu"` all work for reading.
+`extract_datetime` reads the 65 locales in `CHRONOLOGIA_LOCALES`. The `nice_*` formatters write 40 languages, and chronologia reads every one of them except Bosnian, which reads as Croatian. [docs/languages.md](docs/languages.md) lists both sets. A tag in any case, with `_` or `-`, reaches the same reader: `"EN-US"`, `"pt_br"` and `"deu"` all work for reading.
 
 ## Documentation
 

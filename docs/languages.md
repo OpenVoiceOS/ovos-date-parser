@@ -28,29 +28,29 @@ The Portuguese writers speak the Brazilian forms when the region of the tag is `
 
 ## Languages that read
 
-`extract_datetime` reads the 63 locales in `CHRONOLOGIA_LOCALES`:
+`extract_datetime` reads the 65 locales in `CHRONOLOGIA_LOCALES`:
 
 ```text
 an Aragonese, ar Arabic, ast Asturian, az Azerbaijani, be Belarusian, bg Bulgarian, bn Bengali, ca Catalan
 cs Czech, cy Welsh, da Danish, de German, el Greek, en English, eo Esperanto
 es Spanish, et Estonian, eu Basque, fa Persian, fi Finnish, fil Filipino, fr French
 fy Western Frisian, ga Irish, gl Galician, ha Hausa, he Hebrew, hi Hindi, hr Croatian
-hu Hungarian, hy Armenian, id Indonesian, is Icelandic, it Italian, ka Georgian, kab Kabyle
+hu Hungarian, hy Armenian, id Indonesian, is Icelandic, it Italian, ja Japanese, ka Georgian, kab Kabyle
 ko Korean, lt Lithuanian, lv Latvian, mk Macedonian, ms Malay, mt Maltese, mwl Mirandese, mwr Marwari
 nb Norwegian Bokmål, nl Dutch, nn Norwegian Nynorsk, oc Occitan, pl Polish, pt Portuguese, ro Romanian
 ru Russian, sk Slovak, sl Slovenian, sq Albanian, sr Serbian, sv Swedish, sw Swahili
-ta Tamil, th Thai, tr Turkish, uk Ukrainian, vi Vietnamese
+ta Tamil, th Thai, tr Turkish, uk Ukrainian, vi Vietnamese, zh Chinese
 ```
 
-The set has 63 codes.
+The set has 65 codes.
 
 ```python
 >>> from ovos_date_parser import CHRONOLOGIA_LOCALES
 >>> len(CHRONOLOGIA_LOCALES)
-63
+65
 ```
 
-Any other language goes to [dateparser](https://dateparser.readthedocs.io). Japanese has its own weekday reader in front of dateparser. Chinese has an unspaced-text reader behind it. The fallback reads absolute dates well and conversational phrases poorly, and it logs a warning.
+Any other language goes to [dateparser](https://dateparser.readthedocs.io). The fallback reads absolute dates well and conversational phrases poorly, and it logs a warning.
 
 `extract_duration` reads the same locales through chronologia. A month or a year counts from the day of the call. A locale outside the set answers `(None, text)`. The `resolution` and `replace_token` options convert chronologia's answer, so a month or a year reaches them as a day count.
 

@@ -355,7 +355,7 @@ class TestOneNowForBothReadings(unittest.TestCase):
         clock = (datetime(2026, 1, 5, 6, minute) for minute in itertools.count())
         anchors = []
 
-        def fallback(text, lang, anchor, default_time):
+        def fallback(text, lang, anchor):
             anchors.append(anchor)
 
         with mock.patch.object(_odp, "CHRONOLOGIA_LOCALES", frozenset()), \
@@ -368,7 +368,7 @@ class TestOneNowForBothReadings(unittest.TestCase):
     def test_plain_text_passes_the_caller_anchor_through(self):
         anchors = []
 
-        def fallback(text, lang, anchor, default_time):
+        def fallback(text, lang, anchor):
             anchors.append(anchor)
 
         with mock.patch.object(_odp, "CHRONOLOGIA_LOCALES", frozenset()), \

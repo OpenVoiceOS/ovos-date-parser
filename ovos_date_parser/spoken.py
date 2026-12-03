@@ -16,9 +16,7 @@ from chronologia import spoken as _chronologia_spoken
 from ovos_date_parser._delegate import chronologia_tag
 from ovos_date_parser.common import primary_language
 
-from ovos_date_parser.dates_it import (
-    spoken_date_it, spoken_time_it, spoken_year_it
-)
+from ovos_date_parser.dates_it import spoken_time_it
 from ovos_date_parser.dates_nl import (
     spoken_date_nl, spoken_time_nl, spoken_year_nl
 )
@@ -53,6 +51,21 @@ def _time_pt(lang, hour, minute, second, clock, style, period):
         return None
     return nice_time_pt(datetime(2000, 1, 1, hour, minute), use_24hour=False,
                         use_ampm=period, variant=portuguese_variant(lang))
+
+
+def _time_it(lang, hour, minute, second, clock, style, period):
+    """The it reading of a clock time, or None for a form with no reading.
+    The 12-hour phrase stays legacy: chronologia says "mezzanotte" and
+    "mezzogiorno" for the whole hour without a day period."""
+    if style == "phrase":
+        return spoken_time_it(hour, minute, second, clock=clock, style=style,
+                              period=period)
+    try:
+        return _chronologia_spoken.spoken_time(
+            chronologia_tag("time_clock", lang), hour, minute, second,
+            clock=clock, style=style, period=period)
+    except _chronologia_spoken.UnsupportedForm:
+        return None
 
 
 def _refuse_unmarked(lang: str, form: str, case: Optional[str] = None,
@@ -121,7 +134,9 @@ def spoken_date(lang: str, *, day: Optional[int] = None,
             weekday=weekday)
     if primary_language(lang) == "it":
         _refuse_unmarked(lang, "date", case=case, declension=declension)
-        return spoken_date_it(day, month, year, weekday)
+        return _chronologia_spoken.spoken_date(
+            chronologia_tag("date", lang), day=day, month=month, year=year,
+            weekday=weekday)
     if primary_language(lang) == "nl":
         _refuse_unmarked(lang, "date", case=case, declension=declension)
         return spoken_date_nl(day, month, year, weekday)
@@ -164,8 +179,7 @@ def spoken_time(lang: str, hour: int, minute: int = 0,
         return reading
     if primary_language(lang) == "it":
         _refuse_unmarked(lang, "time", case=case)
-        reading = spoken_time_it(hour, minute, second, clock=clock,
-                                 style=style, period=period)
+        reading = _time_it(lang, hour, minute, second, clock, style, period)
         if reading is None:
             detail = f"the {style} style on the {clock} clock"
             raise UnsupportedForm(lang, "time", detail if second is None
@@ -201,7 +215,8 @@ def spoken_year(lang: str, year: int, *, ordinal: bool = False,
         if ordinal:
             raise UnsupportedForm(lang, "year", "an ordinal year")
         _refuse_unmarked(lang, "year", case=case, declension=declension)
-        return spoken_year_it(year)
+        return _chronologia_spoken.spoken_year(chronologia_tag("year", lang),
+                                               year)
     if primary_language(lang) == "nl":
         if ordinal:
             raise UnsupportedForm(lang, "year", "an ordinal year")

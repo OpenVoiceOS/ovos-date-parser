@@ -300,9 +300,7 @@ class TestExtractDuration(unittest.TestCase):
 @pytest.mark.parametrize("text,expected_date,expected_leftover", [
     pytest.param(
         "setze den frisörtermin auf halb neun am abend",
-        "2017-06-27 20:30:00", "setze den frisörtermin auf",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1002")),
+        "2017-06-27 20:30:00", "setze den frisörtermin auf"),
     ("setze den frisörtermin in 5 tagen um halb 10",
      "2017-07-02 09:30:00", "setze den frisörtermin"),
     pytest.param(
@@ -377,9 +375,7 @@ class TestExtractDuration(unittest.TestCase):
         "2017-06-28 19:30:00", "wie ist das wetter"),
     pytest.param(
         "wie ist das wetter am mittwoch um 7 uhr 30 am abend",
-        "2017-06-28 19:30:00", "wie ist das wetter",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1002")),
+        "2017-06-28 19:30:00", "wie ist das wetter"),
     pytest.param(
         "wie ist das wetter am mittwoch um 11 uhr mittags",
         "2017-06-28 11:00:00", "wie ist das wetter"),

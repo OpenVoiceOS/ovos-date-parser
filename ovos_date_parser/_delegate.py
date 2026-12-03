@@ -17,14 +17,15 @@ from ovos_date_parser.common import primary_language
 #: region ("pt" and "pt-PT" are "pt-PT"). A language joins a set only after
 #: its parity run has no unexplained difference.
 _PT = frozenset({"pt-PT", "pt-BR"})
+_IT = frozenset({"it-IT", "it-CH"})
 DELEGATED = {
     "time_24h": _PT,
     # legacy says "treze"; chronologia says "treze horas"
     "time_24h_hour": frozenset(),
-    "time_clock": _PT,
+    "time_clock": _PT | _IT,
     "time_phrase": frozenset({"pt-PT"}),
-    "date": _PT,
-    "year": _PT,
+    "date": _PT | _IT,
+    "year": _PT | _IT,
 }
 
 

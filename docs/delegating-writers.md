@@ -2,14 +2,14 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py
 generated: no
-verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED; assert DELEGATED['year'] == {'pt-PT', 'pt-BR'}"
+verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH'}"
 see: how-it-works.md, writers.md, adding-a-language.md
 -->
 
-Portuguese writes its times, dates and years through `chronologia.spoken`.
-The module `ovos_date_parser/_delegate.py` holds the mapping. The `dates_pt.py` writers
+Portuguese and Italian write through `chronologia.spoken` where its text equals
+the legacy text. The module `ovos_date_parser/_delegate.py` holds the mapping. The `dates_pt.py` writers
 stay as the answer for every shape that chronologia does not write the same way.
 This page explains the mapping and the steps to delegate another language.
 
@@ -50,6 +50,22 @@ before the call, so the error type and text do not change. `UnsupportedForm`
 of this package stays a `NotImplementedError`; the chronologia error is
 turned into it.
 
+## Delegated shapes by language
+
+| Shape | Portuguese | Italian |
+|---|---|---|
+| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | legacy |
+| `time_24h_hour` | legacy | legacy |
+| `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` |
+| `time_phrase` | `pt-PT` | legacy |
+| `date` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` |
+| `year` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` |
+
+For Italian, only `ovos_date_parser.spoken` routes to chronologia.
+`nice_time`, `nice_date`, `nice_date_time` and `nice_year` stay on the legacy
+writers. A tag that chronologia does not write (`it-SM`) takes the language
+reading.
+
 ## Shapes that stay legacy for Portuguese
 
 - 24-hour speech on a whole hour. The legacy text is "treze". chronologia says
@@ -59,6 +75,16 @@ turned into it.
   quinze" and has no "em ponto".
 - `speech=False`, a BC year, a year outside 1 to 9999, and the words for
   yesterday, today and tomorrow.
+
+## Shapes that stay legacy for Italian
+
+- `nice_time`, `nice_date`, `nice_date_time` and `nice_year`. The legacy text
+  differs from chronologia in the digits of the year ("mille novecento
+  ottantotto" and "millenovecentottantotto"), in the minutes ("zero cinque" and
+  "cinque"), in the whole hour ("diciassette e zerozero" and "diciassette"),
+  and in the day period ("della mattina" and "di mattina").
+- The 12-hour phrase without a day period. Legacy says "dodici e un quarto" at
+  00:15. chronologia says "mezzanotte e un quarto".
 
 ## To delegate language X
 

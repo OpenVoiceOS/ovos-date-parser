@@ -194,13 +194,6 @@ def pronounce_hour_uk(num):
         return HOURS_UK[num] + ' година'
 
 
-def pronounce_mins_uk(num):
-    if num == 1:
-        return 'одна хвилина'
-    if num == 2:
-        return 'дві хвилини'
-
-
 def pronounce_hour_genitive_uk(num):
     if num in HOURS_UK.keys():
         if num == 3:

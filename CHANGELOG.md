@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.41.8a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a3) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a2...0.41.8a3)
+
+**Merged pull requests:**
+
+- refactor: use only the public ovos-number-parser API [\#719](https://github.com/OpenVoiceOS/ovos-date-parser/pull/719) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.41.8a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a2) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a1...0.41.8a2)
+
 ## [0.41.8a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a1) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.7a1...0.41.8a1)
@@ -329,10 +341,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.49a1...0.35.50a1)
 
-**Merged pull requests:**
-
-- fix\(cs\): read a year as a Czech cardinal number [\#613](https://github.com/OpenVoiceOS/ovos-date-parser/pull/613) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.35.49a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.49a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.48a1...0.35.49a1)
@@ -369,10 +377,6 @@
 ## [0.35.43a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.43a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.42a1...0.35.43a1)
-
-**Merged pull requests:**
-
-- test\(ru\): look up the date fixtures by string keys [\#615](https://github.com/OpenVoiceOS/ovos-date-parser/pull/615) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.42a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.42a1) (2026-11-12)
 

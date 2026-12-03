@@ -37,10 +37,10 @@ delegated shape is the same as the legacy text, character for character.
 | `nice_year(dt, lang)` | `spoken_year(tag, dt.year)` | `year` |
 | `nice_year(dt, lang, bc=True)`, or a year outside 1 to 9999 | none | not delegated |
 | `nice_date(dt, lang)` | `spoken_date(tag, weekday=w)`, then `", "`, then `spoken_date(tag, day=d, month=m, year=y)` | `date` |
-| `nice_date(dt, lang, now)` | the same call with the fields of the date that differ from `now`: always the day, the month when the month or year differs, the year when the year differs | `date` |
+| `nice_date(dt, lang, <reference date>)` | the same call with the fields of the date that differ from the reference date: always the day, the month when the month or year differs, the year when the year differs | `date` |
 | `nice_date(..., include_weekday=False)` | the date part only | `date` |
-| `nice_date(dt, lang, now)` with `dt` one day or less from `now` | none: "hoje", "amanhã", "ontem" are legacy words | not delegated |
-| `nice_date_time(dt, lang, now, ...)` | `nice_date` and `nice_time` as above, joined with the article of the hour (`at_pt`) | built from the shapes above |
+| `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: "hoje", "amanhã", "ontem" are legacy words | not delegated |
+| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the article of the hour (`at_pt`) | built from the shapes above |
 | `spoken.spoken_time(lang, ...)`, style `digits` or `units` | `spoken_time` with the same arguments | `time_clock` |
 | `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments | `time_phrase` |
 | `spoken.spoken_date`, `spoken.spoken_year` | the same call | `date`, `year` |
@@ -67,7 +67,7 @@ turned into it.
 2. Write a dump script that calls the public functions (`nice_time`,
    `nice_date`, `nice_date_time`, `nice_year`, `ovos_date_parser.spoken`) for
    every language tag of X. Cover every minute of the day with `use_24hour`
-   and `use_ampm`, every day of two years with and without `now`, the years 1
+   and `use_ampm`, every day of two years with and without a reference date, the years 1
    to 2100, and the `spoken` call shapes. Run it on `origin/dev`, and write one
    JSON line for each call with the text or the error.
 3. Add X to the sets of `DELEGATED` in `_delegate.py`, and make the

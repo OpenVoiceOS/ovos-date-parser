@@ -128,85 +128,6 @@ def spoken_day_pt(day: int, variant="pt-PT") -> str:
                             gender=GrammaticalGender.MASCULINE)
 
 
-def spoken_date_pt(day: Optional[int], month: Optional[int],
-                   year: Optional[int], weekday: Optional[int] = None,
-                   variant="pt-PT") -> str:
-    """The fields of a date that are given, joined by "de", with no comma:
-    "primeiro de maio de dois mil e vinte e quatro", "março de dois mil"."""
-    words = []
-    if day is not None:
-        words.append(spoken_day_pt(day, variant))
-    if month is not None:
-        words.append(MONTHS_PT[month])
-    if year is not None:
-        words.append(spoken_year_pt(year, variant))
-    date = " de ".join(words)
-    if weekday is not None:
-        date = f"{WEEKDAYS_PT[weekday]} {date}"
-    return date
-
-
-def _hours_pt(hour: int, variant) -> str:
-    """A count of hours with the noun: "uma hora", "vinte e uma horas";
-    zero takes the singular in pt-BR and the plural in pt-PT."""
-    count = pronounce_number(hour, lang=variant,
-                             gender=GrammaticalGender.FEMININE)
-    if hour == 1 or (hour == 0 and variant == "pt-BR"):
-        return f"{count} hora"
-    return f"{count} horas"
-
-
-def _count_pt(value: int, noun: str, variant) -> str:
-    """A masculine count with its noun: "um minuto", "trinta segundos"."""
-    count = pronounce_number(value, lang=variant,
-                             gender=GrammaticalGender.MASCULINE)
-    return f"{count} {noun}" if value == 1 else f"{count} {noun}s"
-
-
-def spoken_time_pt(hour: int, minute: int, second: Optional[int] = None,
-                   clock: str = "24h", style: str = "digits",
-                   period: bool = False,
-                   variant="pt-PT") -> Optional[str]:
-    """A clock time in one style, or None for a style with no reading.
-
-    digits: "catorze e trinta", and "vinte e uma horas" on the hour.
-    units: "catorze horas e trinta minutos", with the seconds if given.
-    phrase: the 12-hour conversational reading of nice_time_pt, "duas e
-    meia da tarde".
-    """
-    if style == "phrase":
-        if clock != "12h" or second is not None:
-            return None
-        return nice_time_pt(datetime(2000, 1, 1, hour, minute),
-                            use_24hour=False, use_ampm=period,
-                            variant=variant)
-    shown = hour if clock == "24h" else hour % 12 or 12
-    if style == "units":
-        parts = [_hours_pt(shown, variant)]
-        if minute:
-            parts.append(_count_pt(minute, "minuto", variant))
-        if second is not None:
-            parts.append(_count_pt(second, "segundo", variant))
-        speak = " e ".join(parts) if len(parts) < 3 \
-            else f"{parts[0]} {parts[1]} e {parts[2]}"
-    else:
-        if second is not None:
-            return None
-        if minute:
-            speak = pronounce_number(
-                shown, lang=variant, gender=GrammaticalGender.FEMININE
-            ) + " e " + pronounce_number(
-                minute, lang=variant, gender=GrammaticalGender.MASCULINE)
-        else:
-            speak = _hours_pt(shown, variant)
-    if clock == "12h" and period:
-        if minute == 0 and second is None and hour in (0, 12):
-            # CLDR pt: midnight at 00:00, noon at 12:00
-            return "meia-noite" if hour == 0 else "meio-dia"
-        speak += " " + _day_period_pt(hour)
-    return speak
-
-
 def _day_period_pt(hour: int) -> str:
     """The CLDR day period of an hour (see the module docstring)."""
     if hour < 6:
@@ -238,6 +159,15 @@ def nice_day_pt(dt, date_format='DMY', include_month=True):
     return dt.strftime("%d")
 
 
+def at_pt(time: str) -> str:
+    """a + the article of the hour: à uma, às duas, à meia-noite, ao meio-dia."""
+    if time.startswith("meio-dia"):
+        return "ao"
+    if time.startswith(("uma", "meia-noite")):
+        return "à"
+    return "às"
+
+
 def nice_date_time_pt(dt, now=None, use_24hour=False,
                       use_ampm=False, variant="pt-PT"):
     """
@@ -261,14 +191,7 @@ def nice_date_time_pt(dt, now=None, use_24hour=False,
     now = now or now_local()
     time = nice_time_pt(dt, use_24hour=use_24hour, use_ampm=use_ampm,
                         variant=variant)
-    # a + the article of the hour: à uma, às duas, à meia-noite, ao meio-dia
-    if time.startswith("meio-dia"):
-        at = "ao"
-    elif time.startswith(("uma", "meia-noite")):
-        at = "à"
-    else:
-        at = "às"
-    return f"{nice_date_pt(dt, now, variant=variant)} {at} {time}"
+    return f"{nice_date_pt(dt, now, variant=variant)} {at_pt(time)} {time}"
 
 
 def nice_date_pt(dt: datetime, now: datetime = None, include_weekday=True,

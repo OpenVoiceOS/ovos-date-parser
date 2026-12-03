@@ -8,8 +8,12 @@ A language, field, style or case with no reading raises UnsupportedForm. A
 value that is out of range, or a date that does not exist, raises ValueError.
 """
 import calendar
+from datetime import datetime
 from typing import Optional
 
+from chronologia import spoken as _chronologia_spoken
+
+from ovos_date_parser._delegate import chronologia_tag
 from ovos_date_parser.common import primary_language
 
 from ovos_date_parser.dates_it import (
@@ -18,9 +22,7 @@ from ovos_date_parser.dates_it import (
 from ovos_date_parser.dates_nl import (
     spoken_date_nl, spoken_time_nl, spoken_year_nl
 )
-from ovos_date_parser.dates_pt import (
-    portuguese_variant, spoken_date_pt, spoken_time_pt, spoken_year_pt
-)
+from ovos_date_parser.dates_pt import nice_time_pt, portuguese_variant
 
 
 class UnsupportedForm(NotImplementedError):
@@ -31,6 +33,26 @@ class UnsupportedForm(NotImplementedError):
         self.lang = lang
         self.form = form
         self.detail = detail
+
+
+def _time_pt(lang, hour, minute, second, clock, style, period):
+    """The pt reading of a clock time, or None for a form with no reading.
+    The 12-hour phrase is chronologia's where it equals the legacy text."""
+    try:
+        if style != "phrase":
+            return _chronologia_spoken.spoken_time(
+                chronologia_tag("time_clock", lang), hour, minute, second,
+                clock=clock, style=style, period=period)
+        if clock != "12h" or second is not None:
+            return None
+        tag = chronologia_tag("time_phrase", lang)
+        if tag is not None:
+            return _chronologia_spoken.spoken_time(
+                tag, hour, minute, clock=clock, style=style, period=period)
+    except _chronologia_spoken.UnsupportedForm:
+        return None
+    return nice_time_pt(datetime(2000, 1, 1, hour, minute), use_24hour=False,
+                        use_ampm=period, variant=portuguese_variant(lang))
 
 
 def _refuse_unmarked(lang: str, form: str, case: Optional[str] = None,
@@ -94,8 +116,9 @@ def spoken_date(lang: str, *, day: Optional[int] = None,
             raise UnsupportedForm(lang, "date", f"case {case!r}")
         if declension is not None:
             raise UnsupportedForm(lang, "date", f"declension {declension!r}")
-        return spoken_date_pt(day, month, year, weekday,
-                              variant=portuguese_variant(lang))
+        return _chronologia_spoken.spoken_date(
+            chronologia_tag("date", lang), day=day, month=month, year=year,
+            weekday=weekday)
     if primary_language(lang) == "it":
         _refuse_unmarked(lang, "date", case=case, declension=declension)
         return spoken_date_it(day, month, year, weekday)
@@ -133,9 +156,7 @@ def spoken_time(lang: str, hour: int, minute: int = 0,
     if primary_language(lang) == "pt":
         if case is not None:
             raise UnsupportedForm(lang, "time", f"case {case!r}")
-        reading = spoken_time_pt(hour, minute, second, clock=clock,
-                                 style=style, period=period,
-                                 variant=portuguese_variant(lang))
+        reading = _time_pt(lang, hour, minute, second, clock, style, period)
         if reading is None:
             detail = f"the {style} style on the {clock} clock"
             raise UnsupportedForm(lang, "time", detail if second is None
@@ -174,7 +195,8 @@ def spoken_year(lang: str, year: int, *, ordinal: bool = False,
             raise UnsupportedForm(lang, "year", f"case {case!r}")
         if declension is not None:
             raise UnsupportedForm(lang, "year", f"declension {declension!r}")
-        return spoken_year_pt(year, variant=portuguese_variant(lang))
+        return _chronologia_spoken.spoken_year(chronologia_tag("year", lang),
+                                               year)
     if primary_language(lang) == "it":
         if ordinal:
             raise UnsupportedForm(lang, "year", "an ordinal year")

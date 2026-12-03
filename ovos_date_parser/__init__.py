@@ -16,6 +16,7 @@ from dateparser.search import search_dates
 from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
+from ovos_date_parser._delegate import delegated_writer
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
                                      primary_language, writer_lang)
 from ovos_date_parser.dates_ar import (
@@ -125,7 +126,7 @@ from ovos_date_parser.dates_pl import (
 )
 from ovos_date_parser.dates_pt import (
     nice_time_pt, nice_date_pt, nice_year_pt, nice_date_time_pt, nice_month_pt,
-    nice_weekday_pt, nice_day_pt, portuguese_variant,
+    nice_weekday_pt, nice_day_pt, portuguese_variant, at_pt,
 )
 from ovos_date_parser.dates_ru import nice_time_ru, nice_duration_ru
 from ovos_date_parser.dates_sl import nice_time_sl
@@ -265,8 +266,10 @@ def nice_time(
     if code == "pl":
         return nice_time_pl(dt, speech, use_24hour, use_ampm)
     if code == "pt":
-        return nice_time_pt(dt, speech, use_24hour, use_ampm,
-                            variant=portuguese_variant(lang))
+        spoken = speech and delegated_writer(
+            "time", lang, dt, use_24hour=use_24hour, use_ampm=use_ampm)
+        return spoken or nice_time_pt(dt, speech, use_24hour, use_ampm,
+                                      variant=portuguese_variant(lang))
     if code == "ru":
         return nice_time_ru(dt, speech, use_24hour, use_ampm)
     if code == "sv":
@@ -1392,8 +1395,10 @@ def nice_date(dt, lang, now=None, include_weekday=True):
     tag = lang
     code = writer_lang(tag)
     if code == "pt":
-        return nice_date_pt(dt, now, include_weekday,
-                            variant=portuguese_variant(tag))
+        spoken = delegated_writer("date", tag, dt, now=now,
+                                  include_weekday=include_weekday)
+        return spoken or nice_date_pt(dt, now, include_weekday,
+                                      variant=portuguese_variant(tag))
     if code == "es":
         return nice_date_es(dt, now, include_weekday)
     if code == "gl":
@@ -1457,8 +1462,9 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     tag = lang
     code = writer_lang(tag)
     if code == "pt":
-        return nice_date_time_pt(dt, now, use_24hour, use_ampm,
-                                 variant=portuguese_variant(tag))
+        now = now or now_local()
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        return f"{nice_date(dt, tag, now)} {at_pt(time)} {time}"
     if code == "es":
         return nice_date_time_es(dt, now, use_24hour, use_ampm)
     if code == "gl":
@@ -1630,7 +1636,8 @@ def nice_year(dt, lang, bc=False, ad=False):
     tag = lang
     code = writer_lang(tag)
     if code == "pt":
-        return nice_year_pt(dt, bc, variant=portuguese_variant(tag))
+        spoken = delegated_writer("year", tag, dt, bc=bc)
+        return spoken or nice_year_pt(dt, bc, variant=portuguese_variant(tag))
     if code == "es":
         return nice_year_es(dt, bc)
     if code == "gl":

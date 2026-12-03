@@ -1,0 +1,86 @@
+"""Map the arguments of a legacy writer to a ``chronologia.spoken`` call.
+
+``delegated_writer`` returns the spoken text, or None when the caller must
+take its legacy per-language path: chronologia has no writer for the tag, it
+raises UnsupportedForm, or the shape is not in ``DELEGATED``.
+"""
+from datetime import datetime
+from functools import lru_cache
+from typing import Optional
+
+from chronologia import spoken
+from linguatag import default_region
+
+from ovos_date_parser.common import primary_language
+
+#: The shapes whose chronologia text equals the legacy text, by language and
+#: region ("pt" and "pt-PT" are "pt-PT"). A language joins a set only after
+#: its parity run has no unexplained difference.
+_PT = frozenset({"pt-PT", "pt-BR"})
+DELEGATED = {
+    "time_24h": _PT,
+    # legacy says "treze"; chronologia says "treze horas"
+    "time_24h_hour": frozenset(),
+    "time_clock": _PT,
+    "time_phrase": frozenset({"pt-PT"}),
+    "date": _PT,
+    "year": _PT,
+}
+
+
+@lru_cache(maxsize=1024)
+def chronologia_tag(shape: str, lang: str) -> Optional[str]:
+    """The tag to give ``chronologia.spoken`` for ``shape``, or None when the
+    legacy path must answer. A region that chronologia does not write (pt-AO)
+    takes the language reading, as the legacy writers do."""
+    language = primary_language(lang)
+    for tag in (lang.strip(), language):
+        if spoken.writes(tag):
+            key = f"{language}-{default_region(tag)}"
+            return tag if key in DELEGATED[shape] else None
+    return None
+
+
+def delegated_writer(shape: str, lang: str, dt: datetime, *,
+                     now: Optional[datetime] = None,
+                     include_weekday: bool = True,
+                     use_24hour: bool = False,
+                     use_ampm: bool = False,
+                     bc: bool = False) -> Optional[str]:
+    """The text of ``shape`` ("time", "date" or "year") for ``dt``. A year
+    outside 1 to 9999 (an AstroDate before the era) is a legacy shape."""
+    if shape == "time":
+        if not use_24hour:
+            shape = "time_phrase"
+        else:
+            shape = "time_24h" if dt.minute else "time_24h_hour"
+    lang = chronologia_tag(shape, lang)
+    if lang is None:
+        return None
+    try:
+        if shape in ("time_24h", "time_24h_hour"):
+            return spoken.spoken_time(lang, dt.hour, dt.minute)
+        if shape == "time_phrase":
+            return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+                                      style="phrase", period=use_ampm)
+        if bc or not 1 <= dt.year <= 9999:
+            return None
+        if shape == "year":
+            return spoken.spoken_year(lang, dt.year)
+        # "today", "tomorrow" and "yesterday" are legacy words
+        if now is not None and abs((dt.date() - now.date()).days) <= 1:
+            return None
+        if now is None:
+            fields = dict(day=dt.day, month=dt.month, year=dt.year)
+        else:
+            fields = dict(day=dt.day)
+            if dt.month != now.month or dt.year != now.year:
+                fields["month"] = dt.month
+            if dt.year != now.year:
+                fields["year"] = dt.year
+        date = spoken.spoken_date(lang, **fields)
+        if include_weekday:
+            return f"{spoken.spoken_date(lang, weekday=dt.weekday())}, {date}"
+        return date
+    except spoken.UnsupportedForm:
+        return None

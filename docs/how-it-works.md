@@ -19,13 +19,12 @@ The package has a reading half and a writing half.
 The reading half turns text into values. It is a thin layer over
 [chronologia](https://github.com/TigreGotico/chronologia).
 `extract_datetime` and `extract_duration` normalize the language tag and call
-chronologia for each of the 63 locales in `CHRONOLOGIA_LOCALES`. The layer adds
+chronologia for each of the 65 locales in `CHRONOLOGIA_LOCALES`. The layer adds
 the `datetime` shape of the answer, the leftover text, the `default_time`,
 `resolution` and `replace_token` options, and the span scans
 `extract_datetime_spans` and `extract_duration_spans`. This package holds no
 reading grammar for those locales. A locale outside the set goes to
-[dateparser](https://dateparser.readthedocs.io), with a small reader for
-Japanese weekdays and one for unspaced Chinese.
+[dateparser](https://dateparser.readthedocs.io).
 
 The writing half turns values into words. This package owns it. It writes 40
 languages: each has a module `dates_<code>.py`, a folder `res/<code>/` of
@@ -98,7 +97,7 @@ language modules call ovos-number-parser.
 | `extract_timespan`, `explain`, `AstroDate`, `DateSpan` | re-exported chronologia names | not applicable |
 | `extract_datetime_<code>`, `extract_duration_<code>` | deprecated shims over the two reading functions | not defined |
 
-[languages.md](languages.md#languages-that-read) lists the 63 locales.
+[languages.md](languages.md#languages-that-read) lists the 65 locales.
 [api.md](api.md#deprecated-reader-names) lists the deprecated names.
 
 ## Which code writes each language

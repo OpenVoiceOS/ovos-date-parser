@@ -9,12 +9,9 @@ from difflib import SequenceMatcher
 from functools import lru_cache
 from importlib import import_module
 from typing import Callable, List, Optional, Tuple, Union
-from zoneinfo import ZoneInfo
 
 import dateparser # fallback parser
 from dateutil.relativedelta import relativedelta
-from dateparser.conf import settings as dateparser_settings
-from dateparser.languages.loader import default_loader
 from dateparser.search import search_dates
 from ovos_utils.log import LOG
 from ovos_utils.time import now_local
@@ -410,114 +407,8 @@ def extract_duration(
     return convert_duration(length, resolution), remainder
 
 
-def _search_dates_word_by_word(text: str, language: str, settings: dict
-                               ) -> Optional[Tuple[int, int, datetime]]:
-    """Search again with a space between the words of an unspaced language.
-
-    For a language dateparser marks ``no_word_spacing`` (zh, ja),
-    ``Locale.translate_search`` joins the English words it translates a
-    chunk into with no space either. 明天星期几 is read as 明天 + 星期 + 几,
-    and 明天星期 becomes "in 1 dayweek", which the English parser cannot
-    read, so nothing is found. A space between the words dateparser itself
-    splits the text into survives the translation, the same chunk becomes
-    "in 1 day week", and 明天 is read.
-
-    Only zh calls it. In ja the spaced search reads 時 as "hour", so
-    明日の午後3時に会議 would come back three hours past the anchor's
-    clock instead of None.
-
-    Args:
-        text: The text to search, as written.
-        language: The dateparser language code, such as ``"zh"``.
-        settings: The dateparser settings the fallback searched with.
-
-    Returns:
-        ``(start, end, date)`` for the first date found, where
-        ``text[start:end]`` is the date text as written, or None when the
-        language is spaced, the split does not cover the text, or nothing
-        is found.
-    """
-    try:
-        locale = default_loader.get_locale(language)
-        if "no_word_spacing" not in locale.info:
-            return None
-        words = locale._word_split(text, settings=dateparser_settings)
-    except Exception:  # private dateparser API, absent or changed
-        return None
-    if "".join(words) != text:
-        return None
-
-    spaced = ""
-    origin = []  # the index in ``text`` of each character of ``spaced``
-    position = 0
-    for word in words:
-        if word.isspace():  # a space already written takes no other
-            position += len(word)
-            continue
-        if spaced:
-            spaced += " "
-            origin.append(None)
-        spaced += word
-        origin.extend(range(position, position + len(word)))
-        position += len(word)
-    if spaced == text:
-        return None
-
-    dates = search_dates(spaced, languages=[language], settings=settings)
-    if not dates:
-        return None
-    date_txt, date = dates[0]
-    start = spaced.find(date_txt)
-    if start < 0:
-        return None
-    covered = [i for i in origin[start:start + len(date_txt)] if i is not None]
-    if not covered:
-        return None
-    return covered[0], covered[-1] + 1, date
-
-
-# A clock, or a part of the day, in zh. The spaced search reads none of them:
-# 明天下午三点 would come back as tomorrow at the anchor's clock.
-_ZH_CLOCK = re.compile(r"[点點时時分秒钟鐘]|上午|下午|中午|早上|早晨|晚上|凌晨"
-                       r"|傍晚|夜里|夜裡|半夜|午夜|今晚|明晚|昨晚|明早")
-
-
-def _extract_date_zh_unspaced(text: str, settings: dict,
-                              default_time: Optional[time] = None
-                              ) -> Optional[Tuple[datetime, str]]:
-    """Read a zh date the fallback missed because of dateparser's join.
-
-    The last step of the dateparser fallback for zh, reached only when the
-    other two found nothing. It reads a date only, so a text that holds a
-    clock or a part of the day is left alone and stays None: the spaced
-    search would drop the hour and answer with the anchor's.
-
-    Args:
-        text: The zh text, as written.
-        settings: The dateparser settings the fallback searched with.
-        default_time: The time to give the date, since the text has none.
-
-    Returns:
-        The date and the text with only that date's span taken out, or None.
-    """
-    if _ZH_CLOCK.search(text):
-        return None
-    found = _search_dates_word_by_word(text, "zh", settings)
-    if found is None:
-        return None
-    start, end, date = found
-    if default_time is not None:
-        date = date.replace(hour=default_time.hour,
-                            minute=default_time.minute,
-                            second=default_time.second,
-                            microsecond=default_time.microsecond)
-    return date, text[:start] + text[end:]
-
-
 #: Locales whose ``extract_datetime`` is answered by chronologia: every
-#: locale chronologia reads. Any other locale is read by dateparser, with a
-#: weekday reader for ja and an unspaced reader for zh beside it, because
-#: chronologia does not read them.
+#: locale chronologia reads. Any other locale is read by dateparser.
 #:
 #: A reading that chronologia gets wrong is a chronologia defect, and the
 #: test that pins it is marked with the chronologia issue that tracks it.
@@ -527,7 +418,7 @@ CHRONOLOGIA_LOCALES = frozenset({
     "gl", "ha", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "ka", "kab",
     "ko", "lt", "lv", "mk", "ms", "mt", "mwl", "mwr", "nb", "nl", "nn",
     "oc", "pl", "pt", "ro", "ru", "sk", "sl", "sq", "sr", "sv", "sw", "ta",
-    "th", "tr", "uk", "vi",
+    "th", "tr", "uk", "vi", "zh", "ja",
 })
 
 #: A span this narrow names an instant rather than a stretch: "at 9am
@@ -777,71 +668,6 @@ def extract_datetime(
     return moment, remainder
 
 
-# A weekday named with the word that places it: 次の金曜日, 来週の金曜日.
-# dateparser's ja dictionary has no 次 or 今度, so 次の金曜日 is read as a bare
-# 金曜日, which it places in the past; and it joins 来週 + 金曜日 into
-# "in 1 weekfriday", which it cannot read.
-# 再来週 and 先々週 come before 来週 and 先週 so the longer word wins: in
-# 再来週の金曜日 a search for 来週 alone would start inside 再来週 and land a
-# week early.
-_JA_WEEKDAY = re.compile(
-    r"(?P<week>次の|今度の|再来週の?|先々週の?|来週の?|今週の?|先週の?)"
-    r"(?P<day>[月火水木金土日])曜日?")
-_JA_WEEKDAYS = "月火水木金土日"  # Monday first, as datetime.weekday() counts
-_JA_WEEK_OFFSET = {"再来週": 2, "来週": 1, "今週": 0, "先週": -1, "先々週": -2}
-# A clock, or a part of the day. The date is read without it, so a text that
-# holds one is left to the fallback rather than answered at midnight.
-# A numeric clock (13:00, or full-width １３：００) counts as one too.
-_JA_CLOCK = re.compile(
-    r"[時分秒]|午前|午後|正午|朝|昼|夕方|晩|夜|[0-9０-９]{1,2}[:：][0-9０-９]{2}")
-
-
-def _extract_weekday_ja(text: str, anchorDate: Optional[datetime] = None,
-                        default_time: Optional[time] = None
-                        ) -> Optional[Tuple[datetime, str]]:
-    """Read a ja weekday named with 次の, 今度の, 再来週, 来週, 今週, 先週 or 先々週.
-
-    次の and 今度の are the first such weekday after the anchor's date, so on
-    a Friday 次の金曜日 is a week away. 来週, 今週 and 先週 are the weekday
-    in the week after, the same as, or before the anchor's, with weeks
-    starting on Monday (ISO 8601).
-
-    Args:
-        text: The ja text, as written.
-        anchorDate: The date to count from; now when None.
-        default_time: The time to give the date; midnight when None.
-
-    Returns:
-        The date and the text without the phrase read, or None when the
-        text names no such weekday or holds a clock. The date is
-        timezone-aware and counted in the configured timezone, like every
-        other ja answer: those come from the fallback, which reads a naive
-        anchor as wall time in that timezone and moves an aware one into
-        it before counting days.
-    """
-    match = _JA_WEEKDAY.search(text)
-    if match is None or _JA_CLOCK.search(text):
-        return None
-    from ovos_config import Configuration
-    tz = ZoneInfo(Configuration()["location"]["timezone"]["code"])
-    anchor = anchorDate or now_local()
-    if anchor.tzinfo is None:
-        anchor = anchor.replace(tzinfo=tz)
-    else:
-        anchor = anchor.astimezone(tz)
-    weekday = _JA_WEEKDAYS.index(match.group("day"))
-    week = match.group("week").rstrip("の")
-    if week in _JA_WEEK_OFFSET:
-        days = weekday - anchor.weekday() + 7 * _JA_WEEK_OFFSET[week]
-    else:  # 次 and 今度: the first one after today
-        days = (weekday - anchor.weekday() - 1) % 7 + 1
-    moment = default_time or time(0, 0)
-    found = (anchor + timedelta(days=days)).replace(
-        hour=moment.hour, minute=moment.minute, second=moment.second,
-        microsecond=moment.microsecond)
-    return found, text[:match.start()] + text[match.end():]
-
-
 _EDGE_PUNCTUATION = re.compile(
     r"([(\[{\"\u201c\u00ab]*)(.*?)([.,;:!?)\]}\"\u201d\u00bb]*)", re.S)
 
@@ -893,12 +719,11 @@ def _extract_datetime_engine(
                                              default_time)
     spaced = _separate_punctuation(text)
     if spaced == text:
-        return _extract_datetime_fallback(text, lang, anchorDate, default_time)
+        return _extract_datetime_fallback(text, lang, anchorDate)
     if anchorDate is None:
         anchorDate = now_local()
-    found = _extract_datetime_fallback(text, lang, anchorDate, default_time)
-    separated = _extract_datetime_fallback(spaced, lang, anchorDate,
-                                         default_time)
+    found = _extract_datetime_fallback(text, lang, anchorDate)
+    separated = _extract_datetime_fallback(spaced, lang, anchorDate)
     if separated is None:
         return found
     words = [word for word in separated[1].split() if _is_word(word)]
@@ -913,8 +738,7 @@ def _extract_datetime_engine(
     # words before the first mark confirm or deny.
     clause = _first_clause(spaced)
     if clause != spaced:
-        lead = _extract_datetime_fallback(clause, lang, anchorDate,
-                                        default_time)
+        lead = _extract_datetime_fallback(clause, lang, anchorDate)
         if lead is not None and lead[0] != separated[0]:
             return found
     return [separated[0], " ".join(words)]
@@ -977,15 +801,8 @@ def _extract_datetime_fallback(
         text: str,
         lang: str,
         anchorDate: Optional[datetime],
-        default_time: Optional[time],
 ) -> Optional[Tuple[datetime, str]]:
-    """The reading of a language chronologia does not route: dateparser, with
-    a weekday reader for ja and an unspaced reader for zh beside it."""
-    if primary_language(lang) == "ja":
-        found = _extract_weekday_ja(text, anchorDate, default_time)
-        if found:
-            return found
-
+    """The reading of a language chronologia does not route: dateparser."""
     # fallback parser
     LOG.warning(f"{lang} is not implemented! attempting to use fallback date parser")
 
@@ -1019,16 +836,6 @@ def _extract_datetime_fallback(
             return date, text.replace(date_txt, "")
     except:
         pass
-
-    # zh is written without spaces, and dateparser joined the English words
-    # it translated it into with no space either
-    if primary_language(lang) == "zh":
-        try:
-            found = _extract_date_zh_unspaced(text, settings, default_time)
-            if found:
-                return found
-        except Exception:
-            pass
 
     # fallback found nothing, report no date/time found
     return None

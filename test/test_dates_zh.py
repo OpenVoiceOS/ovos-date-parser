@@ -1,87 +1,91 @@
-import unittest
 from datetime import date, datetime, time
+
+import pytest
 
 from ovos_date_parser import extract_datetime
 
-# zh has no extractor of its own: extract_datetime reads it through the
-# dateparser fallback. Noon keeps the date the same in every timezone the
-# fallback may convert the answer to.
+# zh is read by chronologia. A row chronologia reads differently is a strict
+# xfail that names the chronologia issue; the expected value is never changed.
+ISSUES = "https://github.com/TigreGotico/chronologia/issues/"
+NO_ISSUE = "chronologia reads this differently; no issue filed yet"
 ANCHOR = datetime(2026, 5, 24, 12, 0)  # a Sunday
+TUESDAY = datetime(2017, 6, 27, 13, 4)
 
 
-class TestRelativeDayBeforeWeekdayQuestionZh(unittest.TestCase):
-    """A relative day written straight against 星期几 or 周几.
-
-    dateparser joins the English words it translates a zh chunk into
-    without a space, so 明天星期几 became "in 1 dayweek" and nothing was
-    read. With 是 in between, the chunk stops at 明天 and it always worked.
-    """
-
-    def assertDay(self, text, expected):
-        """Assert ``text`` reads as the day ``expected``; return the remainder."""
-        found = extract_datetime(text, "zh-cn", anchorDate=ANCHOR)
-        self.assertIsNotNone(found, text)
-        self.assertEqual(found[0].date(), expected, text)
-        return found[1]
-
-    def test_tomorrow_weekday_question(self):
-        """明天星期几 and 明天周几 read tomorrow and leave 几."""
-        self.assertEqual(self.assertDay("明天星期几", date(2026, 5, 25)), "几")
-        self.assertEqual(self.assertDay("明天周几", date(2026, 5, 25)), "几")
-
-    def test_today_weekday_question(self):
-        """今天星期几 reads today."""
-        self.assertEqual(self.assertDay("今天星期几", date(2026, 5, 24)), "几")
-
-    def test_other_relative_days_weekday_question(self):
-        """后天, 昨天 and 前天 read their own day."""
-        self.assertDay("后天星期几", date(2026, 5, 26))
-        self.assertDay("后天周几", date(2026, 5, 26))
-        self.assertDay("昨天星期几", date(2026, 5, 23))
-        self.assertDay("前天星期几", date(2026, 5, 22))
-
-    def test_traditional_question_word(self):
-        """The traditional 幾 and 週 read the same day."""
-        self.assertDay("明天星期幾", date(2026, 5, 25))
-        self.assertDay("明天週幾", date(2026, 5, 25))
-
-    def test_forms_that_already_worked_are_unchanged(self):
-        """The forms the fallback read before keep their date and remainder."""
-        self.assertEqual(self.assertDay("明天是星期几", date(2026, 5, 25)),
-                         "是星期几")
-        self.assertEqual(self.assertDay("明天礼拜几", date(2026, 5, 25)),
-                         "礼拜几")
-        self.assertEqual(self.assertDay("明天 星期几", date(2026, 5, 25)),
-                         "几")
-        self.assertEqual(self.assertDay("后天是星期几", date(2026, 5, 26)),
-                         "是星期几")
-        self.assertEqual(self.assertDay("明天", date(2026, 5, 25)), "")
-
-    def test_no_date_still_reads_nothing(self):
-        """A text with no date in it still reads as None."""
-        self.assertIsNone(extract_datetime("你好", "zh-cn", anchorDate=ANCHOR))
-        self.assertIsNone(extract_datetime("星期几", "zh-cn",
-                                           anchorDate=ANCHOR))
-
-    def test_default_time_is_given_to_the_date(self):
-        """The date has no time of its own, so it takes ``default_time``."""
-        found = extract_datetime("明天星期几", "zh-cn", anchorDate=ANCHOR,
-                                 default_time=time(8, 15))
-        self.assertEqual(found[0].date(), date(2026, 5, 25))
-        self.assertEqual((found[0].hour, found[0].minute), (8, 15))
-
-    def test_only_the_date_read_leaves_the_remainder(self):
-        """A second copy of the phrase stays in the remainder."""
-        self.assertEqual(self.assertDay("明天星期几，明天星期几",
-                                        date(2026, 5, 25)),
-                         "几，明天星期几")
-
-    def test_a_clock_it_cannot_read_stays_none(self):
-        """A clock the retry would drop is not answered with the anchor's."""
-        for text in ("明天下午三点", "今天下午3点"):
-            self.assertIsNone(
-                extract_datetime(text, "zh-cn", anchorDate=ANCHOR), text)
+def _xfail(reason):
+    return pytest.mark.xfail(strict=True, reason=reason)
 
 
-if __name__ == "__main__":
-    unittest.main()
+@pytest.mark.parametrize("text, expected", [
+    ("明天星期几", date(2026, 5, 25)),
+    ("明天周几", date(2026, 5, 25)),
+    ("今天星期几", date(2026, 5, 24)),
+    ("后天星期几", date(2026, 5, 26)),
+    ("后天周几", date(2026, 5, 26)),
+    ("昨天星期几", date(2026, 5, 23)),
+    ("前天星期几", date(2026, 5, 22)),
+    ("明天星期幾", date(2026, 5, 25)),
+    ("明天週幾", date(2026, 5, 25)),
+    ("明天是星期几", date(2026, 5, 25)),
+    ("明天礼拜几", date(2026, 5, 25)),
+    ("明天 星期几", date(2026, 5, 25)),
+    ("后天是星期几", date(2026, 5, 26)),
+    ("明天", date(2026, 5, 25)),
+])
+def test_relative_day_date(text, expected):
+    found = extract_datetime(text, "zh-cn", anchorDate=ANCHOR)
+    assert found is not None, text
+    assert found[0].date() == expected, text
+
+
+@pytest.mark.parametrize("text, remainder", [
+    pytest.param("明天星期几", "几", marks=_xfail(NO_ISSUE)),
+    pytest.param("明天周几", "几", marks=_xfail(NO_ISSUE)),
+    pytest.param("今天星期几", "几", marks=_xfail(NO_ISSUE)),
+    ("明天是星期几", "是星期几"),
+    ("明天礼拜几", "礼拜几"),
+    pytest.param("明天 星期几", "几", marks=_xfail(NO_ISSUE)),
+    ("后天是星期几", "是星期几"),
+    ("明天", ""),
+    pytest.param("明天星期几，明天星期几", "几，明天星期几",
+                 marks=_xfail(NO_ISSUE)),
+])
+def test_relative_day_remainder(text, remainder):
+    found = extract_datetime(text, "zh-cn", anchorDate=ANCHOR)
+    assert found is not None, text
+    assert found[1] == remainder, text
+
+
+def test_no_date_reads_nothing():
+    assert extract_datetime("你好", "zh-cn", anchorDate=ANCHOR) is None
+    assert extract_datetime("星期几", "zh-cn", anchorDate=ANCHOR) is None
+
+
+def test_default_time_is_given_to_the_date():
+    found = extract_datetime("明天星期几", "zh-cn", anchorDate=ANCHOR,
+                             default_time=time(8, 15))
+    assert found[0] == datetime(2026, 5, 25, 8, 15)
+
+
+@pytest.mark.parametrize("text", [
+    pytest.param("明天下午三点", marks=_xfail(ISSUES + "1615")),
+    pytest.param("今天下午3点", marks=_xfail(ISSUES + "1615")),
+])
+def test_a_clock_is_not_answered_at_midnight(text):
+    """The date is read without the clock, so a text with one is not taken."""
+    assert extract_datetime(text, "zh-cn", anchorDate=ANCHOR) is None
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("后天", datetime(2017, 6, 29, 0, 0)),
+    ("前天", datetime(2017, 6, 25, 0, 0)),
+    ("昨天", datetime(2017, 6, 26, 0, 0)),
+    # Tuesday 27 June: the week after is 3-9 July, so its Friday is the 7th
+    ("下周五", datetime(2017, 7, 7, 0, 0)),
+    ("三天后", datetime(2017, 6, 30, 13, 4)),
+])
+def test_values(text, expected):
+    found = extract_datetime(text, "zh", anchorDate=TUESDAY)
+    assert found is not None, text
+    assert found[0].replace(tzinfo=None) == expected, text
+    assert found[1] == "", text

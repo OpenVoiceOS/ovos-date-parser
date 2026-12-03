@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.41.9a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.9a1) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a3...0.41.9a1)
+
+**Merged pull requests:**
+
+- fix: route zh and ja to chronologia [\#724](https://github.com/OpenVoiceOS/ovos-date-parser/pull/724) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.41.8a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a3) (2026-12-03)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a2...0.41.8a3)
@@ -368,11 +376,6 @@
 ## [0.35.44a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.44a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.43a1...0.35.44a1)
-
-**Merged pull requests:**
-
-- fix\(gl\): write weekday and month names with a lowercase initial [\#617](https://github.com/OpenVoiceOS/ovos-date-parser/pull/617) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(sv\): read a year in Swedish hundreds, written as one word [\#616](https://github.com/OpenVoiceOS/ovos-date-parser/pull/616) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.43a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.43a1) (2026-11-12)
 

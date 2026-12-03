@@ -7,6 +7,7 @@
 **Merged pull requests:**
 
 - test: unmark three rows chronologia 0.55.13a1 reads [\#720](https://github.com/OpenVoiceOS/ovos-date-parser/pull/720) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: route bn and mwr to chronologia [\#715](https://github.com/OpenVoiceOS/ovos-date-parser/pull/715) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.7a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.7a1) (2026-12-02)
 
@@ -376,10 +377,6 @@
 ## [0.35.42a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.42a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.41a1...0.35.42a1)
-
-**Merged pull requests:**
-
-- fix\(nice\_span\): join month and year as the CLDR yMMMM pattern does [\#612](https://github.com/OpenVoiceOS/ovos-date-parser/pull/612) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.41a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.41a1) (2026-11-12)
 

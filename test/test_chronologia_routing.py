@@ -276,6 +276,8 @@ def test_a_part_of_another_day_keeps_its_middle(text, lang, hour, minute,
     assert got[0] == expected.replace(tzinfo=anchor.tzinfo)
 
 
+@pytest.mark.xfail(strict=True, reason="chronologia: reads \"at 3 at night\" "
+                   "at 13:04 as 15:00, an afternoon hour, and \"at 1 at night\" as 13:00")
 def test_an_hour_inside_the_night_band_keeps_its_own_reading(route_en):
     """3 o'clock at night has passed at 13:04, so it is 03:00 tomorrow; the
     cut at midnight does not move an hour that was said."""

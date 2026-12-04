@@ -1,12 +1,15 @@
-"""The es year of nice_year, and the es-ES date of nice_date, answer from
-chronologia.spoken; their text is the legacy text. es-MX and es-AR dates stay
-legacy: chronologia says "primero" for the day 1, legacy says "uno"."""
+"""The es year, date and time of nice_year, nice_date, nice_date_time and
+nice_time answer from chronologia.spoken. es-MX and es-AR say "primero" for
+the day 1. nice_time puts the article before the hour from a table of this
+package. The 12-hour time with a day period and ovos_date_parser.spoken stay
+legacy."""
 from datetime import datetime
 
 import pytest
 from chronologia import spoken as chronologia_spoken
 
-from ovos_date_parser import _delegate, nice_date, nice_time, nice_year
+from ovos_date_parser import (_delegate, nice_date, nice_date_time, nice_time,
+                              nice_year)
 from ovos_date_parser import spoken
 
 
@@ -37,8 +40,16 @@ def test_nice_date_calls_chronologia(stubbed, lang):
 
 
 @pytest.mark.parametrize("lang", ["es-MX", "es-AR"])
-def test_regional_date_stays_legacy(stubbed, lang):
+def test_regional_date_calls_chronologia(stubbed, lang):
+    assert nice_date(datetime(2024, 5, 1), lang) == "fecha stub, fecha stub"
+
+
+@pytest.mark.parametrize("lang", ["es-MX", "es-AR"])
+def test_regional_day_one_is_primero(lang):
+    # DPD "primero" 3: "primero" in America, "uno" in Spain
     assert nice_date(datetime(2024, 5, 1), lang) == \
+        "miércoles, primero de mayo de dos mil veinticuatro"
+    assert nice_date(datetime(2024, 5, 1), "es-ES") == \
         "miércoles, uno de mayo de dos mil veinticuatro"
 
 
@@ -65,10 +76,56 @@ def test_nice_date_words():
         == "mañana"
 
 
-def test_time_and_spoken_api_stay_legacy():
-    # chronologia has no article before the hour
-    assert nice_time(datetime(2024, 1, 1, 15, 40), "es-ES") == \
-        "las cuatro menos veinte"
+@pytest.mark.parametrize("lang", ["es", "es-ES", "es-MX", "es-AR"])
+def test_nice_time_calls_chronologia(monkeypatch, lang):
+    monkeypatch.setattr(_delegate.spoken, "spoken_time",
+                        lambda *args, **kwargs: "una stub")
+    # the article comes from the table of this package
+    assert nice_time(datetime(2024, 1, 1, 13, 5), lang) == "la una stub"
+
+
+@pytest.mark.parametrize("lang,dt,h24,text", [
+    ("es-ES", datetime(2024, 1, 1, 15, 40), False, "las cuatro menos veinte"),
+    ("es-ES", datetime(2024, 1, 1, 13, 15), False, "la una y cuarto"),
+    # DPD "hora" 2.1.1: "menos" in Spain, "para" in much of America
+    ("es-ES", datetime(2024, 1, 1, 11, 50), False, "las doce menos diez"),
+    ("es-AR", datetime(2024, 1, 1, 13, 45), False, "las dos menos cuarto"),
+    ("es-MX", datetime(2024, 1, 1, 11, 50), False, "diez para las doce"),
+    ("es-MX", datetime(2024, 1, 1, 12, 55), False, "cinco para la una"),
+    # DPD "uno" 2.3: the hour agrees with "horas"
+    ("es", datetime(2024, 1, 1, 21, 40), True, "las veintiuna cuarenta"),
+    # DPD "hora" 3.d: "a las diecinueve horas"
+    ("es", datetime(2024, 1, 1, 21, 0), True, "las veintiuna horas"),
+    ("es", datetime(2024, 1, 1, 0, 0), True, "las cero horas"),
+    ("es", datetime(2024, 1, 1, 1, 0), True, "la una"),
+])
+def test_nice_time_words(lang, dt, h24, text):
+    assert nice_time(dt, lang, use_24hour=h24) == text
+
+
+@pytest.mark.parametrize("dt,text", [
+    (datetime(2024, 1, 1, 12, 30), "las doce y media de la mañana"),
+    (datetime(2024, 1, 1, 20, 10), "las ocho y diez de la tarde"),
+])
+def test_day_period_stays_legacy(monkeypatch, dt, text):
+    monkeypatch.setattr(_delegate.spoken, "spoken_time",
+                        lambda *args, **kwargs: "una stub")
+    assert nice_time(dt, "es-ES", use_ampm=True) == text
+
+
+def test_date_time_joins_the_delegated_parts():
+    assert nice_date_time(datetime(2024, 3, 7, 13, 15), "es",
+                          datetime(2024, 1, 1)) == \
+        "jueves, siete de marzo a la una y cuarto"
+    assert nice_date_time(datetime(2024, 5, 1, 21, 40), "es-MX",
+                          datetime(2024, 1, 1)) == \
+        "miércoles, primero de mayo a veinte para las diez"
+    assert nice_date_time(datetime(2024, 3, 7, 21, 0), "es",
+                          datetime(2024, 1, 1), use_24hour=True) == \
+        "jueves, siete de marzo a las veintiuna horas"
+
+
+def test_spoken_api_stays_legacy():
     with pytest.raises(spoken.UnsupportedForm):
         spoken.spoken_year("es-ES", 2024)
     with pytest.raises(spoken.UnsupportedForm):

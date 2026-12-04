@@ -86,7 +86,7 @@ from ovos_date_parser.dates_nb import nice_time_nb
 from ovos_date_parser.dates_nn import nice_time_nn
 from ovos_date_parser.dates_en import nice_time_en
 from ovos_date_parser.dates_es import (
-    nice_time_es, nice_date_time_es, nice_date_es, nice_weekday_es,
+    nice_time_es, nice_date_es, nice_weekday_es,
     nice_day_es, nice_year_es, nice_month_es,
 )
 from ovos_date_parser.dates_eu import (
@@ -1293,7 +1293,7 @@ class DateTimeFormat:
             if spoken:
                 return spoken
         format_str = 'date_full'
-        lang = self._resource_key(lang)
+        tag, lang = lang, self._resource_key(lang)
         if lang not in self.lang_config:
             raise NotImplementedError(f"Unsupported language: {lang}")
         if now:
@@ -1319,7 +1319,7 @@ class DateTimeFormat:
         args = dict(
                 month=months[str(dt.month)],
                 day=formatted_day or self.lang_config[lang]['date'][str(dt.day)],
-                formatted_year=formatted_year or self.year_format(dt, lang, False)
+                formatted_year=formatted_year or self.year_format(dt, tag, False)
         )
         if include_weekday:
             args["weekday"] = self.lang_config[lang]['weekday'][str(dt.weekday())]
@@ -1333,10 +1333,10 @@ class DateTimeFormat:
         date_str = self.date_format(dt, lang, now,
                                     formatted_year=formatted_year,
                                     formatted_day=formatted_day)
-        lang = self._resource_key(lang)
         time_str = formatted_time or nice_time(dt, lang,
                                                use_24hour=use_24hour,
                                                use_ampm=use_ampm)
+        lang = self._resource_key(lang)
         return self.lang_config[lang]['date_time_format']['date_time'].format(
             formatted_date=date_str, formatted_time=time_str)
 
@@ -1478,7 +1478,9 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         time = nice_time(dt, tag, True, use_24hour, use_ampm)
         return f"{nice_date(dt, tag, now)} {at_pt(time)} {time}"
     if code == "es":
-        return nice_date_time_es(dt, now, use_24hour, use_ampm)
+        now = now or now_local()
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        return f"{nice_date(dt, tag, now)} a {time}"
     if code == "gl":
         return nice_date_time_gl(dt, now, use_24hour, use_ampm)
     if code == "el":

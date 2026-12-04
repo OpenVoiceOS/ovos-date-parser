@@ -17,10 +17,10 @@ class TestFrenchYearCent(unittest.TestCase):
 
     def test_years(self):
         for year, spoken in ((100, "cent"),
-                             (300, "trois-cent"),
-                             (1900, "mille-neuf-cent"),
-                             (1980, "mille-neuf-cent-quatre-vingt"),
-                             (5200, "cinq-mille-deux-cent")):
+                             (300, "trois cent"),
+                             (1900, "mille neuf cent"),
+                             (1980, "mille neuf cent quatre-vingt"),
+                             (5200, "cinq mille deux cent")):
             with self.subTest(year=year):
                 self.assertEqual(nice_year(datetime(year, 1, 1), "fr"), spoken)
 

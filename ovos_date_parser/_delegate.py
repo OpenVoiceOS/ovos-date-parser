@@ -20,16 +20,38 @@ _PT = frozenset({"pt-PT", "pt-BR"})
 _IT = frozenset({"it-IT", "it-CH"})
 _NL = frozenset({"nl-NL", "nl-BE"})
 _DE = frozenset({"de-DE", "de-AT", "de-CH"})
+_FR = frozenset({"fr-FR", "fr-CA", "fr-BE", "fr-CH"})
+_ES = frozenset({"es-ES", "es-MX", "es-AR"})
+# fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
+_FR_NUMBERS = _FR - {"fr-CH"}
+_TIMES = _FR | _DE | _NL | _ES
 DELEGATED = {
-    "time_24h": _PT,
+    "time_24h": _PT | _TIMES,
     # legacy says "treze"; chronologia says "treze horas"
-    "time_24h_hour": frozenset(),
+    "time_24h_hour": _TIMES,
     "time_clock": _PT | _IT,
-    "time_phrase": frozenset({"pt-PT"}),
-    # es-MX and es-AR say "primero" for the day 1; legacy says "uno"
-    "date": _PT | _IT | _NL | _DE | {"es-ES"},
-    "year": _PT | _IT | _NL | _DE | {"es-ES", "es-MX", "es-AR"},
+    # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
+    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES,
+    # French and Spanish: no source rules the limits of the day periods
+    "time_period": frozenset({"pt-PT"}) | _NL,
+    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
+    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
+
+#: Clock times that keep the legacy text, as (hour, minute), by region.
+#: Dutch: no source rules midnight ("Middernacht" and "twaalf uur").
+_LEGACY_TIMES = dict.fromkeys(_NL, frozenset({(0, 0)}))
+
+#: The text between the weekday and the rest of a date. French writes no
+#: comma: "le samedi 9 septembre 2023".
+_WEEKDAY_SEPARATOR = dict.fromkeys(_FR, " ")
+
+#: The article that ``nice_time`` puts before the hour, by language.
+#: chronologia leaves the article to the caller. The first word of the time
+#: picks the article; "" is the default. A time that already names the hour
+#: after an article ("diez para las doce") takes none.
+_TIME_ARTICLE = {"es": {"una": "la ", "": "las "}}
+_ARTICLE_INSIDE = {"es": " para la"}
 
 #: The ordinal day of a date with no article before it takes the strong
 #: declension in German ("Dienstag, einundzwanzigster Mai").
@@ -38,7 +60,7 @@ _DECLENSION = dict.fromkeys(_DE, "strong")
 #: Languages whose date names the month of a day on or before the reference
 #: day in the same month ("lunedì, primo gennaio", "Montag, erster Januar");
 #: the others drop it.
-_PAST_NAMES_MONTH = _IT | _DE
+_PAST_NAMES_MONTH = _IT | _DE | _FR
 
 #: Languages whose date names the month of every day ("dinsdag, drie mei").
 _ALWAYS_NAMES_MONTH = _NL
@@ -89,18 +111,23 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
     outside 1 to 9999 (an AstroDate before the era) is a legacy shape."""
     if shape == "time":
         if not use_24hour:
-            shape = "time_phrase"
+            shape = "time_period" if use_ampm else "time_phrase"
         else:
             shape = "time_24h" if dt.minute else "time_24h_hour"
     lang = chronologia_tag(shape, lang)
     if lang is None:
         return None
     try:
-        if shape in ("time_24h", "time_24h_hour"):
-            return spoken.spoken_time(lang, dt.hour, dt.minute)
-        if shape == "time_phrase":
-            return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
-                                      style="phrase", period=use_ampm)
+        if shape.startswith("time"):
+            if (dt.hour, dt.minute) in _LEGACY_TIMES.get(_region_key(lang), ()):
+                return None
+            if use_24hour:
+                text = spoken.spoken_time(lang, dt.hour, dt.minute)
+            else:
+                text = spoken.spoken_time(lang, dt.hour, dt.minute,
+                                          clock="12h", style="phrase",
+                                          period=use_ampm)
+            return _with_article(primary_language(lang), text)
         if bc or not 1 <= dt.year <= 9999:
             return None
         if any(dt.year in years
@@ -125,7 +152,16 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
         date = spoken.spoken_date(lang, **fields,
                                   declension=_DECLENSION.get(_region_key(lang)))
         if include_weekday:
-            return f"{spoken.spoken_date(lang, weekday=dt.weekday())}, {date}"
+            separator = _WEEKDAY_SEPARATOR.get(_region_key(lang), ", ")
+            weekday = spoken.spoken_date(lang, weekday=dt.weekday())
+            return f"{weekday}{separator}{date}"
         return date
     except spoken.UnsupportedForm:
         return None
+
+
+def _with_article(language: str, text: str) -> str:
+    articles = _TIME_ARTICLE.get(language)
+    if articles is None or _ARTICLE_INSIDE[language] in text:
+        return text
+    return articles.get(text.split()[0], articles[""]) + text

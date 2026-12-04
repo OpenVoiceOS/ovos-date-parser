@@ -202,6 +202,10 @@ def nice_time(
         The formatted time string.
     """
     dt = _as_datetime(dt)
+    spoken = speech and delegated_writer(
+        "time", lang, dt, use_24hour=use_24hour, use_ampm=use_ampm)
+    if spoken:
+        return spoken
     code = writer_lang(lang)
     if code == "ar":
         return nice_time_ar(dt, speech, use_24hour, use_ampm)
@@ -266,10 +270,8 @@ def nice_time(
     if code == "pl":
         return nice_time_pl(dt, speech, use_24hour, use_ampm)
     if code == "pt":
-        spoken = speech and delegated_writer(
-            "time", lang, dt, use_24hour=use_24hour, use_ampm=use_ampm)
-        return spoken or nice_time_pt(dt, speech, use_24hour, use_ampm,
-                                      variant=portuguese_variant(lang))
+        return nice_time_pt(dt, speech, use_24hour, use_ampm,
+                            variant=portuguese_variant(lang))
     if code == "ru":
         return nice_time_ru(dt, speech, use_24hour, use_ampm)
     if code == "sv":
@@ -1401,12 +1403,14 @@ def nice_date(dt, lang, now=None, include_weekday=True):
     dt = _as_datetime(dt)
     now = _as_datetime(now) if now is not None else None
     tag = lang
+    spoken = delegated_writer("date", tag, dt, now=now,
+                              include_weekday=include_weekday)
+    if spoken:
+        return spoken
     code = writer_lang(tag)
     if code == "pt":
-        spoken = delegated_writer("date", tag, dt, now=now,
-                                  include_weekday=include_weekday)
-        return spoken or nice_date_pt(dt, now, include_weekday,
-                                      variant=portuguese_variant(tag))
+        return nice_date_pt(dt, now, include_weekday,
+                            variant=portuguese_variant(tag))
     if code == "es":
         return nice_date_es(dt, now, include_weekday)
     if code == "gl":
@@ -1642,10 +1646,12 @@ def nice_year(dt, lang, bc=False, ad=False):
         # -299); what is spoken is the era year, so hand the formatters that.
         dt = datetime(1 - dt.year, 1, 1)
     tag = lang
+    spoken = delegated_writer("year", tag, dt, bc=bc)
+    if spoken:
+        return spoken
     code = writer_lang(tag)
     if code == "pt":
-        spoken = delegated_writer("year", tag, dt, bc=bc)
-        return spoken or nice_year_pt(dt, bc, variant=portuguese_variant(tag))
+        return nice_year_pt(dt, bc, variant=portuguese_variant(tag))
     if code == "es":
         return nice_year_es(dt, bc)
     if code == "gl":

@@ -19,6 +19,7 @@ from ovos_date_parser.common import primary_language
 _PT = frozenset({"pt-PT", "pt-BR"})
 _IT = frozenset({"it-IT", "it-CH"})
 _NL = frozenset({"nl-NL", "nl-BE"})
+_DE = frozenset({"de-DE", "de-AT", "de-CH"})
 DELEGATED = {
     "time_24h": _PT,
     # legacy says "treze"; chronologia says "treze horas"
@@ -26,14 +27,18 @@ DELEGATED = {
     "time_clock": _PT | _IT,
     "time_phrase": frozenset({"pt-PT"}),
     # es-MX and es-AR say "primero" for the day 1; legacy says "uno"
-    "date": _PT | _IT | _NL | {"es-ES"},
-    # de-CH writes "ss" for "ß"
-    "year": _PT | _IT | _NL | {"es-ES", "es-MX", "es-AR", "de-DE", "de-AT"},
+    "date": _PT | _IT | _NL | _DE | {"es-ES"},
+    "year": _PT | _IT | _NL | _DE | {"es-ES", "es-MX", "es-AR"},
 }
 
+#: The ordinal day of a date with no article before it takes the strong
+#: declension in German ("Dienstag, einundzwanzigster Mai").
+_DECLENSION = dict.fromkeys(_DE, "strong")
+
 #: Languages whose date names the month of a day on or before the reference
-#: day in the same month ("lunedì, primo gennaio"); the others drop it.
-_PAST_NAMES_MONTH = _IT
+#: day in the same month ("lunedì, primo gennaio", "Montag, erster Januar");
+#: the others drop it.
+_PAST_NAMES_MONTH = _IT | _DE
 
 #: Languages whose date names the month of every day ("dinsdag, drie mei").
 _ALWAYS_NAMES_MONTH = _NL
@@ -49,19 +54,24 @@ _DE_YEARS = (range(100, 200), range(1000, 1100))
 _NL_YEARS = (range(1, 2), range(1001, 1002), range(1100, 2000),
              range(2001, 2002), range(2100, 10000))
 _LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
-                 "de-DE": _DE_YEARS, "de-AT": _DE_YEARS,
+                 "de-DE": _DE_YEARS, "de-AT": _DE_YEARS, "de-CH": _DE_YEARS,
                  "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
 
 
 @lru_cache(maxsize=1024)
 def chronologia_tag(shape: str, lang: str) -> Optional[str]:
     """The tag to give ``chronologia.spoken`` for ``shape``, or None when the
-    legacy path must answer. A region that chronologia does not write (pt-AO)
-    takes the language reading, as the legacy writers do."""
-    language = primary_language(lang)
-    for tag in (lang.strip(), language):
-        if spoken.writes(tag):
-            return tag if _region_key(tag) in DELEGATED[shape] else None
+    legacy path must answer. A region with no row in ``DELEGATED`` (pt-AO,
+    it-SM) takes the language reading, as the legacy writers do."""
+    regions = frozenset().union(*DELEGATED.values())
+    for tag in (lang.strip(), primary_language(lang)):
+        if not spoken.writes(tag):
+            continue
+        region = _region_key(tag)
+        if region in DELEGATED[shape]:
+            return tag
+        if region in regions:
+            return None
     return None
 
 
@@ -112,7 +122,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 fields["month"] = dt.month
             if dt.year != now.year:
                 fields["year"] = dt.year
-        date = spoken.spoken_date(lang, **fields)
+        date = spoken.spoken_date(lang, **fields,
+                                  declension=_DECLENSION.get(_region_key(lang)))
         if include_weekday:
             return f"{spoken.spoken_date(lang, weekday=dt.weekday())}, {date}"
         return date

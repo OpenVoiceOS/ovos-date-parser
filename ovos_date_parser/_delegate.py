@@ -61,12 +61,17 @@ _LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
 @lru_cache(maxsize=1024)
 def chronologia_tag(shape: str, lang: str) -> Optional[str]:
     """The tag to give ``chronologia.spoken`` for ``shape``, or None when the
-    legacy path must answer. A region that chronologia does not write (pt-AO)
-    takes the language reading, as the legacy writers do."""
-    language = primary_language(lang)
-    for tag in (lang.strip(), language):
-        if spoken.writes(tag):
-            return tag if _region_key(tag) in DELEGATED[shape] else None
+    legacy path must answer. A region with no row in ``DELEGATED`` (pt-AO,
+    it-SM) takes the language reading, as the legacy writers do."""
+    regions = frozenset().union(*DELEGATED.values())
+    for tag in (lang.strip(), primary_language(lang)):
+        if not spoken.writes(tag):
+            continue
+        region = _region_key(tag)
+        if region in DELEGATED[shape]:
+            return tag
+        if region in regions:
+            return None
     return None
 
 

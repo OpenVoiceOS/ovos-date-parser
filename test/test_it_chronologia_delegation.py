@@ -189,6 +189,20 @@ def test_unsupported_form_is_the_package_error(monkeypatch):
         spoken.spoken_time("it-IT", 14, 30)
 
 
-def test_region_chronologia_does_not_write_takes_the_language_reading():
-    assert not chronologia_spoken.writes("it-SM")
-    assert spoken.spoken_time("it-SM", 14, 30) == "quattordici e trenta"
+@pytest.mark.parametrize("lang", ["it-SM", "it-VA", "pt-AO", "pt-MZ"])
+def test_a_region_with_no_table_row_takes_the_language_reading(lang):
+    language = lang.split("-")[0]
+    assert spoken.spoken_date(lang, day=3, month=5) == spoken.spoken_date(language, day=3, month=5)
+    assert spoken.spoken_time(lang, 8, 30) == spoken.spoken_time(language, 8, 30)
+    assert spoken.spoken_year(lang, 2026) == spoken.spoken_year(language, 2026)
+
+
+def test_a_region_with_no_table_row_reads_like_the_language():
+    assert spoken.spoken_date("it-SM", month=5) == "maggio"
+    assert nice_date(datetime(2024, 3, 28), lang="it-SM") == \
+        "giovedì, ventotto marzo duemilaventiquattro"
+
+
+def test_a_listed_region_with_a_legacy_difference_stays_legacy():
+    assert nice_date(datetime(2024, 5, 1), lang="es-MX") == \
+        "miércoles, uno de mayo de dos mil veinticuatro"

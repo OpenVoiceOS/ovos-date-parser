@@ -7,9 +7,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
+from chronologia import Reason
 from linguatag import closest_lang, standardize_lang
 
 from ovos_number_parser import pronounce_number
+
+#: every chronologia Reason: a reading with a second sense stays unread
+REFUSED_REASONS = frozenset(Reason)
 
 
 #: the languages that have a writer: a ``dates_<code>`` module or a ``res`` folder

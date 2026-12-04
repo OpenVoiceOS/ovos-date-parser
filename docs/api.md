@@ -20,6 +20,23 @@ Three engines answer the functions.
 
 `extract_timespan`, `explain`, `AstroDate` and `DateSpan` are chronologia names that this package re-exports. `extract_duration` answers `(None, text)` for a locale outside the set.
 
+### Readings with a second sense
+
+chronologia marks a reading that can have a second sense with one or more `chronologia.Reason` kinds. An example is `LOCATION_NAME`: in "moro na avenida 25 de abril", the date is part of a street name. `extract_datetime` and the holiday functions refuse each reading that carries a kind. They pass `refuse=ovos_date_parser.common.REFUSED_REASONS`, which holds every `Reason`, so a doubtful date stays unread:
+
+```python
+>>> print(extract_datetime("moro na avenida 25 de abril", "pt"))
+None
+```
+
+The re-exported `extract_timespan` refuses nothing by default. To get the marked reading, call it and read `.reasons`:
+
+```python
+>>> from chronologia import extract_timespan
+>>> extract_timespan("moro na avenida 25 de abril", "pt").reasons
+frozenset({<Reason.LOCATION_NAME: 'location_name'>})
+```
+
 Readers and writers resolve the code in different ways, and [languages.md](languages.md#language-tags) gives the steps. A reader accepts a tag in any case, with `_` or `-`, and maps `deu` to `de` and `no` to `nb`. A writer lower-cases the tag.
 
 `nice_time`, `nice_year` and the per-language branches of the other `nice_*` functions test which writer code the tag starts with, so `"pt-BR"` and `"pt"` reach Portuguese. The writers that read `res/<code>/` take the code before the first `-` and look for that folder by exact name. The table in [languages.md](languages.md#language-tags) shows the result for each function. The region `BR` selects the Brazilian number spelling (`dezesseis`, where every other Portuguese tag says `dezasseis`).

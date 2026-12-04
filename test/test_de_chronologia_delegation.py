@@ -1,13 +1,14 @@
-"""The de-DE and de-AT year of nice_year answers from chronologia.spoken; its
-text is the legacy text. The years 100 to 199 and 1000 to 1099 stay legacy
-("hundertsieben", chronologia "einhundertsieben"), and so do de-CH ("ss" for
-"ß"), nice_date and nice_time."""
+"""The German date and year answer from chronologia.spoken. The ordinal day
+takes the strong declension, no comma stands before the year, de-AT says
+"Jänner" and de-CH writes "ss" for "ß". The years 100 to 199 and 1000 to 1099,
+dates in those years, and nice_time stay legacy."""
 from datetime import datetime
 
 import pytest
 from chronologia import spoken as chronologia_spoken
 
-from ovos_date_parser import _delegate, nice_date, nice_time, nice_year
+from ovos_date_parser import (_delegate, nice_date, nice_date_time, nice_time,
+                              nice_year)
 from ovos_date_parser import spoken
 
 
@@ -17,44 +18,99 @@ def stubbed(monkeypatch):
     writes = {tag: chronologia_spoken.writes(tag) for tag in tags}
     monkeypatch.setattr(_delegate.spoken, "writes", writes.get)
     _delegate.chronologia_tag.cache_clear()
+    calls = []
+
+    def spoken_date(tag, **kwargs):
+        calls.append((tag, kwargs))
+        return "Datum stub"
+
     monkeypatch.setattr(spoken._chronologia_spoken, "spoken_year",
                         lambda *args, **kwargs: "Jahr stub")
     monkeypatch.setattr(spoken._chronologia_spoken, "spoken_date",
-                        lambda *args, **kwargs: "Datum stub")
-    yield
+                        spoken_date)
+    yield calls
     monkeypatch.undo()
     _delegate.chronologia_tag.cache_clear()
 
 
-@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT"])
+@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
 def test_nice_year_calls_chronologia(stubbed, lang):
     assert nice_year(datetime(1984, 1, 1), lang) == "Jahr stub"
 
 
-@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT"])
+@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
+def test_nice_date_calls_chronologia_with_strong_declension(stubbed, lang):
+    assert nice_date(datetime(2024, 3, 28), lang) == "Datum stub, Datum stub"
+    assert stubbed[0][1] == {"day": 28, "month": 3, "year": 2024,
+                              "declension": "strong"}
+
+
+@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
 @pytest.mark.parametrize("year,words", [(150, "hundertfünfzig"),
                                         (1066, "tausendsechsundsechzig")])
 def test_hundred_and_thousand_years_stay_legacy(stubbed, lang, year, words):
     assert nice_year(datetime(year, 1, 1), lang) == words
 
 
-def test_swiss_year_stays_legacy(stubbed):
+def test_date_in_year_1050_stays_legacy(stubbed):
+    assert nice_date(datetime(1050, 3, 28), "de-DE") == \
+        "Donnerstag, achtundzwanzigster März, tausendfünfzig"
+    assert stubbed == []
+
+
+@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
+def test_date_words(lang):
+    assert nice_date(datetime(2024, 3, 28), lang) == \
+        "Donnerstag, achtundzwanzigster März zweitausendvierundzwanzig"
+
+
+def test_first_of_month():
+    assert nice_date(datetime(2024, 5, 1), "de-DE") == \
+        "Mittwoch, erster Mai zweitausendvierundzwanzig"
+
+
+def test_date_without_weekday():
+    assert nice_date(datetime(2024, 3, 28), "de-DE",
+                     include_weekday=False) == \
+        "achtundzwanzigster März zweitausendvierundzwanzig"
+
+
+def test_austrian_january():
+    assert nice_date(datetime(2025, 1, 21), "de-AT") == \
+        "Dienstag, einundzwanzigster Jänner zweitausendfünfundzwanzig"
+    assert nice_date(datetime(2025, 1, 21), "de-DE") == \
+        "Dienstag, einundzwanzigster Januar zweitausendfünfundzwanzig"
+
+
+def test_swiss_ss():
+    assert nice_date(datetime(2024, 3, 30), "de-CH") == \
+        "Samstag, dreissigster März zweitausendvierundzwanzig"
     assert nice_year(datetime(1930, 1, 1), "de-CH") == \
-        "neunzehnhundertdreißig"
+        "neunzehnhundertdreissig"
 
 
-def test_date_stays_legacy(stubbed):
-    # the legacy date template takes the year of nice_year
-    assert nice_date(datetime(2024, 3, 28), "de-DE") == \
-        "Donnerstag, achtundzwanzigster März, Jahr stub"
+@pytest.mark.parametrize("now,text", [
+    # same year: no year
+    (datetime(2024, 7, 1), "Donnerstag, achtundzwanzigster März"),
+    # same month, later day: no month
+    (datetime(2024, 3, 10), "Donnerstag, achtundzwanzigster"),
+    # same month, earlier reference day: the month stays, as legacy has it
+    (datetime(2024, 3, 30), "Donnerstag, achtundzwanzigster März"),
+    (datetime(2024, 3, 29), "gestern"),
+    (datetime(2024, 3, 27), "morgen"),
+])
+def test_reference_date(now, text):
+    assert nice_date(datetime(2024, 3, 28), "de-DE", now) == text
 
 
-def test_date_words():
-    assert nice_date(datetime(2024, 3, 28), "de-DE") == \
-        "Donnerstag, achtundzwanzigster März, zweitausendvierundzwanzig"
+def test_date_time_takes_the_date_and_keeps_legacy_time():
+    assert nice_date_time(datetime(2024, 3, 28, 15, 30), "de-DE",
+                          datetime(2025, 1, 1)) == \
+        "Donnerstag, achtundzwanzigster März zweitausendvierundzwanzig " \
+        "um halb vier"
 
 
-@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT"])
+@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
 @pytest.mark.parametrize("year,words", [
     (1984, "neunzehnhundertvierundachtzig"),
     (2024, "zweitausendvierundzwanzig"),

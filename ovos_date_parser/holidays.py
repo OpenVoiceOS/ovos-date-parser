@@ -51,7 +51,7 @@ from typing import Dict, FrozenSet, List, NamedTuple, Optional, Set, Tuple
 
 from linguatag import default_region
 
-from ovos_date_parser.common import primary_language
+from ovos_date_parser.common import REFUSED_REASONS, primary_language
 
 #: The constructions chronologia resolves a named holiday with, enumerated
 #: from the ``constructions`` tables of every packaged ``locale/*/lang.json``
@@ -420,9 +420,17 @@ def _holiday_alone(text: str, written: str, lang: str, anchor: datetime,
     first, last = extent
     try:
         from chronologia import extract_timespan
+        # the holiday's own characters lose the words that mark a second
+        # sense ("avenida 25 de abril"), so the whole text is checked first
+        whole = extract_timespan(written, lang=primary_language(lang),
+                                 anchor=anchor,
+                                 jurisdiction=default_region(lang))
+        if whole is not None and whole.reasons & REFUSED_REASONS:
+            return None
         result = extract_timespan(written[first:last], lang=primary_language(lang),
                                   anchor=anchor,
-                                  jurisdiction=default_region(lang))
+                                  jurisdiction=default_region(lang),
+                                  refuse=REFUSED_REASONS)
     except Exception:
         return None
     if result is None:
@@ -441,7 +449,8 @@ def _holiday_alone(text: str, written: str, lang: str, anchor: datetime,
         try:
             whole = extract_timespan(written, lang=primary_language(lang),
                                      anchor=anchor,
-                                     jurisdiction=default_region(lang))
+                                     jurisdiction=default_region(lang),
+                                     refuse=REFUSED_REASONS)
         except Exception:
             whole = None
         moment = whole.span.start_datetime if whole is not None else None
@@ -508,7 +517,8 @@ def _offset_answer(text: str, written: str, lang: str, anchor: datetime,
         spec = _spec(lang)
         result = extract_timespan(written, lang=primary_language(lang),
                                   anchor=anchor,
-                                  jurisdiction=default_region(lang))
+                                  jurisdiction=default_region(lang),
+                                  refuse=REFUSED_REASONS)
         if result is None or result.span.start_datetime is None:
             return None
         trace = explain(written, spec, anchor)

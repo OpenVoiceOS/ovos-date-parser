@@ -35,6 +35,7 @@ from ovos_date_parser.version import VERSION_MAJOR
 from ovos_date_parser.scoped_scan import (ScopedVocabulary, extract_scoped_date,
                                           load_scoped_vocabulary)
 from ovos_date_parser.scoped_en import extract_scoped_date_en
+from ovos_date_parser.common import REFUSED_REASONS
 from ovos_date_parser.holidays import (_as_zoneinfo, _holiday_answer,
                                        extract_holiday_date,
                                        extract_holiday_span,
@@ -569,7 +570,7 @@ def _extract_datetime_chronologia(
     with a direction word ("za 2 hodiny") names one.
     """
     anchor = anchorDate or now_local()
-    found = extract_timespan(text, lang, anchor)
+    found = extract_timespan(text, lang, anchor, refuse=REFUSED_REASONS)
     if found is None:
         return None
     found = _range_endpoint(found, text, lang, anchor)

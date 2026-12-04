@@ -21,15 +21,7 @@ def nice_time_de(dt, speech=True, use_24hour=False, use_ampm=False):
         else:
             string = f"{dt.strftime('%I:%M')} uhr"
 
-    # Generate a speakable version of the time"
-    elif use_24hour:
-        if dt.hour == 1:
-            string += "ein"  # 01:00 is "ein Uhr" not "eins Uhr"
-        else:
-            string += pronounce_number(dt.hour, lang="de")
-        string += " uhr"
-        if not dt.minute == 0:  # zero minutes are not pronounced
-            string += " " + pronounce_number(dt.minute, lang="de")
+    # speech reaches here only on the 12-hour clock
     else:
         next_hour = (dt.hour + 1) % 12 or 12
         if dt.hour == 0 and dt.minute == 0:

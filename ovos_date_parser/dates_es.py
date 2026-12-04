@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
 
 from ovos_number_parser import pronounce_number
-from ovos_utils.time import now_local
 
 # Lowercase, as the Ortografía de la lengua española (RAE and ASALE, 2010)
 # writes the names of days and months. The locator p. 502 comes from a
@@ -67,28 +66,6 @@ def nice_day_es(dt, date_format='DMY', include_month=True):
         else:
             return f"{dt.day} de {month}"
     return dt.strftime("%d")
-
-
-def nice_date_time_es(dt, now=None, use_24hour=False,
-                      use_ampm=False):
-    """
-        Formatea una fecha y hora de manera pronunciable.
-
-        Por ejemplo, genera 'martes, cinco de junio de 2018 a las cinco y media'.
-
-        Args:
-            dt (datetime): fecha a formatear (se supone que ya está en la zona horaria local)
-            now (datetime): Fecha actual. Si se proporciona, la fecha devuelta se acortará en consecuencia:
-                No se devuelve el año si ahora está en el mismo año que `dt`, no se devuelve el mes
-                si ahora está en el mismo mes que `dt`. Si `now` y `dt` son el mismo día, se devuelve 'hoy'.
-            use_24hour (bool): salida en formato de 24 horas/militar o 12 horas
-            use_ampm (bool): incluir el am/pm en formato de 12 horas
-        Returns:
-            (str): La cadena de fecha y hora formateada
-    """
-    now = now or now_local()
-    # nice_time_es starts with the article: a la una, a las dos
-    return f"{nice_date_es(dt, now)} a {nice_time_es(dt, use_24hour=use_24hour, use_ampm=use_ampm)}"
 
 
 def nice_date_es(dt: datetime, now: datetime = None, include_weekday=True):
@@ -160,86 +137,64 @@ def nice_time_es(dt, speech=True, use_24hour=False, use_ampm=False):
     if not speech:
         return string
 
-    # Generate a speakable version of the time
+    # speech reaches here only on the 12-hour clock with a day period
     speak = ""
-    if use_24hour:
-        # Tenemos que tener en cuenta que cuando hablamos en formato
-        # 24h, no hay que especificar ninguna precisión adicional
-        # como "la noche", "la tarde" o "la mañana"
-        # http://lema.rae.es/dpd/srv/search?id=YNoTWNJnAD6bhhVBf9
-        if dt.hour == 1:
-            speak += "la una"
-        else:
-            speak += "las " + pronounce_number(dt.hour, lang="es")
-
-        # las 14:04 son "las catorce cero cuatro"
-        if dt.minute < 10:
-            speak += " cero " + pronounce_number(dt.minute, lang="es")
-        else:
-            speak += " " + pronounce_number(dt.minute, lang="es")
-
+    # Prepare for "tres menos cuarto" ??
+    if dt.minute == 35:
+        minute = -25
+        hour = dt.hour + 1
+    elif dt.minute == 40:
+        minute = -20
+        hour = dt.hour + 1
+    elif dt.minute == 45:
+        minute = -15
+        hour = dt.hour + 1
+    elif dt.minute == 50:
+        minute = -10
+        hour = dt.hour + 1
+    elif dt.minute == 55:
+        minute = -5
+        hour = dt.hour + 1
     else:
-        # Prepare for "tres menos cuarto" ??
-        if dt.minute == 35:
-            minute = -25
-            hour = dt.hour + 1
-        elif dt.minute == 40:
-            minute = -20
-            hour = dt.hour + 1
-        elif dt.minute == 45:
-            minute = -15
-            hour = dt.hour + 1
-        elif dt.minute == 50:
-            minute = -10
-            hour = dt.hour + 1
-        elif dt.minute == 55:
-            minute = -5
-            hour = dt.hour + 1
+        minute = dt.minute
+        hour = dt.hour
+
+    if hour == 0 or hour == 12:
+        speak += "las doce"
+    elif hour == 1 or hour == 13:
+        speak += "la una"
+    elif hour < 13:
+        speak = "las " + pronounce_number(hour, lang="es")
+    else:
+        speak = "las " + pronounce_number(hour - 12, lang="es")
+
+    if minute != 0:
+        # las horas especiales
+        if minute == 15:
+            speak += " y cuarto"
+        elif minute == 30:
+            speak += " y media"
+        elif minute == -15:
+            speak += " menos cuarto"
+        else:  # seis y nueve. siete y veinticinco
+            if minute > 0:
+                speak += " y " + pronounce_number(minute, lang="es")
+            else:  # si son las siete menos veinte, no ponemos la "y"
+                speak += " " + pronounce_number(minute, lang="es")
+
+    if use_ampm:
+        # "de la noche" es desde que anochece hasta medianoche
+        # así que decir que es desde las 21h es algo subjetivo
+        # en España a las 20h se dice "de la tarde"
+        # en castellano, las 12h es de la mañana o mediodía
+        # así que diremos "de la tarde" a partir de las 13h.
+        # http://lema.rae.es/dpd/srv/search?id=YNoTWNJnAD6bhhVBf9
+        if hour >= 0 and hour < 6:
+            speak += " de la madrugada"
+        elif hour >= 6 and hour < 13:
+            speak += " de la mañana"
+        elif hour >= 13 and hour < 21:
+            speak += " de la tarde"
         else:
-            minute = dt.minute
-            hour = dt.hour
-
-        if hour == 0 or hour == 12:
-            speak += "las doce"
-        elif hour == 1 or hour == 13:
-            speak += "la una"
-        elif hour < 13:
-            speak = "las " + pronounce_number(hour, lang="es")
-        else:
-            speak = "las " + pronounce_number(hour - 12, lang="es")
-
-        if minute != 0:
-            # las horas especiales
-            if minute == 15:
-                speak += " y cuarto"
-            elif minute == 30:
-                speak += " y media"
-            elif minute == -15:
-                speak += " menos cuarto"
-            else:  # seis y nueve. siete y veinticinco
-                if minute > 0:
-                    speak += " y " + pronounce_number(minute, lang="es")
-                else:  # si son las siete menos veinte, no ponemos la "y"
-                    speak += " " + pronounce_number(minute, lang="es")
-
-        # si no especificamos de la tarde, noche, mañana, etc
-        if minute == 0 and not use_ampm:
-            # 3:00
-            speak += " en punto"
-
-        if use_ampm:
-            # "de la noche" es desde que anochece hasta medianoche
-            # así que decir que es desde las 21h es algo subjetivo
-            # en España a las 20h se dice "de la tarde"
-            # en castellano, las 12h es de la mañana o mediodía
-            # así que diremos "de la tarde" a partir de las 13h.
-            # http://lema.rae.es/dpd/srv/search?id=YNoTWNJnAD6bhhVBf9
-            if hour >= 0 and hour < 6:
-                speak += " de la madrugada"
-            elif hour >= 6 and hour < 13:
-                speak += " de la mañana"
-            elif hour >= 13 and hour < 21:
-                speak += " de la tarde"
-            else:
-                speak += " de la noche"
+            speak += " de la noche"
     return speak

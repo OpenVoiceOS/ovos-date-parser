@@ -204,5 +204,5 @@ def test_a_region_with_no_table_row_reads_like_the_language():
 
 
 def test_a_listed_region_with_a_legacy_difference_stays_legacy():
-    assert nice_date(datetime(2024, 5, 1), lang="es-MX") == \
-        "miércoles, uno de mayo de dos mil veinticuatro"
+    assert nice_date(datetime(2024, 3, 28), lang="fr-CH") == \
+        "jeudi vingt-huit mars deux-mille-vingt-quatre"

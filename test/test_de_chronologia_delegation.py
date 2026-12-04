@@ -1,7 +1,8 @@
 """The German date and year answer from chronologia.spoken. The ordinal day
 takes the strong declension, no comma stands before the year, de-AT says
-"Jänner" and de-CH writes "ss" for "ß". The years 100 to 199 and 1000 to 1099,
-dates in those years, and nice_time stay legacy."""
+"Jänner" and de-CH writes "ss" for "ß". nice_time on the 24-hour clock answers
+from chronologia: "Uhr", no day period. The years 100 to 199 and 1000 to 1099,
+dates in those years, and the 12-hour nice_time stay legacy."""
 from datetime import datetime
 
 import pytest
@@ -103,11 +104,17 @@ def test_reference_date(now, text):
     assert nice_date(datetime(2024, 3, 28), "de-DE", now) == text
 
 
-def test_date_time_takes_the_date_and_keeps_legacy_time():
+def test_date_time_takes_the_date_and_the_time():
     assert nice_date_time(datetime(2024, 3, 28, 15, 30), "de-DE",
                           datetime(2025, 1, 1)) == \
         "Donnerstag, achtundzwanzigster März zweitausendvierundzwanzig " \
         "um halb vier"
+    assert nice_date_time(datetime(2024, 3, 7, 13, 2), "de-DE",
+                          datetime(2024, 1, 1), use_24hour=True) == \
+        "Donnerstag, siebter März um dreizehn Uhr zwei"
+    assert nice_date_time(datetime(2024, 3, 7, 13, 35), "de-CH",
+                          datetime(2024, 1, 1), use_24hour=True) == \
+        "Donnerstag, siebter März um dreizehn Uhr fünfunddreissig"
 
 
 @pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
@@ -121,6 +128,39 @@ def test_nice_year_words(lang, year, words):
     assert nice_year(datetime(year, 1, 1), lang) == words
 
 
-def test_time_stays_legacy():
-    assert nice_time(datetime(2024, 1, 1, 13, 2), "de-DE",
-                     use_24hour=True) == "dreizehn uhr zwei"
+@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
+def test_24_hour_time_calls_chronologia(monkeypatch, lang):
+    monkeypatch.setattr(_delegate.spoken, "spoken_time",
+                        lambda *args, **kwargs: "Zeit stub")
+    assert nice_time(datetime(2024, 1, 1, 13, 2), lang,
+                     use_24hour=True) == "Zeit stub"
+
+
+@pytest.mark.parametrize("dt,ampm,text", [
+    # Duden "Uhr": capital U
+    (datetime(2024, 1, 1, 13, 2), False, "dreizehn Uhr zwei"),
+    # no day period on the 24-hour clock
+    (datetime(2024, 1, 1, 13, 2), True, "dreizehn Uhr zwei"),
+    (datetime(2024, 1, 1, 19, 40), True, "neunzehn Uhr vierzig"),
+    (datetime(2024, 1, 1, 0, 2), False, "null Uhr zwei"),
+    (datetime(2024, 1, 1, 13, 0), False, "dreizehn Uhr"),
+])
+def test_24_hour_time(dt, ampm, text):
+    assert nice_time(dt, "de-DE", use_24hour=True, use_ampm=ampm) == text
+
+
+def test_swiss_time_ss():
+    assert nice_time(datetime(2024, 1, 1, 13, 30), "de-CH",
+                     use_24hour=True) == "dreizehn Uhr dreissig"
+    assert nice_time(datetime(2024, 1, 1, 13, 30), "de-DE",
+                     use_24hour=True) == "dreizehn Uhr dreißig"
+
+
+@pytest.mark.parametrize("dt,ampm,text", [
+    (datetime(2024, 1, 1, 14, 45), False, "dreiviertel drei"),
+    (datetime(2024, 1, 1, 0, 0), False, "mitternacht"),
+    (datetime(2024, 1, 1, 10, 5), True, "zehn uhr fünf morgens"),
+])
+def test_12_hour_time_stays_legacy(dt, ampm, text):
+    # no source rules "fünf nach zehn" and "zehn vor halb drei"
+    assert nice_time(dt, "de-DE", use_ampm=ampm) == text

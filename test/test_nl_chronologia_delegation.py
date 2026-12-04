@@ -1,7 +1,9 @@
 """The nl date and year of nice_date, nice_date_time and nice_year answer from
 chronologia.spoken. No comma stands before the year in a date. The years that
 legacy reads in pairs ("negentien vierentachtig") or with "een" for one stay
-legacy, with the comma. nice_time and ovos_date_parser.spoken stay legacy."""
+legacy, with the comma. nice_time answers from chronologia: the minutes 16 to
+44 count from the half hour ("tien voor halfvier"). Midnight and
+ovos_date_parser.spoken stay legacy."""
 from datetime import datetime
 
 import pytest
@@ -71,8 +73,47 @@ def test_nice_year_words(year, words):
     assert nice_year(datetime(year, 1, 1), "nl-NL") == words
 
 
-def test_time_and_spoken_api_stay_legacy():
-    assert nice_time(datetime(2024, 1, 1, 15, 40), "nl") == \
-        "twintig voor vier"
+@pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])
+def test_nice_time_calls_chronologia(monkeypatch, lang):
+    monkeypatch.setattr(_delegate.spoken, "spoken_time",
+                        lambda *args, **kwargs: "tijd stub")
+    assert nice_time(datetime(2024, 1, 1, 15, 40), lang) == "tijd stub"
+    assert nice_time(datetime(2024, 1, 1, 15, 40), lang,
+                     use_ampm=True) == "tijd stub"
+
+
+@pytest.mark.parametrize("dt,ampm,text", [
+    # e-ANS 7.1.3.1: the minutes 16 to 44 count from the half hour
+    (datetime(2024, 1, 1, 15, 20), False, "tien voor halfvier"),
+    (datetime(2024, 1, 1, 15, 40), True, "tien over halfvier 's middags"),
+    (datetime(2024, 1, 1, 13, 22), False, "acht voor halftwee"),
+    # Taaladvies: "halfvier" and "half vier" are both correct
+    (datetime(2024, 1, 1, 15, 30), False, "halfvier"),
+    (datetime(2024, 1, 1, 0, 30), False, "halfeen"),
+    (datetime(2024, 1, 1, 15, 10), False, "tien over drie"),
+])
+def test_nice_time_words(dt, ampm, text):
+    assert nice_time(dt, "nl-NL", use_ampm=ampm) == text
+
+
+@pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])
+def test_midnight_stays_legacy(monkeypatch, lang):
+    monkeypatch.setattr(_delegate.spoken, "spoken_time",
+                        lambda *args, **kwargs: "tijd stub")
+    assert nice_time(datetime(2024, 1, 1, 0, 0), lang) == "Middernacht"
+    assert nice_time(datetime(2024, 1, 1, 0, 0), lang,
+                     use_24hour=True) == "nul uur"
+
+
+def test_date_time_joins_the_delegated_time():
+    assert nice_date_time(datetime(2024, 3, 7, 15, 20), "nl",
+                          datetime(2024, 1, 1)) == \
+        "donderdag, zeven maart om tien voor halfvier"
+    assert nice_date_time(datetime(2024, 3, 7, 0, 0), "nl",
+                          datetime(2024, 1, 1)) == \
+        "donderdag, zeven maart om Middernacht"
+
+
+def test_spoken_api_stays_legacy():
     # chronologia says "tweeduizend één"
     assert spoken.spoken_year("nl", 2001) == "tweeduizend een"

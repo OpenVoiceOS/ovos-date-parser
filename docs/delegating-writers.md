@@ -98,7 +98,8 @@ marzo duemilaventiquattro". The day 1 stays "primo".
   00:15. chronologia says "mezzanotte e un quarto".
 - The years 1001 to 1099, in `nice_year` and in a date. Legacy says "mille e
   sessantasei", chronologia "millesessantasei". No source rules the dropped
-  "e", so the legacy text stays, with the spaces and the comma.
+  "e", so these years wait for a source and the legacy text stays, with the
+  spaces and the comma.
 - A BC year, a year outside 1 to 9999, `speech=False`, and the words "oggi",
   "domani" and "ieri".
 

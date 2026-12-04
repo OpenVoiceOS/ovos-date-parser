@@ -52,7 +52,7 @@ dependencies = [
     # the "setze den timer auf zwölf uhr nachts" rows pin.
     # 0.55.25a1 is the first alpha with the Italian writer and without the
     # broken reader of 0.55.22a3 to 0.55.24a1.
-    "chronologia>=0.55.25a1",
+    "chronologia>=0.56.2a1",
 ]
 dynamic = ["version"]
 

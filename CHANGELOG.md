@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.43.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.43.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.42.0a1...0.43.0a1)
+
+**Merged pull requests:**
+
+- feat: es, de and nl dates and years write through chronologia [\#732](https://github.com/OpenVoiceOS/ovos-date-parser/pull/732) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.42.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.42.0a1) (2026-12-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.9a3...0.42.0a1)

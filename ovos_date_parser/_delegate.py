@@ -13,9 +13,9 @@ from linguatag import default_region
 
 from ovos_date_parser.common import primary_language
 
-#: The shapes whose chronologia text equals the legacy text, by language and
-#: region ("pt" and "pt-PT" are "pt-PT"). A language joins a set only after
-#: its parity run has no unexplained difference.
+#: The shapes that chronologia writes, by language and region ("pt" and
+#: "pt-PT" are "pt-PT"). A language joins a set only after its parity run has
+#: no difference that a cited rule does not explain.
 _PT = frozenset({"pt-PT", "pt-BR"})
 _IT = frozenset({"it-IT", "it-CH"})
 DELEGATED = {
@@ -28,6 +28,15 @@ DELEGATED = {
     "year": _PT | _IT,
 }
 
+#: Languages whose date names the month of a day on or before the reference
+#: day in the same month ("lunedì, primo gennaio"); the others drop it.
+_PAST_NAMES_MONTH = _IT
+
+#: Years whose chronologia text differs from the legacy text in more than the
+#: spelling as one word. Legacy says "mille e sessantasei", chronologia
+#: "millesessantasei"; no source rules the dropped "e".
+_LEGACY_YEARS = {"it-IT": range(1001, 1100), "it-CH": range(1001, 1100)}
+
 
 @lru_cache(maxsize=1024)
 def chronologia_tag(shape: str, lang: str) -> Optional[str]:
@@ -37,9 +46,12 @@ def chronologia_tag(shape: str, lang: str) -> Optional[str]:
     language = primary_language(lang)
     for tag in (lang.strip(), language):
         if spoken.writes(tag):
-            key = f"{language}-{default_region(tag)}"
-            return tag if key in DELEGATED[shape] else None
+            return tag if _region_key(tag) in DELEGATED[shape] else None
     return None
+
+
+def _region_key(tag: str) -> str:
+    return f"{primary_language(tag)}-{default_region(tag)}"
 
 
 def delegated_writer(shape: str, lang: str, dt: datetime, *,
@@ -66,6 +78,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                                       style="phrase", period=use_ampm)
         if bc or not 1 <= dt.year <= 9999:
             return None
+        if dt.year in _LEGACY_YEARS.get(_region_key(lang), ()):
+            return None
         if shape == "year":
             return spoken.spoken_year(lang, dt.year)
         # "today", "tomorrow" and "yesterday" are legacy words
@@ -75,7 +89,9 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             fields = dict(day=dt.day, month=dt.month, year=dt.year)
         else:
             fields = dict(day=dt.day)
-            if dt.month != now.month or dt.year != now.year:
+            if (dt.month != now.month or dt.year != now.year
+                    or (dt.day <= now.day
+                        and _region_key(lang) in _PAST_NAMES_MONTH)):
                 fields["month"] = dt.month
             if dt.year != now.year:
                 fields["year"] = dt.year

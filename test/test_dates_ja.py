@@ -7,7 +7,6 @@ from ovos_date_parser import extract_datetime
 # ja is read by chronologia. A row chronologia reads differently is a strict
 # xfail that names the chronologia issue; the expected value is never changed.
 ISSUES = "https://github.com/TigreGotico/chronologia/issues/"
-NO_ISSUE = "chronologia reads this differently; no issue filed yet"
 SUNDAY = datetime(2026, 5, 24, 12, 0)
 WEDNESDAY = datetime(2026, 5, 20, 12, 0)
 FRIDAY = datetime(2026, 5, 22, 12, 0)
@@ -26,33 +25,28 @@ def _xfail(reason):
     ("次の金曜日", WEDNESDAY, date(2026, 5, 22)),
     ("今度の金曜日", WEDNESDAY, date(2026, 5, 22)),
     # on a Friday, the next Friday is a week away
-    pytest.param("次の金曜日", FRIDAY, date(2026, 5, 29),
-                 marks=_xfail(NO_ISSUE)),
-    pytest.param("次の金曜", SUNDAY, date(2026, 5, 29),
-                 marks=_xfail(NO_ISSUE)),
+    ("次の金曜日", FRIDAY, date(2026, 5, 29)),
+    ("次の金曜", SUNDAY, date(2026, 5, 29)),
     # weeks start on Monday (ISO 8601)
     ("来週の金曜日", WEDNESDAY, date(2026, 5, 29)),
-    pytest.param("来週金曜日", WEDNESDAY, date(2026, 5, 29),
-                 marks=_xfail(NO_ISSUE)),
+    ("来週金曜日", WEDNESDAY, date(2026, 5, 29)),
     ("来週の月曜日", WEDNESDAY, date(2026, 5, 25)),
     pytest.param("来週の金曜日", SUNDAY, date(2026, 5, 29),
-                 marks=_xfail(NO_ISSUE)),
+                 marks=_xfail(ISSUES + "1724")),
     ("先週の金曜日", WEDNESDAY, date(2026, 5, 15)),
     pytest.param("先週の金曜日", SUNDAY, date(2026, 5, 15),
-                 marks=_xfail(NO_ISSUE)),
+                 marks=_xfail(ISSUES + "1724")),
     ("先週の月曜日", WEDNESDAY, date(2026, 5, 11)),
-    pytest.param("再来週の金曜日", WEDNESDAY, date(2026, 6, 5),
-                 marks=_xfail(NO_ISSUE)),
-    pytest.param("再来週金曜日", WEDNESDAY, date(2026, 6, 5),
-                 marks=_xfail(NO_ISSUE)),
-    ("再来週の月曜日", SUNDAY, date(2026, 6, 1)),
-    pytest.param("先々週の金曜日", WEDNESDAY, date(2026, 5, 8),
-                 marks=_xfail(NO_ISSUE)),
+    ("再来週の金曜日", WEDNESDAY, date(2026, 6, 5)),
+    ("再来週金曜日", WEDNESDAY, date(2026, 6, 5)),
+    pytest.param("再来週の月曜日", SUNDAY, date(2026, 6, 1),
+                 marks=_xfail(ISSUES + "1724")),
+    ("先々週の金曜日", WEDNESDAY, date(2026, 5, 8)),
     ("今週の金曜日", WEDNESDAY, date(2026, 5, 22)),
     ("今週の月曜日", WEDNESDAY, date(2026, 5, 18)),
     ("次の日曜日", WEDNESDAY, date(2026, 5, 24)),
     pytest.param("来週の日曜日", WEDNESDAY, date(2026, 5, 31),
-                 marks=_xfail(NO_ISSUE)),
+                 marks=_xfail(ISSUES + "1724")),
     # Friday after Sunday 24 May
     ("金曜日", SUNDAY, date(2026, 5, 29)),
     ("明日", SUNDAY, date(2026, 5, 25)),
@@ -64,7 +58,7 @@ def test_weekday_date(text, anchor, expected):
 
 
 @pytest.mark.parametrize("text, anchor, remainder", [
-    pytest.param("次の金曜日は何日", SUNDAY, "は何日", marks=_xfail(NO_ISSUE)),
+    ("次の金曜日は何日", SUNDAY, "は何日"),
 ])
 def test_remainder(text, anchor, remainder):
     found = extract_datetime(text, "ja-jp", anchorDate=anchor)
@@ -83,11 +77,12 @@ def test_default_time_is_given_to_the_date():
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("来週の金曜日の午後3時に会議", datetime(2026, 5, 29, 15, 0)),
+    pytest.param("来週の金曜日の午後3時に会議", datetime(2026, 5, 29, 15, 0),
+                 marks=_xfail(ISSUES + "1724")),
     ("次の金曜日 13:00", datetime(2026, 5, 29, 13, 0)),
-    ("来週の金曜日１３：００", datetime(2026, 5, 29, 13, 0)),
+    pytest.param("来週の金曜日１３：００", datetime(2026, 5, 29, 13, 0),
+                 marks=_xfail(ISSUES + "1724")),
 ])
-@pytest.mark.xfail(strict=True, reason=ISSUES + "1639")
 def test_a_clock_is_read_with_the_date(text, expected):
     found = extract_datetime(text, "ja-jp", anchorDate=SUNDAY)
     assert found is not None, text

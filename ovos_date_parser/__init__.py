@@ -1285,6 +1285,11 @@ class DateTimeFormat:
         Returns:
             str: The formatted date string, localized and optionally including the weekday.
         """
+        if formatted_year is None and formatted_day is None:
+            spoken = delegated_writer("date", lang, dt, now=now,
+                                      include_weekday=include_weekday)
+            if spoken:
+                return spoken
         format_str = 'date_full'
         lang = self._resource_key(lang)
         if lang not in self.lang_config:
@@ -1323,10 +1328,10 @@ class DateTimeFormat:
     def date_time_format(self, dt, lang, now, use_24hour, use_ampm,
                          formatted_year=None, formatted_day=None,
                          formatted_time=None):
-        lang = self._resource_key(lang)
         date_str = self.date_format(dt, lang, now,
                                     formatted_year=formatted_year,
                                     formatted_day=formatted_day)
+        lang = self._resource_key(lang)
         time_str = formatted_time or nice_time(dt, lang,
                                                use_24hour=use_24hour,
                                                use_ampm=use_ampm)
@@ -1334,6 +1339,9 @@ class DateTimeFormat:
             formatted_date=date_str, formatted_time=time_str)
 
     def year_format(self, dt, lang, bc, ad=False):
+        spoken = delegated_writer("year", lang, dt, bc=bc)
+        if spoken:
+            return spoken
         lang = self._resource_key(lang)
         if lang not in self.lang_config:
             raise NotImplementedError(f"Unsupported language: {lang}")

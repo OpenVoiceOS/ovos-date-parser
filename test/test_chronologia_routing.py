@@ -26,19 +26,7 @@ def when(text, lang, **kw):
     return None if got is None else got[0]
 
 
-# zh and ja read no clock yet: https://github.com/TigreGotico/chronologia/issues/1639
-UNREAD_CLOCK = {"zh", "ja"}
-
-
-def _clock_langs():
-    return [pytest.param(lang, marks=pytest.mark.xfail(
-                strict=True,
-                reason="https://github.com/TigreGotico/chronologia/issues/1639"))
-            if lang in UNREAD_CLOCK else lang
-            for lang in sorted(CHRONOLOGIA_LOCALES)]
-
-
-@pytest.mark.parametrize("lang", _clock_langs())
+@pytest.mark.parametrize("lang", sorted(CHRONOLOGIA_LOCALES))
 def test_a_routed_locale_reads_an_iso_clock(lang):
     assert when("23:30", lang) == datetime(2017, 6, 27, 23, 30)
 
@@ -52,7 +40,7 @@ def test_the_at_preposition_is_consumed(text, lang):
     assert got[1] == ""
 
 
-@pytest.mark.parametrize("lang", _clock_langs())
+@pytest.mark.parametrize("lang", sorted(CHRONOLOGIA_LOCALES))
 def test_midnight_rolls_forward(lang):
     """00:00 has already gone at 13:04, so it names tomorrow."""
     assert when("00:00", lang) == datetime(2017, 6, 28, 0, 0)
@@ -276,8 +264,6 @@ def test_a_part_of_another_day_keeps_its_middle(text, lang, hour, minute,
     assert got[0] == expected.replace(tzinfo=anchor.tzinfo)
 
 
-@pytest.mark.xfail(strict=True, reason="chronologia: reads \"at 3 at night\" "
-                   "at 13:04 as 15:00, an afternoon hour, and \"at 1 at night\" as 13:00")
 def test_an_hour_inside_the_night_band_keeps_its_own_reading(route_en):
     """3 o'clock at night has passed at 13:04, so it is 03:00 tomorrow; the
     cut at midnight does not move an hour that was said."""

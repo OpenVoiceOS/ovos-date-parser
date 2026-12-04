@@ -18,24 +18,39 @@ from ovos_date_parser.common import primary_language
 #: no difference that a cited rule does not explain.
 _PT = frozenset({"pt-PT", "pt-BR"})
 _IT = frozenset({"it-IT", "it-CH"})
+_NL = frozenset({"nl-NL", "nl-BE"})
 DELEGATED = {
     "time_24h": _PT,
     # legacy says "treze"; chronologia says "treze horas"
     "time_24h_hour": frozenset(),
     "time_clock": _PT | _IT,
     "time_phrase": frozenset({"pt-PT"}),
-    "date": _PT | _IT,
-    "year": _PT | _IT,
+    # es-MX and es-AR say "primero" for the day 1; legacy says "uno"
+    "date": _PT | _IT | _NL | {"es-ES"},
+    # de-CH writes "ss" for "ß"
+    "year": _PT | _IT | _NL | {"es-ES", "es-MX", "es-AR", "de-DE", "de-AT"},
 }
 
 #: Languages whose date names the month of a day on or before the reference
 #: day in the same month ("lunedì, primo gennaio"); the others drop it.
 _PAST_NAMES_MONTH = _IT
 
-#: Years whose chronologia text differs from the legacy text in more than the
-#: spelling as one word. Legacy says "mille e sessantasei", chronologia
-#: "millesessantasei"; no source rules the dropped "e".
-_LEGACY_YEARS = {"it-IT": range(1001, 1100), "it-CH": range(1001, 1100)}
+#: Languages whose date names the month of every day ("dinsdag, drie mei").
+_ALWAYS_NAMES_MONTH = _NL
+
+#: Years whose chronologia text differs from the legacy text by more than a
+#: rule explains. Italian: legacy "mille e sessantasei", chronologia
+#: "millesessantasei". German: legacy "hundertsieben" and "tausendvierzig",
+#: chronologia "einhundertsieben" and "eintausendvierzig". Dutch: legacy
+#: "negentien eenenzeventig" and "een", chronologia "negentienhonderdeenenzeventig"
+#: and "één".
+_IT_YEARS = (range(1001, 1100),)
+_DE_YEARS = (range(100, 200), range(1000, 1100))
+_NL_YEARS = (range(1, 2), range(1001, 1002), range(1100, 2000),
+             range(2001, 2002), range(2100, 10000))
+_LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
+                 "de-DE": _DE_YEARS, "de-AT": _DE_YEARS,
+                 "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
 
 
 @lru_cache(maxsize=1024)
@@ -78,7 +93,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                                       style="phrase", period=use_ampm)
         if bc or not 1 <= dt.year <= 9999:
             return None
-        if dt.year in _LEGACY_YEARS.get(_region_key(lang), ()):
+        if any(dt.year in years
+               for years in _LEGACY_YEARS.get(_region_key(lang), ())):
             return None
         if shape == "year":
             return spoken.spoken_year(lang, dt.year)
@@ -89,9 +105,10 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             fields = dict(day=dt.day, month=dt.month, year=dt.year)
         else:
             fields = dict(day=dt.day)
+            region = _region_key(lang)
             if (dt.month != now.month or dt.year != now.year
-                    or (dt.day <= now.day
-                        and _region_key(lang) in _PAST_NAMES_MONTH)):
+                    or region in _ALWAYS_NAMES_MONTH
+                    or (dt.day <= now.day and region in _PAST_NAMES_MONTH)):
                 fields["month"] = dt.month
             if dt.year != now.year:
                 fields["year"] = dt.year

@@ -47,6 +47,7 @@ from ovos_date_parser.eras_es import extract_era_date_es
 from ovos_date_parser.eras_fr import extract_era_date_fr
 from ovos_date_parser.eras_de import extract_era_date_de
 from ovos_date_parser.eras_it import extract_era_date_it
+from ovos_date_parser.eras_da import extract_era_date_da
 from ovos_date_parser.astrodate import (AstroDate, DateSpan, civil_add,
                                         resolve_wall_clock)
 from ovos_date_parser.eras import (
@@ -1982,7 +1983,7 @@ def get_date_strings(dt, lang, date_format=None, time_format="full"):
 #: Tables the package re-exports from the modules that build them on first use.
 _LAZY_TABLES = {"SCOPED_VOCAB_EN": "scoped_en",
                 **{f"ERA_PATTERNS_{code.upper()}": f"eras_{code}"
-                   for code in ("en", "pt", "es", "fr", "de", "it")}}
+                   for code in ("en", "pt", "es", "fr", "de", "it", "da")}}
 
 
 #: The languages whose own ``extract_datetime_<lang>`` and

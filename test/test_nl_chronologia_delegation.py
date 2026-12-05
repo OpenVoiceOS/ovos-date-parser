@@ -1,7 +1,7 @@
 """The nl date and year of nice_date, nice_date_time and nice_year answer from
-chronologia.spoken. No comma stands before the year in a date. The years that
-legacy reads in pairs ("negentien vierentachtig") or with "een" for one stay
-legacy, with the comma. nice_time answers from chronologia: the minutes 16 to
+chronologia.spoken. No comma stands before the year in a date. The years where
+legacy and chronologia differ ("elf een" and "elfhonderdeen", "een" and "één")
+stay legacy, with the comma. nice_time answers from chronologia: the minutes 16 to
 44 count from the half hour ("tien voor halfvier"). Midnight and
 ovos_date_parser.spoken stay legacy."""
 from datetime import datetime
@@ -40,10 +40,30 @@ def test_writers_call_chronologia(stubbed, lang):
 
 @pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])
 def test_paired_years_stay_legacy(stubbed, lang):
-    assert nice_year(datetime(1984, 1, 1), lang) == "negentien vierentachtig"
+    assert nice_year(datetime(1101, 1, 1), lang) == "elf een"
+    assert nice_year(datetime(2150, 1, 1), lang) == "eenentwintig vijftig"
     assert nice_year(datetime(2001, 1, 1), lang) == "tweeduizend een"
-    assert nice_date(datetime(1984, 3, 28), lang) == \
-        "woensdag, achtentwintig maart, negentien vierentachtig"
+    assert nice_year(datetime(5001, 1, 1), lang) == "vijfduizend een"
+    assert nice_date(datetime(2150, 3, 28), lang) == \
+        "zaterdag, achtentwintig maart, eenentwintig vijftig"
+
+
+@pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])
+@pytest.mark.parametrize("year,words", [
+    (1984, "negentien vierentachtig"),
+    (1110, "elf tien"),
+    (1500, "vijftienhonderd"),
+    (2050, "tweeduizend vijftig"),
+    (3050, "drieduizend vijftig"),
+])
+def test_years_equal_to_legacy_answer_from_chronologia(lang, year, words):
+    assert nice_year(datetime(year, 1, 1), lang) == words
+    assert chronologia_spoken.spoken_year(lang, year) == words
+
+
+def test_date_in_paired_year_has_no_comma():
+    assert nice_date(datetime(1984, 3, 28), "nl-NL") == \
+        "woensdag, achtentwintig maart negentien vierentachtig"
 
 
 @pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])

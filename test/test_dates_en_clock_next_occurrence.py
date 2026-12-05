@@ -213,7 +213,12 @@ def end_of_day(anchor, days=1, minute=0):
                                  for a in TONIGHT_ANCHORS])),
 ])
 def test_twelve_tonight_is_the_midnight_that_ends_the_day(text, anchor,
-                                                           expected):
+                                                           expected, request):
+    if (text, anchor) == ("tonight at twelve thirty",
+                          datetime(2026, 10, 23, 0, 0, 30)):
+        request.applymarker(pytest.mark.xfail(
+            strict=True, raises=AssertionError,
+            reason="TigreGotico/chronologia#1765 reads the same day"))
     got = extract_datetime(text, lang="en-US", anchorDate=anchor)
     assert got is not None
     assert got[0] == expected

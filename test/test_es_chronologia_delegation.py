@@ -1,7 +1,7 @@
 """The es year, date and time of nice_year, nice_date, nice_date_time and
 nice_time answer from chronologia.spoken. es-MX and es-AR say "primero" for
-the day 1. nice_time puts the article before the hour from a table of this
-package. The 12-hour time with a day period and ovos_date_parser.spoken stay
+the day 1. nice_time takes the standalone reading of chronologia, with the article
+of the hour. The 12-hour time with a day period and ovos_date_parser.spoken stay
 legacy."""
 from datetime import datetime
 
@@ -77,11 +77,30 @@ def test_nice_date_words():
 
 
 @pytest.mark.parametrize("lang", ["es", "es-ES", "es-MX", "es-AR"])
-def test_nice_time_calls_chronologia(monkeypatch, lang):
-    monkeypatch.setattr(_delegate.spoken, "spoken_time",
-                        lambda *args, **kwargs: "una stub")
-    # the article comes from the table of this package
+def test_nice_time_calls_chronologia_standalone(stubbed, monkeypatch, lang):
+    calls = []
+
+    def spoken_time(*args, **kwargs):
+        calls.append(kwargs)
+        return "la una stub"
+
+    monkeypatch.setattr(_delegate.spoken, "spoken_time", spoken_time)
     assert nice_time(datetime(2024, 1, 1, 13, 5), lang) == "la una stub"
+    assert nice_time(datetime(2024, 1, 1, 13, 5), lang,
+                     use_24hour=True) == "la una stub"
+    assert [call["standalone"] for call in calls] == [True, True]
+
+
+@pytest.mark.parametrize("lang,dt,h24,text", [
+    ("es-ES", datetime(2024, 1, 1, 7, 5), False, "las siete y cinco"),
+    ("es-ES", datetime(2024, 1, 1, 1, 0), False, "la una en punto"),
+    ("es-AR", datetime(2024, 1, 1, 13, 30), False, "la una y media"),
+    ("es-MX", datetime(2024, 1, 1, 18, 40), False, "veinte para las siete"),
+    ("es-MX", datetime(2024, 1, 1, 0, 50), False, "diez para la una"),
+    ("es-ES", datetime(2024, 1, 1, 13, 2), True, "las trece cero dos"),
+])
+def test_time_article(lang, dt, h24, text):
+    assert nice_time(dt, lang, use_24hour=h24) == text
 
 
 @pytest.mark.parametrize("lang,dt,h24,text", [

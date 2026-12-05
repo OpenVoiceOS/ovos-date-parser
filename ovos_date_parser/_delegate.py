@@ -1,0 +1,160 @@
+"""Map the arguments of a legacy writer to a ``chronologia.spoken`` call.
+
+``delegated_writer`` returns the spoken text, or None when the caller must
+take its legacy per-language path: chronologia has no writer for the tag, it
+raises UnsupportedForm, or the shape is not in ``DELEGATED``.
+"""
+from datetime import datetime
+from functools import lru_cache
+from typing import Optional
+
+from chronologia import spoken
+from linguatag import default_region
+
+from ovos_date_parser.common import primary_language
+
+#: The shapes that chronologia writes, by language and region ("pt" and
+#: "pt-PT" are "pt-PT"). A language joins a set only after its parity run has
+#: no difference that a cited rule does not explain.
+_PT = frozenset({"pt-PT", "pt-BR"})
+_IT = frozenset({"it-IT", "it-CH"})
+_NL = frozenset({"nl-NL", "nl-BE"})
+_DE = frozenset({"de-DE", "de-AT", "de-CH"})
+_FR = frozenset({"fr-FR", "fr-CA", "fr-BE", "fr-CH"})
+_ES = frozenset({"es-ES", "es-MX", "es-AR"})
+# fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
+_FR_NUMBERS = _FR - {"fr-CH"}
+_TIMES = _FR | _DE | _NL | _ES
+DELEGATED = {
+    "time_24h": _PT | _TIMES,
+    # legacy says "treze"; chronologia says "treze horas"
+    "time_24h_hour": _TIMES,
+    "time_clock": _PT | _IT,
+    # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
+    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES,
+    # French: no source rules the limits of the day periods. Spanish:
+    # chronologia says "las doce de la noche" at 00:00, legacy "de la
+    # madrugada", and es-MX "veinte para las nueve de la noche", legacy
+    # "las nueve menos veinte de la noche"
+    "time_period": frozenset({"pt-PT"}) | _NL,
+    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
+    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
+}
+
+#: Clock times that keep the legacy text, as (hour, minute), by region.
+#: Dutch: no source rules midnight ("Middernacht" and "twaalf uur").
+_LEGACY_TIMES = dict.fromkeys(_NL, frozenset({(0, 0)}))
+
+#: Regions whose time takes the standalone reading of chronologia, with the
+#: article of the hour: "las siete y cinco", "la una".
+_STANDALONE_TIMES = _ES
+
+#: Regions whose date takes the standalone reading of chronologia. German
+#: gives the strong ordinal ("Dienstag, einundzwanzigster Mai"), French no
+#: comma after the weekday ("jeudi sept mars").
+_STANDALONE_DATES = _DE | _FR
+
+#: Languages whose date names the month of a day on or before the reference
+#: day in the same month ("lunedì, primo gennaio", "Montag, erster Januar");
+#: the others drop it.
+_PAST_NAMES_MONTH = _IT | _DE | _FR
+
+#: Languages whose date names the month of every day ("dinsdag, drie mei").
+_ALWAYS_NAMES_MONTH = _NL
+
+#: Years whose chronologia text differs from the legacy text by more than a
+#: rule explains. Italian: legacy "mille e sessantasei", chronologia
+#: "millesessantasei". Dutch: legacy "een", "elf een" and
+#: "eenentwintig vijftig", chronologia "één", "elfhonderdeen" and
+#: "tweeduizend honderdvijftig".
+_IT_YEARS = (range(1001, 1100),)
+_NL_YEARS = ((range(1, 2), range(1001, 1002), range(2001, 2002))
+             + tuple(range(c * 100 + 1, c * 100 + 10) for c in range(11, 20))
+             + tuple(range(t * 1000 + 1, t * 1000 + 2) for t in range(3, 10))
+             + tuple(range(t * 1000 + 100, t * 1000 + 1000)
+                     for t in range(2, 10)))
+_LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
+                 "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
+
+
+@lru_cache(maxsize=1024)
+def chronologia_tag(shape: str, lang: str) -> Optional[str]:
+    """The tag to give ``chronologia.spoken`` for ``shape``, or None when the
+    legacy path must answer. A region with no row in ``DELEGATED`` (pt-AO,
+    it-SM) takes the language reading, as the legacy writers do."""
+    regions = frozenset().union(*DELEGATED.values())
+    for tag in (lang.strip(), primary_language(lang)):
+        if not spoken.writes(tag):
+            continue
+        region = _region_key(tag)
+        if region in DELEGATED[shape]:
+            return tag
+        if region in regions:
+            return None
+    return None
+
+
+def _region_key(tag: str) -> str:
+    return f"{primary_language(tag)}-{default_region(tag)}"
+
+
+def delegated_writer(shape: str, lang: str, dt: datetime, *,
+                     now: Optional[datetime] = None,
+                     include_weekday: bool = True,
+                     use_24hour: bool = False,
+                     use_ampm: bool = False,
+                     bc: bool = False) -> Optional[str]:
+    """The text of ``shape`` ("time", "date" or "year") for ``dt``. A year
+    outside 1 to 9999 (an AstroDate before the era) is a legacy shape."""
+    if shape == "time":
+        if not use_24hour:
+            shape = "time_period" if use_ampm else "time_phrase"
+        else:
+            shape = "time_24h" if dt.minute else "time_24h_hour"
+    lang = chronologia_tag(shape, lang)
+    if lang is None:
+        return None
+    try:
+        if shape.startswith("time"):
+            if (dt.hour, dt.minute) in _LEGACY_TIMES.get(_region_key(lang), ()):
+                return None
+            standalone = _region_key(lang) in _STANDALONE_TIMES
+            if use_24hour:
+                return spoken.spoken_time(lang, dt.hour, dt.minute,
+                                          standalone=standalone)
+            return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+                                      style="phrase", period=use_ampm,
+                                      standalone=standalone)
+        if bc or not 1 <= dt.year <= 9999:
+            return None
+        if any(dt.year in years
+               for years in _LEGACY_YEARS.get(_region_key(lang), ())):
+            return None
+        if shape == "year":
+            return spoken.spoken_year(lang, dt.year)
+        # "today", "tomorrow" and "yesterday" are legacy words
+        if now is not None and abs((dt.date() - now.date()).days) <= 1:
+            return None
+        if now is None:
+            fields = dict(day=dt.day, month=dt.month, year=dt.year)
+        else:
+            fields = dict(day=dt.day)
+            region = _region_key(lang)
+            if (dt.month != now.month or dt.year != now.year
+                    or region in _ALWAYS_NAMES_MONTH
+                    or (dt.day <= now.day and region in _PAST_NAMES_MONTH)):
+                fields["month"] = dt.month
+            if dt.year != now.year:
+                fields["year"] = dt.year
+        if _region_key(lang) in _STANDALONE_DATES:
+            if include_weekday:
+                fields["weekday"] = dt.weekday()
+            return spoken.spoken_date(lang, **fields, standalone=True)
+        date = spoken.spoken_date(lang, **fields)
+        if include_weekday:
+            weekday = spoken.spoken_date(lang, weekday=dt.weekday())
+            return f"{weekday}, {date}"
+        return date
+    except spoken.UnsupportedForm:
+        return None
+

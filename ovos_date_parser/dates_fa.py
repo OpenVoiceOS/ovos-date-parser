@@ -1,220 +1,4 @@
-from datetime import datetime, timedelta
-
-import re
-from ovos_number_parser.numbers_fa import pronounce_number_fa, _parse_sentence
-from ovos_utils.time import now_local
-
-_time_units = {
-    'ثانیه': timedelta(seconds=1),
-    'دقیقه': timedelta(minutes=1),
-    'ساعت': timedelta(hours=1),
-}
-
-_date_units = {
-    'روز': timedelta(days=1),
-    'هفته': timedelta(weeks=1),
-}
-
-
-def extract_duration_fa(text):
-    """
-    Convert an english phrase into a number of seconds
-
-    Convert things like:
-        "10 minute"
-        "2 and a half hours"
-        "3 days 8 hours 10 minutes and 49 seconds"
-    into an int, representing the total number of seconds.
-
-    The words used in the duration will be consumed, and
-    the remainder returned.
-
-    As an example, "set a timer for 5 minutes" would return
-    (300, "set a timer for").
-
-    Args:
-        text (str): string containing a duration
-
-    Returns:
-        (timedelta, str):
-                    A tuple containing the duration and the remaining text
-                    not consumed in the parsing. The first value will
-                    be None if no duration is found. The text returned
-                    will have whitespace stripped from the ends.
-    """
-    remainder = []
-    ar = _parse_sentence(text)
-    current_number = None
-    result = timedelta(0)
-    for x in ar:
-        if x == "و":
-            continue
-        elif type(x) == tuple:
-            current_number = x
-        elif x in _time_units:
-            result += _time_units[x] * current_number[0]
-            current_number = None
-        elif x in _date_units:
-            result += _date_units[x] * current_number[0]
-            current_number = None
-        else:
-            if current_number:
-                remainder.extend(current_number[1])
-            remainder.append(x)
-            current_number = None
-    return (result, " ".join(remainder))
-
-
-def extract_datetime_fa(text, anchorDate=None, default_time=None):
-    """ Convert a human date reference into an exact datetime
-
-    Convert things like
-        "today"
-        "tomorrow afternoon"
-        "next Tuesday at 4pm"
-        "August 3rd"
-    into a datetime.  If a reference date is not provided, the current
-    local time is used.  Also consumes the words used to define the date
-    returning the remaining string.  For example, the string
-       "what is Tuesday's weather forecast"
-    returns the date for the forthcoming Tuesday relative to the reference
-    date and the remainder string
-       "what is weather forecast".
-
-    The "next" instance of a day or weekend is considered to be no earlier than
-    48 hours in the future. On Friday, "next Monday" would be in 3 days.
-    On Saturday, "next Monday" would be in 9 days.
-
-    Args:
-        text (str): string containing date words
-        anchorDate (datetime): A reference date/time for "tommorrow", etc
-        default_time (time): Time to set if no time was found in the string
-
-    Returns:
-        [datetime, str]: An array containing the datetime and the remaining
-                         text not consumed in the parsing, or None if no
-                         date or time related text was found.
-    """
-    if not text:
-        return None
-    text = text.lower().replace('‌', ' ').replace('.', '').replace('،', '') \
-        .replace('?', '').replace("پس فردا", "پسفردا") \
-        .replace('یک شنبه', 'یکشنبه') \
-        .replace('دو شنبه', 'دوشنبه') \
-        .replace('سه شنبه', 'سهشنبه') \
-        .replace('چهار شنبه', 'چهارشنبه') \
-        .replace('پنج شنبه', 'پنجشنبه') \
-        .replace('بعد از ظهر', 'بعدازظهر')
-
-    if not anchorDate:
-        anchorDate = now_local()
-    today = anchorDate.replace(hour=0, minute=0, second=0, microsecond=0)
-    today_weekday = int(anchorDate.strftime("%w"))
-    weekday_names = [
-        'دوشنبه',
-        'سهشنبه',
-        'چهارشنبه',
-        'پنجشنبه',
-        'جمعه',
-        'شنبه',
-        'یکشنبه',
-    ]
-    daysDict = {
-        'پریروز': today + timedelta(days=-2),
-        'دیروز': today + timedelta(days=-1),
-        'امروز': today,
-        'فردا': today + timedelta(days=1),
-        'پسفردا': today + timedelta(days=2),
-    }
-    timesDict = {
-        'صبح': timedelta(hours=8),
-        'بعدازظهر': timedelta(hours=15),
-    }
-    exactDict = {
-        'الان': anchorDate,
-    }
-    nextWords = ["بعد", "دیگه"]
-    prevWords = ["پیش", "قبل"]
-    ar = _parse_sentence(text)
-    mode = 'none'
-    number_seen = None
-    delta_seen = timedelta(0)
-    remainder = []
-    result = None
-    for x in ar:
-        handled = 1
-        if mode == 'finished':
-            remainder.append(x)
-        elif x == 'و' and mode[:5] == 'delta':
-            pass
-        elif type(x) == tuple:
-            number_seen = x
-        elif x in weekday_names:
-            dayOffset = (weekday_names.index(x) + 1) - today_weekday
-            if dayOffset < 0:
-                dayOffset += 7
-            result = today + timedelta(days=dayOffset)
-            mode = 'time'
-        elif x in exactDict:
-            result = exactDict[x]
-            mode = 'finished'
-        elif x in daysDict:
-            result = daysDict[x]
-            mode = 'time'
-        elif x in timesDict and mode == 'time':
-            result += timesDict[x]
-            mode = 'finish'
-        elif x in _date_units:
-            k = 1
-            if (number_seen):
-                k = number_seen[0]
-                number_seen = None
-            delta_seen += _date_units[x] * k
-            if mode != 'delta_time':
-                mode = 'delta_date'
-        elif x in _time_units:
-            k = 1
-            if (number_seen):
-                k = number_seen[0]
-                number_seen = None
-            delta_seen += _time_units[x] * k
-            mode = 'delta_time'
-        elif isinstance(x, str) and re.match(r'^\d{1,2}:\d{2}$', x):
-            h, m = map(int, x.split(':'))
-            if 0 <= h < 24 and 0 <= m < 60:
-                base = result if result is not None else today
-                result = base.replace(hour=h, minute=m)
-                mode = 'finished'
-            else:
-                handled = 0
-        elif x in nextWords or x in prevWords:
-            # Give up instead of incorrect result
-            if mode == 'time':
-                return None
-            sign = 1 if x in nextWords else -1
-            if mode == 'delta_date':
-                result = today + sign * delta_seen
-                mode = 'time'
-            elif mode == 'delta_time':
-                result = anchorDate + sign * delta_seen
-                mode = 'finished'
-            else:
-                handled = 0
-        else:
-            handled = 0
-        if handled == 1:
-            continue
-        if number_seen:
-            remainder.extend(number_seen[1])
-            number_seen = None
-        remainder.append(x)
-    if result is None and mode == 'delta_date' and delta_seen:
-        result = today + delta_seen
-    elif result is None and mode == 'delta_time' and delta_seen:
-        result = anchorDate + delta_seen
-    if result is None:
-        return None
-    return [result, " ".join(remainder)]
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_fa(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -252,15 +36,15 @@ def nice_time_fa(dt, speech=True, use_24hour=False, use_ampm=False):
 
         # Either "0 8 hundred" or "13 hundred"
         if string[0] == '0':
-            speak += pronounce_number_fa(int(string[1]))
+            speak += pronounce_number(int(string[1]), lang="fa")
         else:
-            speak = pronounce_number_fa(int(string[0:2]))
+            speak = pronounce_number(int(string[0:2]), lang="fa")
         if not string[3:5] == '00':
             speak += " و "
             if string[3] == '0':
-                speak += pronounce_number_fa(int(string[4]))
+                speak += pronounce_number(int(string[4]), lang="fa")
             else:
-                speak += pronounce_number_fa(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="fa")
             speak += ' دقیقه'
         return speak
     else:
@@ -271,20 +55,20 @@ def nice_time_fa(dt, speech=True, use_24hour=False, use_ampm=False):
 
         hour = dt.hour % 12 or 12  # 12 hour clock and 0 is spoken as 12
         if dt.minute == 15:
-            speak = pronounce_number_fa(hour) + " و ربع"
+            speak = pronounce_number(hour, lang="fa") + " و ربع"
         elif dt.minute == 30:
-            speak = pronounce_number_fa(hour) + " و نیم"
+            speak = pronounce_number(hour, lang="fa") + " و نیم"
         elif dt.minute == 45:
             next_hour = (dt.hour + 1) % 12 or 12
-            speak = "یه ربع به " + pronounce_number_fa(next_hour)
+            speak = "یه ربع به " + pronounce_number(next_hour, lang="fa")
         else:
-            speak = pronounce_number_fa(hour)
+            speak = pronounce_number(hour, lang="fa")
 
             if dt.minute == 0:
                 if not use_ampm:
                     return speak
             else:
-                speak += " و " + pronounce_number_fa(dt.minute) + ' دقیقه'
+                speak += " و " + pronounce_number(dt.minute, lang="fa") + ' دقیقه'
 
         if use_ampm:
             if dt.hour > 11:

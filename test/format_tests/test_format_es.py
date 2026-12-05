@@ -64,7 +64,7 @@ class TestNiceDateFormat(unittest.TestCase):
         self.assertEqual(nice_time(dt, lang="es", speech=False,
                                    use_24hour=True, use_ampm=True), "13:00")
         self.assertEqual(nice_time(dt, lang="es", use_24hour=True,
-                                   use_ampm=True), "las trece cero cero")
+                                   use_ampm=True), "las trece horas")
         dt = datetime.datetime(2017, 1, 31,
                                13, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="es", use_24hour=True),

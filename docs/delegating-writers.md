@@ -1,0 +1,279 @@
+# Delegating a writer to chronologia
+
+<!-- agent-hint
+covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py
+generated: no
+verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE'}; assert 'de-DE' in _STANDALONE_DATES"
+see: how-it-works.md, writers.md, adding-a-language.md
+-->
+
+Portuguese, Italian, Spanish, German, Dutch and French write through
+`chronologia.spoken` where its text equals the legacy text, or where a cited
+rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
+holds the mapping. The legacy writers (`dates_pt.py`, `dates_fr.py` and the
+others) stay as the answer for every shape that chronologia does not write the
+same way, or that no source rules. This page explains the mapping and the
+steps to delegate another language.
+
+## How a call is routed
+
+`nice_time` (with `speech=True`), `nice_date` and `nice_year` ask
+`delegated_writer` first for every language. The table decides which
+language and region it answers for.
+
+`chronologia_tag(shape, lang)` returns the tag to give chronologia, or None.
+It returns None when no tag of the language has a chronologia writer, and when
+the language and region are not in `DELEGATED[shape]`. A region that
+chronologia does not write (`pt-AO`) takes the language reading, as the
+legacy writers do.
+
+`delegated_writer(shape, lang, dt, ...)` turns the legacy arguments into one
+`chronologia.spoken` call. It returns None when the call raises
+`UnsupportedForm`. The caller then runs the legacy function. The text of a
+delegated shape is the same as the legacy text, character for character.
+
+## Mapping of the arguments
+
+| Legacy call | chronologia call | Shape |
+|---|---|---|
+| `nice_time(dt, lang, use_24hour=True)`, minute not 0 | `spoken_time(tag, hour, minute)` | `time_24h` |
+| `nice_time(dt, lang, use_24hour=True)`, minute 0 | `spoken_time(tag, hour, 0)` | `time_24h_hour` |
+| `nice_time(dt, lang)` | `spoken_time(tag, hour, minute, clock="12h", style="phrase")` | `time_phrase` |
+| `nice_time(dt, lang, use_ampm=True)` | `spoken_time(tag, hour, minute, clock="12h", style="phrase", period=True)` | `time_period` |
+| `nice_time(dt, lang, ...)` for a region in `_STANDALONE_TIMES` (Spanish) | the time call above with `standalone=True`: chronologia puts "la" before "una", "las" before the other hours, and no article when the time names the hour after an article ("diez para las doce") | the time shapes |
+| `nice_time(dt, lang, ...)` at a clock time in `_LEGACY_TIMES` (Dutch 00:00) | none | not delegated |
+| `nice_time(dt, lang, speech=False)` | none: display text | not delegated |
+| `nice_year(dt, lang)` | `spoken_year(tag, dt.year)` | `year` |
+| `nice_year(dt, lang, bc=True)`, or a year outside 1 to 9999 | none | not delegated |
+| `nice_date(dt, lang)` | `spoken_date(tag, weekday=w)`, then `", "`, then `spoken_date(tag, day=d, month=m, year=y)` | `date` |
+| `nice_date_time(dt, lang, <reference date>, ...)` for a language that has no own branch (Italian) | the date part as `nice_date`; the time part stays the legacy `nice_time`; the language template joins them ("alle") | `date`, then the time shapes |
+| `nice_date(dt, lang, <reference date>)` | the same call with the fields of the date that differ from the reference date: always the day, the month when the month or year differs, the year when the year differs. A language in `_PAST_NAMES_MONTH` (Italian, German, French) also names the month for a day on or before the reference day in the same month. A language in `_ALWAYS_NAMES_MONTH` (Dutch) names the month of every day | `date` |
+| `nice_date(dt, lang)` for a region in `_STANDALONE_DATES` (German, French) | one call `spoken_date(tag, day=d, month=m, year=y, weekday=w, standalone=True)`: the German day takes the strong ordinal, and the French weekday takes no comma after it | `date` |
+| `nice_date(..., include_weekday=False)` | the date part only | `date` |
+| `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: "hoje", "amanhã", "ontem" are legacy words | not delegated |
+| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`at_pt`) for Portuguese, "a" for Spanish, the `date_time` template of `res/<lang>/date_time.json` for the others ("um", "om", no word for French) | built from the shapes above |
+| `spoken.spoken_time(lang, ...)`, style `digits` or `units` | `spoken_time` with the same arguments | `time_clock` |
+| `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments | `time_phrase` |
+| `spoken.spoken_date`, `spoken.spoken_year` | the same call | `date`, `year` |
+
+The checks of `ovos_date_parser.spoken` (range, weekday, refused case) run
+before the call, so the error type and text do not change. `UnsupportedForm`
+of this package stays a `NotImplementedError`; the chronologia error is
+turned into it.
+
+## Delegated shapes by language
+
+| Shape | Portuguese | Italian | Spanish | German | Dutch | French |
+|---|---|---|---|---|---|---|
+| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_24h_hour` | legacy | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy |
+| `time_phrase` (12-hour clock, no day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | legacy | legacy | `nl-NL`, `nl-BE` | legacy |
+| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` (`nice_date`, `nice_date_time`) | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) |
+| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` (`nice_year` only) | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) |
+
+For Spanish, German, Dutch and French, `ovos_date_parser.spoken` stays on the
+legacy path. It refuses Spanish, German and French, and its Dutch year says
+"een" where chronologia says "één" ("tweeduizend een").
+
+For Italian, `ovos_date_parser.spoken`, `nice_date`, `nice_year` and the date
+part of `nice_date_time` route to chronologia. `nice_time` and the time part of
+`nice_date_time` stay on the legacy writer. A tag that chronologia does not write (`it-SM`) takes the language
+reading.
+
+## Shapes that stay legacy for Portuguese
+
+- 24-hour speech on a whole hour. The legacy text is "treze". chronologia says
+  "treze horas". Existing tests pin "treze".
+- The 12-hour phrase for `pt-BR`. The legacy text says "meia-noite e um
+  quarto" and "uma menos vinte". chronologia `pt-BR` says "meia-noite e
+  quinze" and has no "em ponto".
+- `speech=False`, a BC year, a year outside 1 to 9999, and the words for
+  yesterday, today and tomorrow.
+
+## The Italian date and year
+
+An Italian year is one word. Accademia della Crusca, consulenza 86
+(Serianni): "l'undici ottobre millenovecentoottantanove", "il primo febbraio
+duemilatré". The chronologia reading ("millenovecentottantotto",
+"duemilaventiquattro") is the text of `nice_year` and `nice_date`. The comma
+that stood before the year in a date does not remain: "giovedì, ventotto
+marzo duemilaventiquattro". The day 1 stays "primo".
+
+## Shapes that stay legacy for Italian
+
+- `nice_time` and the time part of `nice_date_time`. The legacy text differs
+  from chronologia in the minutes ("zero cinque" and "cinque"), in the whole
+  hour ("diciassette e zerozero" and "diciassette"), and in the day period
+  ("della mattina" and "di mattina"). The reading of these shapes is open for a
+  native reviewer (TigreGotico/chronologia#1735).
+- The 12-hour phrase without a day period. Legacy says "dodici e un quarto" at
+  00:15. chronologia says "mezzanotte e un quarto".
+- The years 1001 to 1099, in `nice_year` and in a date. Legacy says "mille e
+  sessantasei", chronologia "millesessantasei". No source rules the dropped
+  "e", so these years wait for a source and the legacy text stays, with the
+  spaces and the comma.
+- A BC year, a year outside 1 to 9999, `speech=False`, and the words "oggi",
+  "domani" and "ieri".
+
+## Spanish
+
+The year, the date and the time of `es-ES`, `es-MX` and `es-AR` answer from
+chronologia. These rules set the text:
+
+- The day 1 is "primero" in America and "uno" in Spain (DPD, "primero" 3, and
+  "fecha"): "miércoles, primero de mayo" for `es-MX` and `es-AR`.
+- The minutes before the hour: "las doce menos diez" in Spain, "diez para las
+  doce" in `es-MX` (DPD, "hora" 2.1.1). `es-AR` says "menos", as chronologia
+  writes it.
+- The hour agrees with the feminine "horas": "las veintiuna cuarenta" (DPD,
+  "uno" 2.3).
+- A whole hour on the 24-hour clock says "horas": "las veintiuna horas", "las
+  cero horas" (DPD, "hora" 3.d, "a las diecinueve horas"). The hour 1 says
+  "la una" with no noun (DPD, "hora" 5.4).
+- The time takes the article of the hour (DPD, "hora"): "la" before "una",
+  "las" before the other hours. The table `_STANDALONE_TIMES` gives
+  `standalone=True` to `spoken_time`, and chronologia writes the article. A
+  time that names the hour after "para las" takes no article.
+- `nice_date_time` joins the date and the time with "a": "jueves, siete de
+  marzo a la una y cuarto", "miércoles, primero de mayo a veinte para las
+  diez".
+
+These shapes stay legacy:
+
+- The 12-hour time with a day period (`use_ampm=True`). At 00:00 chronologia
+  says "las doce de la noche", legacy "las doce de la madrugada". In this
+  shape `es-MX` chronologia says "veinte para las nueve de la noche", legacy
+  "las nueve menos veinte de la noche".
+- `ovos_date_parser.spoken`, a BC year and the words "hoy", "mañana" and
+  "ayer".
+
+## German
+
+The date and the year of `de-DE`, `de-AT` and `de-CH`, and `nice_time` on the
+24-hour clock, answer from chronologia. These rules set the text:
+
+- No article stands before the ordinal day, so the day takes the strong
+  declension: "Dienstag, einundzwanzigster Mai". The table `_STANDALONE_DATES`
+  gives `standalone=True` to `spoken_date`, which selects the strong form. Without it,
+  chronologia writes the weak form that follows an article ("einundzwanzigste").
+- No comma stands before the year (Amtliches Regelwerk, § 54: "Donnerstag,
+  16. Februar 2023"): "Donnerstag, achtundzwanzigster März
+  zweitausendvierundzwanzig". The comma after the weekday stays.
+- The year has no "ein" before "hundert" and "tausend": "hundertsieben",
+  "tausendvierzig".
+- `de-AT` says "Jänner" for January, the Austrian standard form (DWDS,
+  "Jänner").
+- `de-CH` writes "ss" for "ß", the Swiss spelling (Amtliches Regelwerk, § 25
+  E2), in the date, the year and the time: "dreissigster",
+  "neunzehnhundertdreissig", "dreizehn Uhr dreissig".
+- The 24-hour time writes "Uhr" with a capital U and has no day period
+  (Duden, "Uhr"): "dreizehn Uhr zwei".
+- With a reference date, the date drops the year in the same year and the
+  month in the same month. As in Italian, it names the month of a day on or
+  before the reference day in the same month.
+
+These shapes stay legacy:
+
+- `nice_time` on the 12-hour clock, with or without a day period. chronologia
+  says "fünf nach zehn" and "zehn vor halb drei", legacy "zehn uhr fünf" and
+  "zwei uhr zwanzig". No source rules these minute phrases.
+- `ovos_date_parser.spoken`, a BC year and the words "heute", "morgen" and
+  "gestern".
+
+## Dutch
+
+The date, the year and the time of `nl-NL` and `nl-BE` answer from
+chronologia. These rules set the text:
+
+- No comma stands before the year in a date, as in Italian: "donderdag,
+  achtentwintig maart tweeduizend vierentwintig". The date names the month of
+  every day, as the legacy date does.
+- The minutes 16 to 44 count from the half hour (e-ANS, 7.1.3.1; Taaladvies,
+  "Kloktijden", gives both readings): "tien voor halfvier" at 15:20, "tien over
+  halfvier" at 15:40.
+- "halfvier" and "half vier" are both correct (Taaladvies, "half zes of
+  halfzes"). The text is chronologia's: "halfvier", "halfeen".
+- `nice_date_time` joins the date and the time with "om": "donderdag, zeven
+  maart om tien voor halfvier".
+
+These shapes stay legacy:
+
+- 00:00, by the table `_LEGACY_TIMES`. On the 12-hour clock legacy says
+  "Middernacht", chronologia "twaalf uur". No source rules midnight.
+- The years 1101 to 1109, 1201 to 1209 and so on to 1901 to 1909 (legacy "elf
+  een", chronologia "elfhonderdeen"), and 2100 to 2999 and each later
+  thousand from x100 to x999 (legacy "eenentwintig vijftig", chronologia
+  "tweeduizend honderdvijftig"). The years 1, 1001, 2001, 3001, 4001 and so on
+  to 9001: legacy "een", chronologia "één". A date in these years keeps the legacy
+  text, with the comma.
+- `ovos_date_parser.spoken`, a BC year and the words "vandaag", "morgen" and
+  "gisteren".
+
+## French
+
+The date and the year of `fr-FR`, `fr-CA` and `fr-BE`, and the time of these
+regions and `fr-CH`, answer from chronologia. These rules set the text:
+
+- The numbers take the traditional spelling, with hyphens only below one
+  hundred: "deux mille vingt-quatre", "vingt et un". The 1990 spelling with a
+  hyphen in every compound is also correct (Journal officiel, 6 December 1990,
+  "Les rectifications de l'orthographe", II.1; Académie française, "Questions
+  de langue"; Banque de dépannage linguistique, 23163).
+- No comma follows the weekday (Banque de dépannage linguistique, 21242: "le
+  samedi 9 septembre 2023"): "jeudi sept mars deux mille vingt-quatre". The
+  table `_STANDALONE_DATES` gives `standalone=True` to `spoken_date`, which
+  puts the space.
+- `fr-BE` says "septante" and "nonante" (Dictionnaire de l'Académie
+  française, 9th edition): "mille neuf cent septante et un".
+- The minute 1, 21, 31, 41 and 51 is feminine, as "minute" is (TLFi, "un"
+  I.A.3, "il est une heure une"): "treize heures vingt et une".
+- "et demie" after "heure", "midi et demi" and "minuit et demi" (Dictionnaire
+  de l'Académie française, "demi"): "deux heures et demie", "midi et demi".
+- "minuit" and "midi" name the hours 0 and 12 on the 12-hour clock
+  (Dictionnaire de l'Académie française, "midi"): "minuit moins le quart".
+- With a reference date, the date names the month of a day on or before the
+  reference day in the same month, as the legacy date does.
+- `nice_date_time` joins the date and the time with no word, as the legacy
+  template does: "jeudi sept mars une heure vingt et une".
+
+These shapes stay legacy:
+
+- The date and the year of `fr-CH`. chronologia `fr-CH` says "huitante" for 80
+  ("mille neuf cent huitante"). "huitante" is the form of Vaud, Fribourg and
+  Valais only (Dictionnaire de l'Académie française, 9th edition), so the
+  legacy text stays ("mille-neuf-cent-quatre-vingt").
+- The 12-hour time with a day period (`use_ampm=True`). chronologia says "de
+  l'après-midi" until 18:00, legacy "du soir" from 18:00 of the named hour
+  ("six heures moins vingt-cinq du soir" at 17:35). No source rules the limits.
+- `ovos_date_parser.spoken`, a BC year and the words "aujourd'hui", "demain"
+  and "hier".
+
+## To delegate language X
+
+1. Check that `chronologia.spoken.writes("X")` is true, and for each region
+   that the package serves (`X-REGION`).
+2. Write a dump script that calls the public functions (`nice_time`,
+   `nice_date`, `nice_date_time`, `nice_year`, `ovos_date_parser.spoken`) for
+   every language tag of X. Cover every minute of the day with `use_24hour`
+   and `use_ampm`, every day of two years with and without a reference date, the years 1
+   to 2100, and the `spoken` call shapes. Run it on `origin/dev`, and write one
+   JSON line for each call with the text or the error.
+3. Add X to the sets of `DELEGATED` in `_delegate.py`, and make the
+   branch of `nice_time`, `nice_date`, `nice_year` and `nice_date_time` in
+   `__init__.py` for X like the one for Portuguese. Run the dump again and
+   compare the files.
+4. A difference is allowed only when the legacy text breaks a cited rule. Write
+   the rule in the commit. For any other difference, remove the region from
+   that shape in `DELEGATED`. The legacy function keeps that shape.
+5. Delete from `dates_X.py` the functions that no remaining shape calls. Keep
+   every name that `ovos_date_parser` exports.
+6. Add `test/test_X_chronologia_delegation.py` with the same tests as
+   `test/test_pt_chronologia_delegation.py`:
+   20 times equal to `spoken_time`, one stub that proves chronologia is
+   called, and one test for each shape that stays legacy.
+
+---
+[← Language writers](writers.md) · [Home](../README.md)

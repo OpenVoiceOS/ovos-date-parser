@@ -52,7 +52,9 @@ dependencies = [
     # the "setze den timer auf zwölf uhr nachts" rows pin.
     # 0.55.25a1 is the first alpha with the Italian writer and without the
     # broken reader of 0.55.22a3 to 0.55.24a1.
-    "chronologia>=0.56.2a1",
+    # 0.60.1a1 writes the German year in the numtag year form and the
+    # Spanish article of a standalone time.
+    "chronologia>=0.60.1a1",
 ]
 dynamic = ["version"]
 

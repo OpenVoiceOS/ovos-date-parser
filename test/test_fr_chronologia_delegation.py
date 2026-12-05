@@ -35,8 +35,7 @@ def stubbed(monkeypatch):
 @pytest.mark.parametrize("lang", DELEGATED)
 def test_writers_call_chronologia(stubbed, lang):
     assert nice_year(datetime(2024, 1, 1), lang) == "année stub"
-    # no comma after the weekday
-    assert nice_date(datetime(2024, 3, 28), lang) == "date stub date stub"
+    assert nice_date(datetime(2024, 3, 28), lang) == "date stub"
     assert nice_time(datetime(2024, 1, 1, 13, 21), lang) == "heure stub"
     assert nice_time(datetime(2024, 1, 1, 13, 21), lang,
                      use_24hour=True) == "heure stub"

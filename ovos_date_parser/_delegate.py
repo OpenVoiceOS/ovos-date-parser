@@ -32,7 +32,10 @@ DELEGATED = {
     "time_clock": _PT | _IT,
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
     "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES,
-    # French and Spanish: no source rules the limits of the day periods
+    # French: no source rules the limits of the day periods. Spanish:
+    # chronologia says "las doce de la noche" at 00:00, legacy "de la
+    # madrugada", and es-MX "veinte para las nueve de la noche", legacy
+    # "las nueve menos veinte de la noche"
     "time_period": frozenset({"pt-PT"}) | _NL,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
@@ -42,20 +45,14 @@ DELEGATED = {
 #: Dutch: no source rules midnight ("Middernacht" and "twaalf uur").
 _LEGACY_TIMES = dict.fromkeys(_NL, frozenset({(0, 0)}))
 
-#: The text between the weekday and the rest of a date. French writes no
-#: comma: "le samedi 9 septembre 2023".
-_WEEKDAY_SEPARATOR = dict.fromkeys(_FR, " ")
+#: Regions whose time takes the standalone reading of chronologia, with the
+#: article of the hour: "las siete y cinco", "la una".
+_STANDALONE_TIMES = _ES
 
-#: The article that ``nice_time`` puts before the hour, by language.
-#: chronologia leaves the article to the caller. The first word of the time
-#: picks the article; "" is the default. A time that already names the hour
-#: after an article ("diez para las doce") takes none.
-_TIME_ARTICLE = {"es": {"una": "la ", "": "las "}}
-_ARTICLE_INSIDE = {"es": " para la"}
-
-#: The ordinal day of a date with no article before it takes the strong
-#: declension in German ("Dienstag, einundzwanzigster Mai").
-_DECLENSION = dict.fromkeys(_DE, "strong")
+#: Regions whose date takes the standalone reading of chronologia. German
+#: gives the strong ordinal ("Dienstag, einundzwanzigster Mai"), French no
+#: comma after the weekday ("jeudi sept mars").
+_STANDALONE_DATES = _DE | _FR
 
 #: Languages whose date names the month of a day on or before the reference
 #: day in the same month ("lunedì, primo gennaio", "Montag, erster Januar");
@@ -67,16 +64,16 @@ _ALWAYS_NAMES_MONTH = _NL
 
 #: Years whose chronologia text differs from the legacy text by more than a
 #: rule explains. Italian: legacy "mille e sessantasei", chronologia
-#: "millesessantasei". German: legacy "hundertsieben" and "tausendvierzig",
-#: chronologia "einhundertsieben" and "eintausendvierzig". Dutch: legacy
-#: "negentien eenenzeventig" and "een", chronologia "negentienhonderdeenenzeventig"
-#: and "één".
+#: "millesessantasei". Dutch: legacy "een", "elf een" and
+#: "eenentwintig vijftig", chronologia "één", "elfhonderdeen" and
+#: "tweeduizend honderdvijftig".
 _IT_YEARS = (range(1001, 1100),)
-_DE_YEARS = (range(100, 200), range(1000, 1100))
-_NL_YEARS = (range(1, 2), range(1001, 1002), range(1100, 2000),
-             range(2001, 2002), range(2100, 10000))
+_NL_YEARS = ((range(1, 2), range(1001, 1002), range(2001, 2002))
+             + tuple(range(c * 100 + 1, c * 100 + 10) for c in range(11, 20))
+             + tuple(range(t * 1000 + 1, t * 1000 + 2) for t in range(3, 10))
+             + tuple(range(t * 1000 + 100, t * 1000 + 1000)
+                     for t in range(2, 10)))
 _LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
-                 "de-DE": _DE_YEARS, "de-AT": _DE_YEARS, "de-CH": _DE_YEARS,
                  "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
 
 
@@ -121,13 +118,13 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
         if shape.startswith("time"):
             if (dt.hour, dt.minute) in _LEGACY_TIMES.get(_region_key(lang), ()):
                 return None
+            standalone = _region_key(lang) in _STANDALONE_TIMES
             if use_24hour:
-                text = spoken.spoken_time(lang, dt.hour, dt.minute)
-            else:
-                text = spoken.spoken_time(lang, dt.hour, dt.minute,
-                                          clock="12h", style="phrase",
-                                          period=use_ampm)
-            return _with_article(primary_language(lang), text)
+                return spoken.spoken_time(lang, dt.hour, dt.minute,
+                                          standalone=standalone)
+            return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+                                      style="phrase", period=use_ampm,
+                                      standalone=standalone)
         if bc or not 1 <= dt.year <= 9999:
             return None
         if any(dt.year in years
@@ -149,19 +146,15 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 fields["month"] = dt.month
             if dt.year != now.year:
                 fields["year"] = dt.year
-        date = spoken.spoken_date(lang, **fields,
-                                  declension=_DECLENSION.get(_region_key(lang)))
+        if _region_key(lang) in _STANDALONE_DATES:
+            if include_weekday:
+                fields["weekday"] = dt.weekday()
+            return spoken.spoken_date(lang, **fields, standalone=True)
+        date = spoken.spoken_date(lang, **fields)
         if include_weekday:
-            separator = _WEEKDAY_SEPARATOR.get(_region_key(lang), ", ")
             weekday = spoken.spoken_date(lang, weekday=dt.weekday())
-            return f"{weekday}{separator}{date}"
+            return f"{weekday}, {date}"
         return date
     except spoken.UnsupportedForm:
         return None
 
-
-def _with_article(language: str, text: str) -> str:
-    articles = _TIME_ARTICLE.get(language)
-    if articles is None or _ARTICLE_INSIDE[language] in text:
-        return text
-    return articles.get(text.split()[0], articles[""]) + text

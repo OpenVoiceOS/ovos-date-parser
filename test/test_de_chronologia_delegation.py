@@ -1,8 +1,8 @@
 """The German date and year answer from chronologia.spoken. The ordinal day
 takes the strong declension, no comma stands before the year, de-AT says
 "Jänner" and de-CH writes "ss" for "ß". nice_time on the 24-hour clock answers
-from chronologia: "Uhr", no day period. The years 100 to 199 and 1000 to 1099,
-dates in those years, and the 12-hour nice_time stay legacy."""
+from chronologia: "Uhr", no day period. The 12-hour nice_time stays
+legacy."""
 from datetime import datetime
 
 import pytest
@@ -40,23 +40,31 @@ def test_nice_year_calls_chronologia(stubbed, lang):
 
 
 @pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
-def test_nice_date_calls_chronologia_with_strong_declension(stubbed, lang):
-    assert nice_date(datetime(2024, 3, 28), lang) == "Datum stub, Datum stub"
-    assert stubbed[0][1] == {"day": 28, "month": 3, "year": 2024,
-                              "declension": "strong"}
+def test_nice_date_calls_chronologia_standalone(stubbed, lang):
+    assert nice_date(datetime(2024, 3, 28), lang) == "Datum stub"
+    assert stubbed == [(stubbed[0][0], {"day": 28, "month": 3, "year": 2024,
+                                        "weekday": 3, "standalone": True})]
 
 
-@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])
-@pytest.mark.parametrize("year,words", [(150, "hundertfünfzig"),
+@pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT"])
+@pytest.mark.parametrize("year,words", [(107, "hundertsieben"),
+                                        (150, "hundertfünfzig"),
+                                        (199, "hundertneunundneunzig"),
+                                        (1000, "tausend"),
+                                        (1040, "tausendvierzig"),
                                         (1066, "tausendsechsundsechzig")])
-def test_hundred_and_thousand_years_stay_legacy(stubbed, lang, year, words):
+def test_hundred_and_thousand_years(lang, year, words):
     assert nice_year(datetime(year, 1, 1), lang) == words
+    assert chronologia_spoken.spoken_year(lang, year) == words
 
 
-def test_date_in_year_1050_stays_legacy(stubbed):
+def test_swiss_hundred_years_ss():
+    assert nice_year(datetime(130, 1, 1), "de-CH") == "hundertdreissig"
+
+
+def test_date_in_year_1050_has_no_comma_before_year():
     assert nice_date(datetime(1050, 3, 28), "de-DE") == \
-        "Donnerstag, achtundzwanzigster März, tausendfünfzig"
-    assert stubbed == []
+        "Donnerstag, achtundzwanzigster März tausendfünfzig"
 
 
 @pytest.mark.parametrize("lang", ["de", "de-DE", "de-AT", "de-CH"])

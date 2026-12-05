@@ -62,6 +62,20 @@ def test_swiss_hundred_years_ss():
     assert nice_year(datetime(130, 1, 1), "de-CH") == "hundertdreissig"
 
 
+def test_austrian_january_in_year_1050():
+    assert nice_date(datetime(1050, 1, 21), "de-AT") == \
+        "Montag, einundzwanzigster Jänner tausendfünfzig"
+
+
+@pytest.mark.parametrize("day,words", [
+    (datetime(1050, 5, 30), "Donnerstag, dreissigster Mai tausendfünfzig"),
+    (datetime(1050, 1, 31),
+     "Donnerstag, einunddreissigster Januar tausendfünfzig"),
+])
+def test_swiss_day_ss_in_year_1050(day, words):
+    assert nice_date(day, "de-CH") == words
+
+
 def test_date_in_year_1050_has_no_comma_before_year():
     assert nice_date(datetime(1050, 3, 28), "de-DE") == \
         "Donnerstag, achtundzwanzigster März tausendfünfzig"

@@ -11,7 +11,7 @@ from typing import Optional
 from chronologia import spoken
 from linguatag import default_region, standardize_lang
 
-from ovos_date_parser.common import primary_language
+from ovos_date_parser.common import primary_language, writer_lang
 
 #: The shapes that chronologia writes, by language and region ("pt" and
 #: "pt-PT" are "pt-PT"). A language joins a set only after its parity run has
@@ -25,11 +25,13 @@ _ES = frozenset({"es-ES", "es-MX", "es-AR"})
 _DA = frozenset({"da-DK"})
 _NB = frozenset({"nb-NO"})
 _KAB = frozenset({"kab-DZ"})
+_ID = frozenset({"id-ID"})
+_MS = frozenset({"ms-MY"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
-_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN
+_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS
 DELEGATED = {
     "time_24h": _PT | _TIMES | _KAB,
     # legacy says "treze"; chronologia says "treze horas"
@@ -37,12 +39,12 @@ DELEGATED = {
     "time_clock": _PT | _IT,
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
     "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
-                    | _KAB),
+                    | _KAB | _ID | _MS),
     # French: no source rules the limits of the day periods. Spanish:
     # chronologia says "las doce de la noche" at 00:00, legacy "de la
     # madrugada", and es-MX "veinte para las nueve de la noche", legacy
     # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN | _KAB,
+    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN | _KAB | _ID | _MS,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
@@ -79,6 +81,14 @@ for _region in _EN:
         _LEGACY_TEXT[(_region, 0, 0, _shape)] = "midnight"
         _LEGACY_TEXT[(_region, 12, 0, _shape)] = "noon"
 
+#: Indonesian and Malay midnight and noon, by (region, hour, minute, shape):
+#: the legacy "tengah malam" and "tengah hari" (chronologia writes "pukul dua
+#: belas" for the phrase).
+for _region in _ID | _MS:
+    for _shape in ("time_phrase", "time_period"):
+        _LEGACY_TEXT[(_region, 0, 0, _shape)] = "tengah malam"
+        _LEGACY_TEXT[(_region, 12, 0, _shape)] = "tengah hari"
+
 #: The 12-hour reading by region: the style of chronologia.spoken_time, and
 #: the minutes that take the "phrase" style instead. English reads the clock
 #: as digits ("one twenty-two", "nine oh five": English Wikipedia "Date and
@@ -87,6 +97,7 @@ for _region in _EN:
 #: (OALD "quarter", "half past two"). Other regions read the phrase.
 _TIME_STYLES = dict.fromkeys(_EN, ("digits", {15: "phrase", 30: "phrase",
                                               45: "phrase"}))
+_TIME_STYLES.update(dict.fromkeys(_ID | _MS, ("digits", {})))
 _DEFAULT_TIME_STYLE = ("phrase", {})
 
 #: The marks of the 12-hour clock that chronologia leaves to the caller (its
@@ -135,6 +146,9 @@ _LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
                  "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
 
 
+_ALIAS_WRITERS = frozenset({"id", "ms"})
+
+
 @lru_cache(maxsize=1024)
 def chronologia_tag(shape: str, lang: str) -> Optional[str]:
     """The tag to give ``chronologia.spoken`` for ``shape``, or None when the
@@ -143,8 +157,12 @@ def chronologia_tag(shape: str, lang: str) -> Optional[str]:
     regions = frozenset().union(*DELEGATED.values())
     if primary_language(lang) == "no":
         lang = "nb" + standardize_lang(lang.strip())[2:]  # "no-NO" is "nb-NO"
-    for tag in (lang.strip(), primary_language(lang)):
-        if not spoken.writes(tag):
+    # a macrolanguage code ("zsm") reads as the language of its writer, only
+    # for the languages whose legacy module is gone
+    alias = writer_lang(lang)
+    for tag in (lang.strip(), primary_language(lang),
+                alias if alias in _ALIAS_WRITERS else None):
+        if not tag or not spoken.writes(tag):
             continue
         region = _region_key(tag)
         if region in DELEGATED[shape]:

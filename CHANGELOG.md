@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/3.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/2.0.0a1...3.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: English clock times come from chronologia; drop dates\_en.py [\#753](https://github.com/OpenVoiceOS/ovos-date-parser/pull/753) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+**Closed issues:**
+
+- The chronologia floor pin does not import with numtag 4 [\#748](https://github.com/OpenVoiceOS/ovos-date-parser/issues/748)
+
 ## [2.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/2.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/1.0.0a1...2.0.0a1)
@@ -388,10 +400,6 @@
 ## [0.36.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.2a1) (2026-11-15)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.36.1a2...0.36.2a1)
-
-**Merged pull requests:**
-
-- fix: declare ovos-utils and floor ovos-config [\#642](https://github.com/OpenVoiceOS/ovos-date-parser/pull/642) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.36.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.1a2) (2026-11-15)
 

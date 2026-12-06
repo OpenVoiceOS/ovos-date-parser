@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/2.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/1.0.0a1...2.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Norwegian Bokmål clock times come from chronologia; drop dates\_nb.py [\#751](https://github.com/OpenVoiceOS/ovos-date-parser/pull/751) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/1.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.2a2...1.0.0a1)

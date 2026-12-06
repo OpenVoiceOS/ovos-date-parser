@@ -38,8 +38,9 @@ class TestNiceTimeNb(unittest.TestCase):
                          "midnatt")
 
     def test_ampm_qualifier(self):
+        # CLDR 49 nb dayPeriods: "på ettermiddagen"
         self.assertEqual(nice_time(ANCHOR, "nb", use_ampm=True),
-                         "ett null fire om ettermiddagen")
+                         "ett null fire på ettermiddagen")
 
     def test_no_alias(self):
         # "no" is accepted as an alias for Bokmål

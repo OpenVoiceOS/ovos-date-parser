@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/1.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.2a2...1.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Danish clock times come from chronologia; drop dates\_da.py [\#747](https://github.com/OpenVoiceOS/ovos-date-parser/pull/747) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.45.2a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.2a2) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.2a1...0.45.2a2)
@@ -313,10 +321,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.40.0a1...0.41.0a1)
 
-**Merged pull requests:**
-
-- feat: route every chronologia locale to chronologia [\#638](https://github.com/OpenVoiceOS/ovos-date-parser/pull/638) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.40.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.40.0a1) (2026-11-17)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.39.0a1...0.40.0a1)
@@ -384,10 +388,6 @@
 ## [0.36.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.1a2) (2026-11-15)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.36.1a1...0.36.1a2)
-
-**Merged pull requests:**
-
-- test\(chronologia\): a part of another day keeps its middle [\#639](https://github.com/OpenVoiceOS/ovos-date-parser/pull/639) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.36.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.1a1) (2026-11-15)
 

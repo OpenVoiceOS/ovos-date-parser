@@ -9,7 +9,7 @@ from functools import lru_cache
 from typing import Optional
 
 from chronologia import spoken
-from linguatag import default_region
+from linguatag import default_region, standardize_lang
 
 from ovos_date_parser.common import primary_language
 
@@ -23,21 +23,22 @@ _DE = frozenset({"de-DE", "de-AT", "de-CH"})
 _FR = frozenset({"fr-FR", "fr-CA", "fr-BE", "fr-CH"})
 _ES = frozenset({"es-ES", "es-MX", "es-AR"})
 _DA = frozenset({"da-DK"})
+_NB = frozenset({"nb-NO"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
-_TIMES = _FR | _DE | _NL | _ES | _DA
+_TIMES = _FR | _DE | _NL | _ES | _DA | _NB
 DELEGATED = {
     "time_24h": _PT | _TIMES,
     # legacy says "treze"; chronologia says "treze horas"
     "time_24h_hour": _TIMES,
     "time_clock": _PT | _IT,
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
-    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA,
+    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB,
     # French: no source rules the limits of the day periods. Spanish:
     # chronologia says "las doce de la noche" at 00:00, legacy "de la
     # madrugada", and es-MX "veinte para las nueve de la noche", legacy
     # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _NL | _DA,
+    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
@@ -54,6 +55,16 @@ _LEGACY_TEXT = {
     ("da-DK", 0, 0, "time_period"): "midnat",
     ("da-DK", 12, 0, "time_phrase"): "middag",
 }
+
+#: Norwegian Bokmål midnight and noon, by (region, hour, minute, shape).
+#: CLDR 49 nb dayPeriods midnight "midnatt" (chronologia writes "tolv" for the
+#: phrase at 00:00). No saved source gives a word for 12:00: "middag" is the
+#: legacy text.
+_LEGACY_TEXT.update({
+    ("nb-NO", 0, 0, "time_phrase"): "midnatt",
+    ("nb-NO", 12, 0, "time_phrase"): "middag",
+    ("nb-NO", 12, 0, "time_period"): "middag",
+})
 
 #: Regions whose time takes the standalone reading of chronologia, with the
 #: article of the hour: "las siete y cinco", "la una".
@@ -93,6 +104,8 @@ def chronologia_tag(shape: str, lang: str) -> Optional[str]:
     legacy path must answer. A region with no row in ``DELEGATED`` (pt-AO,
     it-SM) takes the language reading, as the legacy writers do."""
     regions = frozenset().union(*DELEGATED.values())
+    if primary_language(lang) == "no":
+        lang = "nb" + standardize_lang(lang.strip())[2:]  # "no-NO" is "nb-NO"
     for tag in (lang.strip(), primary_language(lang)):
         if not spoken.writes(tag):
             continue

@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/4.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/3.0.0a1...4.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Kabyle clock times come from chronologia; drop dates\_kab.py [\#755](https://github.com/OpenVoiceOS/ovos-date-parser/pull/755) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/3.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/2.0.0a1...3.0.0a1)

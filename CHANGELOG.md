@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/5.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/4.0.0a1...5.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Indonesian and Malay clock times come from chronologia; drop dates\_id.py and dates\_ms.py [\#757](https://github.com/OpenVoiceOS/ovos-date-parser/pull/757) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [4.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/4.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/3.0.0a1...4.0.0a1)
@@ -381,17 +389,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.37.0a1...0.37.1a1)
 
-**Merged pull requests:**
-
-- fix: punctuation after a time no longer hides it [\#647](https://github.com/OpenVoiceOS/ovos-date-parser/pull/647) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.37.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.37.0a1) (2026-11-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.36.4a1...0.37.0a1)
-
-**Merged pull requests:**
-
-- feat\(it\): spoken\_date, spoken\_time and spoken\_year for Italian [\#648](https://github.com/OpenVoiceOS/ovos-date-parser/pull/648) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.36.4a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.4a1) (2026-11-16)
 

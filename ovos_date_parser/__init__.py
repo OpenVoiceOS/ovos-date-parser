@@ -131,8 +131,6 @@ from ovos_date_parser.dates_sv import (
     nice_time_sv, nice_year_sv,
 )
 from ovos_date_parser.dates_uk import nice_time_uk, nice_duration_uk
-from ovos_date_parser.dates_ms import nice_time_ms
-from ovos_date_parser.dates_id import nice_time_id
 from ovos_date_parser.dates_tr import nice_time_tr
 
 
@@ -273,10 +271,6 @@ def nice_time(
         return nice_time_sl(dt, speech, use_24hour, use_ampm)
     if code == "uk":
         return nice_time_uk(dt, speech, use_24hour, use_ampm)
-    if code == "ms":
-        return nice_time_ms(dt, speech, use_24hour, use_ampm)
-    if code == "id":
-        return nice_time_id(dt, speech, use_24hour, use_ampm)
     if code == "tr":
         return nice_time_tr(dt, speech, use_24hour, use_ampm)
     raise NotImplementedError(f"Unsupported language: {lang}")

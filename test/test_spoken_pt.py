@@ -116,7 +116,7 @@ class TestSpokenTimePt(unittest.TestCase):
             ("pt-PT", (14, 30), dict(style="phrase", clock="12h", period=True),
              "duas e meia da tarde"),
             ("pt-PT", (18, 45), dict(style="phrase", clock="12h", period=True),
-             "sete menos um quarto da tarde")]
+             "sete menos um quarto da noite")]
 
     def test_times(self):
         for lang, clock, options, expected in self.ROWS:

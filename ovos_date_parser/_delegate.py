@@ -24,23 +24,25 @@ _FR = frozenset({"fr-FR", "fr-CA", "fr-BE", "fr-CH"})
 _ES = frozenset({"es-ES", "es-MX", "es-AR"})
 _DA = frozenset({"da-DK"})
 _NB = frozenset({"nb-NO"})
+_KAB = frozenset({"kab-DZ"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN
 DELEGATED = {
-    "time_24h": _PT | _TIMES,
+    "time_24h": _PT | _TIMES | _KAB,
     # legacy says "treze"; chronologia says "treze horas"
-    "time_24h_hour": _TIMES,
+    "time_24h_hour": _TIMES | _KAB,
     "time_clock": _PT | _IT,
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
-    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN,
+    "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
+                    | _KAB),
     # French: no source rules the limits of the day periods. Spanish:
     # chronologia says "las doce de la noche" at 00:00, legacy "de la
     # madrugada", and es-MX "veinte para las nueve de la noche", legacy
     # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN,
+    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN | _KAB,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
@@ -92,6 +94,14 @@ _DEFAULT_TIME_STYLE = ("phrase", {})
 #: after noon), and the whole-hour word that a mark replaces ("one p.m.").
 _AMPM_MARKS = dict.fromkeys(_EN, (" a.m.", " p.m."))
 _WHOLE_HOUR_WORDS = dict.fromkeys(_EN, " o'clock")
+
+#: Regions that read the 12-hour phrase for every clock, 24-hour or not: the
+#: legacy Kabyle writer speaks the 12-hour cycle, and chronologia says that no
+#: source shows the 24-hour hours in Kabyle speech ("telṭac u ..."). The
+#: legacy reading shape also starts with the presentative "d" ("d lɛecṛa");
+#: chronologia leaves it to the caller (athmanemokraoui, "d lɛecṛa u ṛbeɛ").
+_TWELVE_HOUR_ONLY = _KAB
+_CLOCK_PREFIX = dict.fromkeys(_KAB, "d ")
 
 #: Regions whose time takes the standalone reading of chronologia, with the
 #: article of the hour: "las siete y cinco", "la una".
@@ -166,6 +176,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
         return None
     try:
         if shape.startswith("time"):
+            if _region_key(lang) in _TWELVE_HOUR_ONLY:
+                use_24hour = False
             fixed = _LEGACY_TEXT.get(
                 (_region_key(lang), dt.hour, dt.minute, shape))
             if fixed:
@@ -177,6 +189,7 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 return spoken.spoken_time(lang, dt.hour, dt.minute,
                                           standalone=standalone)
             region = _region_key(lang)
+            prefix = _CLOCK_PREFIX.get(region, "")
             default, by_minute = _TIME_STYLES.get(region, _DEFAULT_TIME_STYLE)
             style = by_minute.get(dt.minute, default)
             marks = _AMPM_MARKS.get(region)
@@ -187,8 +200,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                                       standalone=standalone)
             if use_ampm and marks:
                 text = text.removesuffix(_WHOLE_HOUR_WORDS.get(region, ""))
-                return text + marks[dt.hour >= 12]
-            return text
+                return prefix + text + marks[dt.hour >= 12]
+            return prefix + text
         if bc or not 1 <= dt.year <= 9999:
             return None
         if any(dt.year in years

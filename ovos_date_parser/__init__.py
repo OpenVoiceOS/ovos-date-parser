@@ -116,7 +116,6 @@ from ovos_date_parser.dates_oc import (
     nice_date_time_oc, nice_date_oc, nice_time_oc,
 )
 from ovos_date_parser.dates_hu import nice_time_hu
-from ovos_date_parser.dates_kab import nice_time_kab
 from ovos_date_parser.dates_it import nice_time_it
 from ovos_date_parser.dates_nl import nice_part_of_day_nl, nice_time_nl
 from ovos_date_parser.dates_pl import (
@@ -255,8 +254,6 @@ def nice_time(
         return nice_time_hu(dt, speech, use_24hour, use_ampm)
     if code == "it":
         return nice_time_it(dt, speech, use_24hour, use_ampm)
-    if code == "kab":
-        return nice_time_kab(dt, speech, use_24hour, use_ampm)
     if code == "fy":
         return nice_time_fy(dt, speech, use_24hour, use_ampm)
     if code == "nl":

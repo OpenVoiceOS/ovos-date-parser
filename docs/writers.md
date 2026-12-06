@@ -49,7 +49,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `hu` | Hungarian | `dates_hu.py` | `date_time.json`, `date_words.json` | `nice_time_hu` |
 | `id` | Indonesian | `dates_id.py` | `date_words.json` | `nice_time_id` |
 | `it` | Italian | `dates_it.py` | `date_time.json`, `date_words.json` | `nice_time_it` |
-| `kab` | Kabyle | `dates_kab.py` | `date_time.json`, `date_words.json` | `nice_time_kab` |
+| `kab` | Kabyle | none | `date_time.json`, `date_words.json` | none |
 | `ms` | Malay | `dates_ms.py` | `date_words.json` | `nice_time_ms` |
 | `nb` | Norwegian Bokmål | none | `date_time.json`, `date_words.json` | none |
 | `nl` | Dutch | `dates_nl.py` | `date_time.json`, `date_words.json` | `nice_part_of_day_nl`, `nice_time_nl` |

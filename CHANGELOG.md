@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.45.2a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.2a2) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.2a1...0.45.2a2)
+
+**Merged pull requests:**
+
+- refactor: one display path for nice\_time\(speech=False\) [\#745](https://github.com/OpenVoiceOS/ovos-date-parser/pull/745) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.45.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.2a1) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.1a2...0.45.2a1)
@@ -388,10 +396,6 @@
 ## [0.36.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.0a1) (2026-11-13)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.54a1...0.36.0a1)
-
-**Merged pull requests:**
-
-- feat\(pt\): spoken form of a date, time and year from its fields [\#636](https://github.com/OpenVoiceOS/ovos-date-parser/pull/636) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.35.54a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.54a1) (2026-11-13)
 

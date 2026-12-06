@@ -68,14 +68,30 @@ _LEGACY_TEXT.update({
     ("nb-NO", 12, 0, "time_period"): "middag",
 })
 
-#: English midnight and noon of the phrase, by (region, hour, minute, shape).
-#: OALD "midnight" ("12 o'clock at night") and "noon" ("12 o'clock in the
-#: middle of the day"); chronologia writes "twelve o'clock" for the phrase,
-#: and "midday" at 12:00 in en-AU (CLDR en-AU).
+#: English midnight and noon, by (region, hour, minute, shape). OALD
+#: "midnight" ("12 o'clock at night") and "noon" ("12 o'clock in the middle of
+#: the day"); chronologia writes "twelve o'clock" for the phrase, and
+#: "midday" at 12:00 in en-AU (CLDR en-AU).
 for _region in _EN:
-    _LEGACY_TEXT[(_region, 0, 0, "time_phrase")] = "midnight"
-    _LEGACY_TEXT[(_region, 12, 0, "time_phrase")] = "noon"
-_LEGACY_TEXT[("en-AU", 12, 0, "time_period")] = "noon"
+    for _shape in ("time_phrase", "time_period"):
+        _LEGACY_TEXT[(_region, 0, 0, _shape)] = "midnight"
+        _LEGACY_TEXT[(_region, 12, 0, _shape)] = "noon"
+
+#: The 12-hour reading by region: the style of chronologia.spoken_time, and
+#: the minutes that take the "phrase" style instead. English reads the clock
+#: as digits ("one twenty-two", "nine oh five": English Wikipedia "Date and
+#: time notation in the United States": "9:45 a.m. is usually pronounced
+#: 'nine forty-five'") and keeps "quarter" and "half" at 15, 30 and 45
+#: (OALD "quarter", "half past two"). Other regions read the phrase.
+_TIME_STYLES = dict.fromkeys(_EN, ("digits", {15: "phrase", 30: "phrase",
+                                              45: "phrase"}))
+_DEFAULT_TIME_STYLE = ("phrase", {})
+
+#: The marks of the 12-hour clock that chronologia leaves to the caller (its
+#: en spoken.json: the American "a.m." and "p.m." marks), as (before noon,
+#: after noon), and the whole-hour word that a mark replaces ("one p.m.").
+_AMPM_MARKS = dict.fromkeys(_EN, (" a.m.", " p.m."))
+_WHOLE_HOUR_WORDS = dict.fromkeys(_EN, " o'clock")
 
 #: Regions whose time takes the standalone reading of chronologia, with the
 #: article of the hour: "las siete y cinco", "la una".
@@ -160,9 +176,19 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             if use_24hour:
                 return spoken.spoken_time(lang, dt.hour, dt.minute,
                                           standalone=standalone)
-            return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
-                                      style="phrase", period=use_ampm,
+            region = _region_key(lang)
+            default, by_minute = _TIME_STYLES.get(region, _DEFAULT_TIME_STYLE)
+            style = by_minute.get(dt.minute, default)
+            marks = _AMPM_MARKS.get(region)
+            # a mark of the caller replaces the period words of chronologia
+            text = spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+                                      style=style,
+                                      period=use_ampm and marks is None,
                                       standalone=standalone)
+            if use_ampm and marks:
+                text = text.removesuffix(_WHOLE_HOUR_WORDS.get(region, ""))
+                return text + marks[dt.hour >= 12]
+            return text
         if bc or not 1 <= dt.year <= 9999:
             return None
         if any(dt.year in years

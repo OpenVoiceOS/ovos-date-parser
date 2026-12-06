@@ -146,6 +146,9 @@ _LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
                  "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
 
 
+_ALIAS_WRITERS = frozenset({"id", "ms"})
+
+
 @lru_cache(maxsize=1024)
 def chronologia_tag(shape: str, lang: str) -> Optional[str]:
     """The tag to give ``chronologia.spoken`` for ``shape``, or None when the
@@ -154,8 +157,11 @@ def chronologia_tag(shape: str, lang: str) -> Optional[str]:
     regions = frozenset().union(*DELEGATED.values())
     if primary_language(lang) == "no":
         lang = "nb" + standardize_lang(lang.strip())[2:]  # "no-NO" is "nb-NO"
-    # a macrolanguage code ("zsm") reads as the language of its writer ("ms")
-    for tag in (lang.strip(), primary_language(lang), writer_lang(lang)):
+    # a macrolanguage code ("zsm") reads as the language of its writer, only
+    # for the languages whose legacy module is gone
+    alias = writer_lang(lang)
+    for tag in (lang.strip(), primary_language(lang),
+                alias if alias in _ALIAS_WRITERS else None):
         if not tag or not spoken.writes(tag):
             continue
         region = _region_key(tag)

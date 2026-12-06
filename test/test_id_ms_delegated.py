@@ -74,3 +74,11 @@ class TestIdMsDelegated(unittest.TestCase):
             self.assertEqual(nice_time(dt, tag, speech=False), "03:07")
             self.assertEqual(nice_time(dt, tag, speech=False, use_24hour=True),
                              "15:07")
+
+
+def test_codes_mapped_to_german_keep_their_writer():
+    """gsw, lb and ltz map to de in writer_lang but are not delegated."""
+    from ovos_date_parser._delegate import chronologia_tag
+    for code in ("gsw", "lb", "ltz"):
+        assert chronologia_tag("time_24h", code) is None
+    assert chronologia_tag("time_24h", "zsm") is not None

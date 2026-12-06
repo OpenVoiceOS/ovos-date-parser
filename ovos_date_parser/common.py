@@ -16,11 +16,13 @@ from ovos_number_parser import pronounce_number
 REFUSED_REASONS = frozenset(Reason)
 
 
-#: the languages that have a writer: a ``dates_<code>`` module or a ``res`` folder
+#: the languages that have a writer: a ``dates_<code>`` module or a ``res``
+#: folder with a ``date_time.json`` or a ``date_words.json``
 _PACKAGE = Path(__file__).parent
 _WRITER_LANGS = frozenset(
     {path.stem.removeprefix("dates_") for path in _PACKAGE.glob("dates_*.py")}
-    | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_time.json")})
+    | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_time.json")}
+    | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_words.json")})
 
 
 @lru_cache(maxsize=4096)

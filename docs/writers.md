@@ -47,10 +47,10 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `he` | Hebrew | `dates_he.py` | `date_words.json` | `nice_date_he`, `nice_date_time_he`, `nice_day_he`, `nice_month_he`, `nice_time_he`, `nice_weekday_he`, `nice_year_he` |
 | `hr` | Croatian | `dates_hr.py` | `date_time.json`, `date_words.json` | `nice_time_hr` |
 | `hu` | Hungarian | `dates_hu.py` | `date_time.json`, `date_words.json` | `nice_time_hu` |
-| `id` | Indonesian | `dates_id.py` | `date_words.json` | `nice_time_id` |
+| `id` | Indonesian | none | `date_words.json` | none |
 | `it` | Italian | `dates_it.py` | `date_time.json`, `date_words.json` | `nice_time_it` |
 | `kab` | Kabyle | none | `date_time.json`, `date_words.json` | none |
-| `ms` | Malay | `dates_ms.py` | `date_words.json` | `nice_time_ms` |
+| `ms` | Malay | none | `date_words.json` | none |
 | `nb` | Norwegian Bokmål | none | `date_time.json`, `date_words.json` | none |
 | `nl` | Dutch | `dates_nl.py` | `date_time.json`, `date_words.json` | `nice_part_of_day_nl`, `nice_time_nl` |
 | `nn` | Norwegian Nynorsk | `dates_nn.py` | `date_time.json`, `date_words.json` | `nice_time_nn` |

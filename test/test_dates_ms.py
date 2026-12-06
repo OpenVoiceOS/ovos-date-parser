@@ -22,13 +22,13 @@ class TestNiceTimeMs(unittest.TestCase):
             "pukul empat belas")
         self.assertEqual(
             nice_time(datetime(2026, 7, 17, 14, 5), "ms", use_24hour=True),
-            "pukul empat belas lebih lima")
+            "pukul empat belas lewat lima")
 
     def test_12hour(self):
         self.assertEqual(nice_time(datetime(2026, 7, 17, 15, 0), "ms"),
                          "pukul tiga")
         self.assertEqual(nice_time(datetime(2026, 7, 17, 15, 15), "ms"),
-                         "pukul tiga lebih lima belas")
+                         "pukul tiga lewat lima belas")
 
     def test_midnight_noon(self):
         self.assertEqual(nice_time(datetime(2026, 7, 17, 0, 0), "ms"),

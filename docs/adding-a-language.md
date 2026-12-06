@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the two paths for a new language, reading in chronologia and writing in a nice_* module here
-source: ovos_date_parser/__init__.py:CHRONOLOGIA_LOCALES, nice_time, nice_date, nice_duration; ovos_date_parser/dates_ms.py; ovos_date_parser/res/
+source: ovos_date_parser/__init__.py:CHRONOLOGIA_LOCALES, nice_time, nice_date, nice_duration; ovos_date_parser/dates_eu.py; ovos_date_parser/res/
 generated: no
 verify: diff <(sed -n '/^\x60\x60\x60python/,/^\x60\x60\x60$/p' docs/adding-a-language.md | sed '1d;$d' | .venv/bin/python -I -) <(sed -n '/^\x60\x60\x60text/,/^\x60\x60\x60$/p' docs/adding-a-language.md | sed '1d;$d')
 see: languages.md, api.md

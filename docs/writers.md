@@ -32,7 +32,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `bs` | Bosnian | none | `date_time.json`, `date_words.json` | none |
 | `ca` | Catalan | `dates_ca.py` | `date_time.json`, `date_words.json` | `nice_time_ca` |
 | `cs` | Czech | `dates_cs.py` | `date_time.json`, `date_words.json` | `nice_time_cs`, `nice_year_cs` |
-| `da` | Danish | `dates_da.py` | `date_time.json`, `date_words.json` | `nice_time_da` |
+| `da` | Danish | none | `date_time.json`, `date_words.json` | none |
 | `de` | German | `dates_de.py` | `date_time.json`, `date_words.json` | `nice_time_de` |
 | `el` | Greek | `dates_el.py` | `date_words.json` | `nice_date_el`, `nice_date_time_el`, `nice_day_el`, `nice_month_el`, `nice_time_el`, `nice_weekday_el`, `nice_year_el` |
 | `en` | English | `dates_en.py` | `date_time.json`, `date_words.json` | `nice_time_en` |

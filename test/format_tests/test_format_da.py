@@ -71,7 +71,7 @@ class TestNiceDateFormat_da(unittest.TestCase):
                 self.assertEqual(
                     nice_time(dt, lang="da", use_24hour=True), expected)
 
-        # night period (00:xx-02:59 and 22:00-23:59) for completeness
+        # night 00:00-05:00; evening to 24:00 (Den Danske Ordbog "aften")
         self.assertEqual(
             nice_time(datetime.datetime(2017, 1, 31, 2, 30), lang="da",
                       use_ampm=True),
@@ -81,7 +81,7 @@ class TestNiceDateFormat_da(unittest.TestCase):
                       use_ampm=True),
             # Danish 11 is "elleve"; "elve" is not a standard spelling and
             # was corrected in the number parser
-            "kvart i tolv om natten")
+            "kvart i tolv om aftenen")
     def test_nice_date_ordinal_days_da(self):
         # issue #4/#9 follow-up (flagged by review on #257): the
         # day-of-month ordinal table is separate from the year/hundreds
@@ -262,9 +262,9 @@ class TestNiceDateFormat_da(unittest.TestCase):
                          "tolv femten")
 
         dt = datetime.datetime(2017, 1, 31, 19, 40, 49, tzinfo=default_timezone())
-        self.assertEqual(nice_time(dt, lang="da-dk"), "syv fyrre")
+        self.assertEqual(nice_time(dt, lang="da-dk"), "tyve i otte")
         self.assertEqual(nice_time(dt, lang="da-dk", use_ampm=True),
-                         "syv fyrre om aftenen")
+                         "tyve i otte om aftenen")
         self.assertEqual(nice_time(dt, lang="da-dk", speech=False),
                          "07:40")
         self.assertEqual(nice_time(dt, lang="da-dk", speech=False,
@@ -289,7 +289,7 @@ class TestNiceDateFormat_da(unittest.TestCase):
 
         dt = datetime.datetime(2017, 1, 31, 1, 35, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="da-dk"),
-                         "et femogtredive")
+                         "fem over halv to")
 
         dt = datetime.datetime(2017, 1, 31, 1, 45, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="da-dk"), "kvart i to")
@@ -298,7 +298,7 @@ class TestNiceDateFormat_da(unittest.TestCase):
         self.assertEqual(nice_time(dt, lang="da-dk"), "fire halvtreds")
 
         dt = datetime.datetime(2017, 1, 31, 5, 55, 00, tzinfo=default_timezone())
-        self.assertEqual(nice_time(dt, lang="da-dk"), "fem femoghalvtreds")
+        self.assertEqual(nice_time(dt, lang="da-dk"), "fem i seks")
 
         dt = datetime.datetime(2017, 1, 31, 5, 30, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="da-dk", use_ampm=True),

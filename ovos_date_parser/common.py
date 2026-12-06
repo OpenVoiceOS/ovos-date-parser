@@ -46,6 +46,41 @@ def _load_words(code: str) -> dict:
         return json.load(f)
 
 
+@lru_cache(maxsize=None)
+def _display_data() -> dict:
+    with open(_PACKAGE / "res" / "display_time.json") as f:
+        return json.load(f)
+
+
+def _display_time(dt: datetime.datetime, use_24hour: bool, use_ampm: bool,
+                  ampm_words: Optional[tuple], pad_hour: bool = False) -> str:
+    """The clock as digits. ``ampm_words`` is (am, pm); None means the
+    language shows the 24-hour clock only."""
+    if use_24hour or ampm_words is None:
+        return f"{dt.hour:02d}:{dt.minute:02d}"
+    hour = dt.hour % 12 or 12
+    text = f"{hour:02d}" if pad_hour else str(hour)
+    text += f":{dt.minute:02d}"
+    if use_ampm:
+        text += " " + ampm_words[dt.hour >= 12]
+    return text
+
+
+def display_time(dt: datetime.datetime, lang: str, use_24hour: bool,
+                 use_ampm: bool) -> Optional[str]:
+    """The display form of ``dt`` for a language in ``res/display_time.json``,
+    or None when the language keeps its own writer."""
+    data = _display_data()
+    code = writer_lang(lang)
+    if code not in data:
+        return None
+    entry = data[code]
+    if entry is None:
+        return _display_time(dt, use_24hour, use_ampm, None)
+    return _display_time(dt, use_24hour, use_ampm,
+                         (entry["am"], entry["pm"]), entry["pad_hour"])
+
+
 def _words(lang: str) -> dict:
     return _load_words(writer_lang(lang) or lang)
 

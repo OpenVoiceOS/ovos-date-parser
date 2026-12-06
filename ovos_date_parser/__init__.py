@@ -35,7 +35,7 @@ from ovos_date_parser.version import VERSION_MAJOR
 from ovos_date_parser.scoped_scan import (ScopedVocabulary, extract_scoped_date,
                                           load_scoped_vocabulary)
 from ovos_date_parser.scoped_en import extract_scoped_date_en
-from ovos_date_parser.common import REFUSED_REASONS
+from ovos_date_parser.common import REFUSED_REASONS, display_time
 from ovos_date_parser.holidays import (_as_zoneinfo, _holiday_answer,
                                        extract_holiday_date,
                                        extract_holiday_span,
@@ -207,6 +207,10 @@ def nice_time(
         "time", lang, dt, use_24hour=use_24hour, use_ampm=use_ampm)
     if spoken:
         return spoken
+    if not speech:
+        shown = display_time(dt, lang, use_24hour, use_ampm)
+        if shown is not None:
+            return shown
     code = writer_lang(lang)
     if code == "ar":
         return nice_time_ar(dt, speech, use_24hour, use_ampm)

@@ -25,13 +25,14 @@ _ES = frozenset({"es-ES", "es-MX", "es-AR"})
 _DA = frozenset({"da-DK"})
 _NB = frozenset({"nb-NO"})
 _KAB = frozenset({"kab-DZ"})
+_SV = frozenset({"sv-SE", "sv-FI"})
 _ID = frozenset({"id-ID"})
 _MS = frozenset({"ms-MY"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
-_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS
+_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV
 DELEGATED = {
     "time_24h": _PT | _TIMES | _KAB,
     # legacy says "treze"; chronologia says "treze horas"
@@ -39,12 +40,12 @@ DELEGATED = {
     "time_clock": _PT | _IT,
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
     "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
-                    | _KAB | _ID | _MS),
+                    | _KAB | _ID | _MS | _SV),
     # French: no source rules the limits of the day periods. Spanish:
     # chronologia says "las doce de la noche" at 00:00, legacy "de la
     # madrugada", and es-MX "veinte para las nueve de la noche", legacy
     # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN | _KAB | _ID | _MS,
+    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN | _KAB | _ID | _MS | _SV,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }

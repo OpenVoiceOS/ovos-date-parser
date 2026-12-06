@@ -22,21 +22,22 @@ _NL = frozenset({"nl-NL", "nl-BE"})
 _DE = frozenset({"de-DE", "de-AT", "de-CH"})
 _FR = frozenset({"fr-FR", "fr-CA", "fr-BE", "fr-CH"})
 _ES = frozenset({"es-ES", "es-MX", "es-AR"})
+_DA = frozenset({"da-DK"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
-_TIMES = _FR | _DE | _NL | _ES
+_TIMES = _FR | _DE | _NL | _ES | _DA
 DELEGATED = {
     "time_24h": _PT | _TIMES,
     # legacy says "treze"; chronologia says "treze horas"
     "time_24h_hour": _TIMES,
     "time_clock": _PT | _IT,
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
-    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES,
+    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA,
     # French: no source rules the limits of the day periods. Spanish:
     # chronologia says "las doce de la noche" at 00:00, legacy "de la
     # madrugada", and es-MX "veinte para las nueve de la noche", legacy
     # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _NL,
+    "time_period": frozenset({"pt-PT"}) | _NL | _DA,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
@@ -44,6 +45,15 @@ DELEGATED = {
 #: Clock times that keep the legacy text, as (hour, minute), by region.
 #: Dutch: no source rules midnight ("Middernacht" and "twaalf uur").
 _LEGACY_TIMES = dict.fromkeys(_NL, frozenset({(0, 0)}))
+
+#: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
+#: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
+#: (noon), "Noon is 12:00". chronologia writes "tolv" and "tolv om natten".
+_LEGACY_TEXT = {
+    ("da-DK", 0, 0, "time_phrase"): "midnat",
+    ("da-DK", 0, 0, "time_period"): "midnat",
+    ("da-DK", 12, 0, "time_phrase"): "middag",
+}
 
 #: Regions whose time takes the standalone reading of chronologia, with the
 #: article of the hour: "las siete y cinco", "la una".
@@ -116,6 +126,10 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
         return None
     try:
         if shape.startswith("time"):
+            fixed = _LEGACY_TEXT.get(
+                (_region_key(lang), dt.hour, dt.minute, shape))
+            if fixed:
+                return fixed
             if (dt.hour, dt.minute) in _LEGACY_TIMES.get(_region_key(lang), ()):
                 return None
             standalone = _region_key(lang) in _STANDALONE_TIMES

@@ -24,21 +24,23 @@ _FR = frozenset({"fr-FR", "fr-CA", "fr-BE", "fr-CH"})
 _ES = frozenset({"es-ES", "es-MX", "es-AR"})
 _DA = frozenset({"da-DK"})
 _NB = frozenset({"nb-NO"})
+_EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
+                 "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
-_TIMES = _FR | _DE | _NL | _ES | _DA | _NB
+_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN
 DELEGATED = {
     "time_24h": _PT | _TIMES,
     # legacy says "treze"; chronologia says "treze horas"
     "time_24h_hour": _TIMES,
     "time_clock": _PT | _IT,
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
-    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB,
+    "time_phrase": frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN,
     # French: no source rules the limits of the day periods. Spanish:
     # chronologia says "las doce de la noche" at 00:00, legacy "de la
     # madrugada", and es-MX "veinte para las nueve de la noche", legacy
     # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB,
+    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
@@ -65,6 +67,15 @@ _LEGACY_TEXT.update({
     ("nb-NO", 12, 0, "time_phrase"): "middag",
     ("nb-NO", 12, 0, "time_period"): "middag",
 })
+
+#: English midnight and noon of the phrase, by (region, hour, minute, shape).
+#: OALD "midnight" ("12 o'clock at night") and "noon" ("12 o'clock in the
+#: middle of the day"); chronologia writes "twelve o'clock" for the phrase,
+#: and "midday" at 12:00 in en-AU (CLDR en-AU).
+for _region in _EN:
+    _LEGACY_TEXT[(_region, 0, 0, "time_phrase")] = "midnight"
+    _LEGACY_TEXT[(_region, 12, 0, "time_phrase")] = "noon"
+_LEGACY_TEXT[("en-AU", 12, 0, "time_period")] = "noon"
 
 #: Regions whose time takes the standalone reading of chronologia, with the
 #: article of the hour: "las siete y cinco", "la una".

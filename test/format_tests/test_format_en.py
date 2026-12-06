@@ -31,10 +31,10 @@ class TestNiceDateFormat(unittest.TestCase):
                                13, 22, 3, tzinfo=default_timezone())
 
         self.assertEqual(nice_time(dt, "en"),
-                         "one twenty two")
+                         "twenty-two minutes past one")
 
         self.assertEqual(nice_time(dt, "en", use_ampm=True),
-                         "one twenty two p.m.")
+                         "twenty-two minutes past one in the afternoon")
         self.assertEqual(nice_time(dt, "en", speech=False),
                          "1:22")
         self.assertEqual(nice_time(dt, "en", speech=False, use_ampm=True),
@@ -45,16 +45,16 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "13:22")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=True),
-                         "thirteen twenty two")
+                         "thirteen twenty-two")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=False),
-                         "thirteen twenty two")
+                         "thirteen twenty-two")
 
         dt = datetime.datetime(2017, 1, 31,
                                13, 0, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "en"),
                          "one o'clock")
         self.assertEqual(nice_time(dt, "en", use_ampm=True),
-                         "one p.m.")
+                         "one o'clock in the afternoon")
         self.assertEqual(nice_time(dt, "en", speech=False),
                          "1:00")
         self.assertEqual(nice_time(dt, "en", speech=False, use_ampm=True),
@@ -72,9 +72,9 @@ class TestNiceDateFormat(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                13, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "en"),
-                         "one oh two")
+                         "two minutes past one")
         self.assertEqual(nice_time(dt, "en", use_ampm=True),
-                         "one oh two p.m.")
+                         "two minutes past one in the afternoon")
         self.assertEqual(nice_time(dt, "en", speech=False),
                          "1:02")
         self.assertEqual(nice_time(dt, "en", speech=False, use_ampm=True),
@@ -85,16 +85,16 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "13:02")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=True),
-                         "thirteen zero two")
+                         "thirteen oh two")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=False),
-                         "thirteen zero two")
+                         "thirteen oh two")
 
         dt = datetime.datetime(2017, 1, 31,
                                0, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "en"),
-                         "twelve oh two")
+                         "two minutes past twelve")
         self.assertEqual(nice_time(dt, "en", use_ampm=True),
-                         "twelve oh two a.m.")
+                         "two minutes past twelve in the morning")
         self.assertEqual(nice_time(dt, "en", speech=False),
                          "12:02")
         self.assertEqual(nice_time(dt, "en", speech=False, use_ampm=True),
@@ -105,16 +105,16 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "00:02")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=True),
-                         "zero zero zero two")
+                         "zero zero oh two")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=False),
-                         "zero zero zero two")
+                         "zero zero oh two")
 
         dt = datetime.datetime(2018, 2, 8,
                                1, 2, 33, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "en"),
-                         "one oh two")
+                         "two minutes past one")
         self.assertEqual(nice_time(dt, "en", use_ampm=True),
-                         "one oh two a.m.")
+                         "two minutes past one in the morning")
         self.assertEqual(nice_time(dt, "en", speech=False),
                          "1:02")
         self.assertEqual(nice_time(dt, "en", speech=False, use_ampm=True),
@@ -125,21 +125,21 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "01:02")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=True),
-                         "zero one zero two")
+                         "zero one oh two")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=False),
-                         "zero one zero two")
+                         "zero one oh two")
 
         dt = datetime.datetime(2017, 1, 31,
                                12, 15, 9, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "en"),
                          "quarter past twelve")
         self.assertEqual(nice_time(dt, "en", use_ampm=True),
-                         "quarter past twelve p.m.")
+                         "quarter past twelve in the afternoon")
 
         dt = datetime.datetime(2017, 1, 31,
                                5, 30, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "en", use_ampm=True),
-                         "half past five a.m.")
+                         "half past five in the morning")
 
         dt = datetime.datetime(2017, 1, 31,
                                1, 45, 00, tzinfo=default_timezone())

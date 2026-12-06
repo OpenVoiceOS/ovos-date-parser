@@ -31,10 +31,10 @@ class TestNiceDateFormat(unittest.TestCase):
                                13, 22, 3, tzinfo=default_timezone())
 
         self.assertEqual(nice_time(dt, "en"),
-                         "one twenty two")
+                         "one twenty-two")
 
         self.assertEqual(nice_time(dt, "en", use_ampm=True),
-                         "one twenty two p.m.")
+                         "one twenty-two p.m.")
         self.assertEqual(nice_time(dt, "en", speech=False),
                          "1:22")
         self.assertEqual(nice_time(dt, "en", speech=False, use_ampm=True),
@@ -45,9 +45,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "13:22")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=True),
-                         "thirteen twenty two")
+                         "thirteen twenty-two")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=False),
-                         "thirteen twenty two")
+                         "thirteen twenty-two")
 
         dt = datetime.datetime(2017, 1, 31,
                                13, 0, 3, tzinfo=default_timezone())
@@ -85,9 +85,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "13:02")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=True),
-                         "thirteen zero two")
+                         "thirteen oh two")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=False),
-                         "thirteen zero two")
+                         "thirteen oh two")
 
         dt = datetime.datetime(2017, 1, 31,
                                0, 2, 3, tzinfo=default_timezone())
@@ -105,9 +105,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "00:02")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=True),
-                         "zero zero zero two")
+                         "zero zero oh two")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=False),
-                         "zero zero zero two")
+                         "zero zero oh two")
 
         dt = datetime.datetime(2018, 2, 8,
                                1, 2, 33, tzinfo=default_timezone())
@@ -125,9 +125,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "01:02")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=True),
-                         "zero one zero two")
+                         "zero one oh two")
         self.assertEqual(nice_time(dt, "en", use_24hour=True, use_ampm=False),
-                         "zero one zero two")
+                         "zero one oh two")
 
         dt = datetime.datetime(2017, 1, 31,
                                12, 15, 9, tzinfo=default_timezone())

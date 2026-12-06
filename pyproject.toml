@@ -54,7 +54,7 @@ dependencies = [
     # broken reader of 0.55.22a3 to 0.55.24a1.
     # 0.60.1a1 writes the German year in the numtag year form and the
     # Spanish article of a standalone time.
-    "chronologia>=0.60.1a1",
+    "chronologia>=0.60.20a1",
 ]
 dynamic = ["version"]
 

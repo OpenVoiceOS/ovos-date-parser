@@ -411,8 +411,14 @@ def test_nice_year_unbounded_year():
     assert nice_year(AstroDate(50000, 1, 1), "en") == "50000"
 
 
+def test_nice_time_astrodate_clock_is_calendar_independent():
+    # A clock time does not depend on the calendar: a BC point reads "three
+    # o'clock" where English delegates the clock time.
+    assert nice_time(AstroDate(-200, 1, 1, 3, 0), "en") == "three o'clock"
+
+
 def test_nice_time_out_of_range_astrodate_fails_loudly():
     # A clock reading on a BC point cannot be projected to a datetime; the
     # formatter must raise rather than silently invent a value.
     with pytest.raises((ValueError, OverflowError, AttributeError)):
-        nice_time(AstroDate(-200, 1, 1, 3, 0), "en")
+        nice_time(AstroDate(-200, 1, 1, 3, 0), "sv")

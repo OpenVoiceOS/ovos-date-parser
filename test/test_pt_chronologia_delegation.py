@@ -110,7 +110,7 @@ def test_unsupported_form_takes_legacy_path(monkeypatch):
                      use_ampm=True) == "duas e meia da tarde"
 
 
-def test_region_chronologia_does_not_write_takes_the_language_reading():
+def test_unlisted_region_writes_the_language_text():
     assert chronologia_spoken.writes("pt-AO")
     assert nice_time(datetime(2024, 5, 6, 14, 30), "pt-AO",
                      use_24hour=True) == chronologia_spoken.spoken_time(

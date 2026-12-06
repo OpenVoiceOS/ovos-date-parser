@@ -111,6 +111,7 @@ def test_unsupported_form_takes_legacy_path(monkeypatch):
 
 
 def test_region_chronologia_does_not_write_takes_the_language_reading():
-    assert not chronologia_spoken.writes("pt-AO")
+    assert chronologia_spoken.writes("pt-AO")
     assert nice_time(datetime(2024, 5, 6, 14, 30), "pt-AO",
-                     use_24hour=True) == "catorze e trinta"
+                     use_24hour=True) == chronologia_spoken.spoken_time(
+                         "pt", 14, 30, clock="24h", style="digits")

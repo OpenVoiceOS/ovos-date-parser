@@ -1,5 +1,13 @@
 # Changelog
 
+## [14.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/14.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/13.0.0a1...14.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Galician dates, years and clock come from chronologia; drop dates\_gl.py [\#780](https://github.com/OpenVoiceOS/ovos-date-parser/pull/780) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [13.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/13.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/12.0.0a1...13.0.0a1)
@@ -392,10 +400,6 @@
 ## [0.41.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a2) (2026-11-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a1...0.41.1a2)
-
-**Merged pull requests:**
-
-- test: follow chronologia 0.40 and mark its regressions as strict xfails [\#671](https://github.com/OpenVoiceOS/ovos-date-parser/pull/671) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a1) (2026-11-19)
 

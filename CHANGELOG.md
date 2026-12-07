@@ -1,5 +1,13 @@
 # Changelog
 
+## [15.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/15.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/14.0.0a1...15.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Asturian dates, years and clock come from chronologia; drop dates\_ast.py [\#782](https://github.com/OpenVoiceOS/ovos-date-parser/pull/782) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [14.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/14.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/13.0.0a1...14.0.0a1)

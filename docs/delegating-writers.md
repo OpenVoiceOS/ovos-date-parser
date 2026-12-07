@@ -613,9 +613,10 @@ set the text:
   12:57. Arabic Without Walls, chapter 9, Chart 2: "6:35 ... السابعة إلا خمس
   وعشرين دقيقة", "6:50 ... السابعة إلا عشر دقائق", "10:57 ... الحادية عشرة إلا
   ثلاث دقائق", "11:56 ... الثانية عشرة إلا أربع دقائق".
-- The day period: "ظهرًا" from 12:01 to 12:59 and "بعد الظهر" from 13:00
-  to 17:59. Unicode CLDR ar dayPeriods: afternoon1 12:00 to 13:00 "ظهرًا",
-  afternoon2 13:00 to 18:00 "بعد الظهر".
+- The day period: "ظهراً" from 12:00 to 12:59 and "بعد الظهر" from 13:00
+  to 17:59. Unicode CLDR ar dayPeriods: afternoon1 12:00 to 13:00 "ظهرًا" (the
+  tanween before the alif; the writer puts the alif first, as in every other
+  period word), afternoon2 13:00 to 18:00 "بعد الظهر".
 
 These shapes keep the legacy text:
 

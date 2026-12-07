@@ -57,7 +57,7 @@ def _minutes(n):
 
 
 def _period(hour):
-    for start, word in ((18, "مساءً"), (13, "بعد الظهر"), (12, "ظهرًا"),
+    for start, word in ((18, "مساءً"), (13, "بعد الظهر"), (12, "ظهراً"),
                         (0, "صباحاً")):
         if hour >= start:
             return word
@@ -107,8 +107,8 @@ def test_cited_rows(hour, minute, text):
 
 @pytest.mark.parametrize("hour,minute,text", [
     (1, 30, "الساعة الواحدة والنصف صباحاً"),
-    (12, 50, "الساعة الواحدة إلا عشر دقائق ظهرًا"),
-    (12, 5, "الساعة الثانية عشرة وخمس دقائق ظهرًا"),
+    (12, 50, "الساعة الواحدة إلا عشر دقائق ظهراً"),
+    (12, 5, "الساعة الثانية عشرة وخمس دقائق ظهراً"),
     (15, 0, "الساعة الثالثة بعد الظهر"),
     (0, 30, "الساعة الثانية عشرة والنصف صباحاً"),
     (19, 0, "الساعة السابعة مساءً"),
@@ -154,3 +154,26 @@ def test_duration_grid(tag):
 def test_no_language_module():
     with pytest.raises(ImportError):
         importlib.import_module("ovos_date_parser.dates_ar")
+
+
+def _period_word(hour):
+    return next(word for start, word in
+                ((18, "مساءً"), (13, "بعد الظهر"), (12, "ظهراً"),
+                 (0, "صباحاً")) if hour >= start)
+
+
+def test_day_period_suffix_of_all_1440_minutes():
+    """Each clock text ends in the period word of its hour, the tanween after
+    the alif, at every minute; midnight and noon alone take their own phrase."""
+    checked = 0
+    for hour in range(24):
+        for minute in range(60):
+            text = nice_time(datetime(2025, 3, 7, hour, minute), "ar",
+                             use_ampm=True)
+            if (hour, minute) == (0, 0):
+                assert text == "منتصف الليل"
+            else:
+                assert text.endswith(" " + _period_word(hour)), (hour, minute)
+            assert "\u064b\u0627" not in text, (hour, minute)
+            checked += 1
+    assert checked == 1440

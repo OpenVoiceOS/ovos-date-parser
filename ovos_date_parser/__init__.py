@@ -13,10 +13,11 @@ from typing import Callable, List, Optional, Tuple, Union
 import dateparser # fallback parser
 from dateutil.relativedelta import relativedelta
 from dateparser.search import search_dates
+from ovos_number_parser import pronounce_number
 from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
-from ovos_date_parser._delegate import delegated_writer
+from ovos_date_parser._delegate import delegated_name, delegated_writer
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
                                      primary_language, writer_lang)
 from ovos_date_parser.dates_ar import (
@@ -83,10 +84,6 @@ from ovos_date_parser.dates_hr import nice_time_hr
 from ovos_date_parser.dates_bg import nice_time_bg
 from ovos_date_parser.dates_de import nice_time_de
 from ovos_date_parser.dates_nn import nice_time_nn
-from ovos_date_parser.dates_es import (
-    nice_time_es, nice_date_es, nice_weekday_es,
-    nice_day_es, nice_year_es, nice_month_es,
-)
 from ovos_date_parser.dates_eu import (
     nice_time_eu, nice_relative_time_eu, nice_year_eu, nice_date_year_eu,
     nice_date_day_eu, nice_time_inessive_eu,
@@ -233,8 +230,6 @@ def nice_time(
         return nice_time_bg(dt, speech, use_24hour, use_ampm, variant=variant)
     if code == "de":
         return nice_time_de(dt, speech, use_24hour, use_ampm)
-    if code == "es":
-        return nice_time_es(dt, speech, use_24hour, use_ampm)
     if code == "et":
         return nice_time_et(dt, speech, use_24hour, use_ampm)
     if code == "eu":
@@ -1389,8 +1384,6 @@ def nice_date(dt, lang, now=None, include_weekday=True):
     if code == "pt":
         return nice_date_pt(dt, now, include_weekday,
                             variant=portuguese_variant(tag))
-    if code == "es":
-        return nice_date_es(dt, now, include_weekday)
     if code == "gl":
         return nice_date_gl(dt, now, include_weekday)
     if code == "el":
@@ -1497,13 +1490,19 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     return date_time_format.date_time_format(dt, tag, now, use_24hour, use_ampm)
 
 
+#: Day and month patterns by language. Unicode CLDR es, availableFormats
+#: MMMMd: "d 'de' MMMM", with the day unpadded.
+_DAY_MONTH = {"es": {"DMY": "{day} de {month}", "MDY": "{month} {day}"}}
+
+
 def nice_day(dt, lang, date_format='DMY', include_month=True):
     dt = _as_datetime(dt)
     code = writer_lang(lang)
+    if include_month and code in _DAY_MONTH:
+        pattern = _DAY_MONTH[code]["MDY" if date_format == 'MDY' else "DMY"]
+        return pattern.format(day=dt.day, month=nice_month(dt, lang))
     if code == "pt":
         return nice_day_pt(dt, date_format, include_month)
-    if code == "es":
-        return nice_day_es(dt, date_format, include_month)
     if code == "gl":
         return nice_day_gl(dt, date_format, include_month)
     if code == "el":
@@ -1540,8 +1539,9 @@ def nice_weekday(dt, lang):
     code = writer_lang(lang)
     if code == "pt":
         return nice_weekday_pt(dt)
-    if code == "es":
-        return nice_weekday_es(dt)
+    name = delegated_name("weekday", lang, dt.weekday())
+    if name:
+        return name
     if code == "gl":
         return nice_weekday_gl(dt)
     if code == "el":
@@ -1574,8 +1574,9 @@ def nice_month(dt, lang, date_format='MDY'):
     code = writer_lang(lang)
     if code == "pt":
         return nice_month_pt(dt)
-    if code == "es":
-        return nice_month_es(dt)
+    name = delegated_name("month", lang, dt.month)
+    if name:
+        return name
     if code == "gl":
         return nice_month_gl(dt)
     if code == "el":
@@ -1633,7 +1634,9 @@ def nice_year(dt, lang, bc=False, ad=False):
     if code == "pt":
         return nice_year_pt(dt, bc, variant=portuguese_variant(tag))
     if code == "es":
-        return nice_year_es(dt, bc)
+        # BC years and years outside 1 to 9999: chronologia has no writer
+        year = pronounce_number(dt.year, lang="es")
+        return f"{year} a.C." if bc else year
     if code == "gl":
         return nice_year_gl(dt, bc)
     if code == "el":

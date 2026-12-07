@@ -1,8 +1,7 @@
 """The es year, date and time of nice_year, nice_date, nice_date_time and
 nice_time answer from chronologia.spoken. es-MX and es-AR say "primero" for
 the day 1. nice_time takes the standalone reading of chronologia, with the article
-of the hour. The 12-hour time with a day period and ovos_date_parser.spoken stay
-legacy."""
+of the hour. ovos_date_parser.spoken stays legacy."""
 from datetime import datetime
 
 import pytest
@@ -120,16 +119,6 @@ def test_time_article(lang, dt, h24, text):
 ])
 def test_nice_time_words(lang, dt, h24, text):
     assert nice_time(dt, lang, use_24hour=h24) == text
-
-
-@pytest.mark.parametrize("dt,text", [
-    (datetime(2024, 1, 1, 12, 30), "las doce y media de la mañana"),
-    (datetime(2024, 1, 1, 20, 10), "las ocho y diez de la tarde"),
-])
-def test_day_period_stays_legacy(monkeypatch, dt, text):
-    monkeypatch.setattr(_delegate.spoken, "spoken_time",
-                        lambda *args, **kwargs: "una stub")
-    assert nice_time(dt, "es-ES", use_ampm=True) == text
 
 
 def test_date_time_joins_the_delegated_parts():

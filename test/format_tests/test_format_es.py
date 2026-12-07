@@ -134,8 +134,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                19, 40, 49, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="es-es"),
                          "las ocho menos veinte")
+        # CLDR es dayPeriods: night1 starts at 20:00, the hour that is said
         self.assertEqual(nice_time(dt, lang="es-es", use_ampm=True),
-                         "las ocho menos veinte de la tarde")
+                         "las ocho menos veinte de la noche")
         self.assertEqual(nice_time(dt, lang="es-es", speech=False),
                          "7:40")
         self.assertEqual(nice_time(dt, lang="es-es", speech=False,

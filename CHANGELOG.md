@@ -1,5 +1,13 @@
 # Changelog
 
+## [16.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/16.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/15.0.0a1...16.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Aragonese dates, years and clock come from chronologia; drop dates\_an.py [\#784](https://github.com/OpenVoiceOS/ovos-date-parser/pull/784) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [15.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/15.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/14.0.0a1...15.0.0a1)
@@ -388,10 +396,6 @@
 ## [0.41.1a5](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a5) (2026-11-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a4...0.41.1a5)
-
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#674](https://github.com/OpenVoiceOS/ovos-date-parser/pull/674) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.1a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a4) (2026-11-21)
 

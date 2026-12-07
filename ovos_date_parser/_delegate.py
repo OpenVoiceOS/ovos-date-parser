@@ -6,6 +6,7 @@ raises UnsupportedForm, or the shape is not in ``DELEGATED``.
 """
 import re
 from datetime import datetime
+from enum import IntEnum
 from functools import lru_cache
 from typing import Optional
 
@@ -141,6 +142,211 @@ def _czech_clock(lang: str, dt: datetime, use_24hour: bool,
             and dt.hour % 12 != 2):
         return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h")
     return _czech_legacy_clock(dt, use_24hour, use_ampm)
+
+
+class TimeVariantCA(IntEnum):
+    """The Catalan clock registers: DEFAULT reads the watch ("les quatre i
+    quinze"), BELL and FULL_BELL count the quarters toward the next hour ("un
+    quart de cinc"), SPANISH_LIKE reads "les quatre i quart"."""
+    DEFAULT = 0
+    BELL = 1
+    FULL_BELL = 2
+    SPANISH_LIKE = 3
+
+
+_CA_VARIANT_NAMES = {
+    "default": TimeVariantCA.DEFAULT,
+    "watch": TimeVariantCA.DEFAULT,
+    "standard": TimeVariantCA.SPANISH_LIKE,
+    "central": TimeVariantCA.SPANISH_LIKE,
+    "spanish_like": TimeVariantCA.SPANISH_LIKE,
+    "quarts": TimeVariantCA.BELL,
+    "bell": TimeVariantCA.BELL,
+    "quarts_full": TimeVariantCA.FULL_BELL,
+    "full_bell": TimeVariantCA.FULL_BELL,
+}
+
+
+def _catalan_variant(variant) -> TimeVariantCA:
+    """A member, a member name, an alias or a value; anything else is
+    DEFAULT."""
+    if isinstance(variant, str):
+        key = variant.strip()
+        return (_CA_VARIANT_NAMES.get(key.lower())
+                or TimeVariantCA.__members__.get(key.upper(),
+                                                 TimeVariantCA.DEFAULT))
+    if isinstance(variant, int) and variant in tuple(TimeVariantCA):
+        return TimeVariantCA(variant)
+    return TimeVariantCA.DEFAULT
+
+
+def _ca(number: int) -> str:
+    return pronounce_number(number, lang="ca")
+
+
+def _catalan_hour(hour: int) -> str:
+    """The hour 0 to 11 with its article; 1 and 2 are feminine."""
+    return {0: "les dotze", 1: "la una", 2: "les dues"}.get(
+        hour, f"les {_ca(hour)}")
+
+
+def _catalan_period(table, hour: int) -> str:
+    return next((text for start, text in table if hour >= start), "")
+
+
+# (first hour, words); an hour with no row has no words
+_CA_PERIODS = ((21, " de la nit"), (19, " del vespre"), (13, " de la tarda"),
+               (12, " del migdia"), (6, " del matí"), (1, " de la matinada"),
+               (0, " de la nit"))
+_CA_BELL_PERIODS = ((21, " de la nit"), (19, " del vespre"),
+                    (13, " de la tarda"), (12, " del migdia"), (11, ""),
+                    (6, " del matí"), (1, " de la matinada"), (0, " de la nit"))
+_CA_NEXT_PERIODS = ((21, " de la nit"), (20, ""), (18, " del vespre"),
+                    (12, " de la tarda"), (11, " del migdia"),
+                    (5, " del matí"), (1, ""), (0, " de la matinada"))
+_CA_NEXT_HOUR = {0: ("de dotze", 11, " del migdia", " de la nit"),
+                 1: ("d'una", 12, " de la tarda", " de la matinada"),
+                 2: ("de dues", 13, " de la tarda", " de la nit"),
+                 11: ("d'onze", 22, " de la nit", " del matí")}
+_CA_QUARTS = ("un quart", "dos quarts", "tres quarts")
+# (last minute, words) of the FULL_BELL register, from minute 7 to 58
+_CA_FULL_BELL = ((8, "mig quart"), (11, "mig quart passat"),
+                 (13, "mig quart ben passat"), (16, "un quart"),
+                 (19, "un quart tocat"), (21, "un quart ben tocat"),
+                 (23, "un quart i mig"), (26, "un quart i mig passat"),
+                 (28, "un quart i mig ben passat"), (31, "dos quarts"),
+                 (34, "dos quarts tocats"), (36, "dos quarts ben tocats"),
+                 (38, "dos quarts i mig"), (41, "dos quarts i mig passats"),
+                 (43, "dos quarts i mig ben passats"), (46, "tres quarts"),
+                 (49, "tres quarts tocats"), (51, "tres quarts ben tocats"),
+                 (53, "tres quarts i mig"), (56, "tres quarts i mig passats"),
+                 (58, "tres quarts i mig ben passats"))
+_CA_TO_NEXT_HOUR = frozenset({35, 40, 45, 50, 55})
+
+
+def _catalan_to_next_hour(quarts: str, hour: int) -> str:
+    """``quarts`` "de" the next hour, with the period of ``hour``."""
+    following = (hour + 1) % 12
+    if following in _CA_NEXT_HOUR:
+        name, at, period, other = _CA_NEXT_HOUR[following]
+        return f"{quarts} {name}{period if hour == at else other}"
+    return (f"{quarts} de {_ca(following)}"
+            + _catalan_period(_CA_NEXT_PERIODS, hour))
+
+
+def _catalan_bell(dt: datetime) -> str:
+    minute = dt.minute
+    if minute < 15:
+        if minute in (7, 8):
+            return _catalan_to_next_hour("mig quart", dt.hour)
+        text = _catalan_hour(dt.hour % 12)
+        if minute == 0:
+            text += " en punt"
+        elif minute == 1:
+            text += " i un minut"
+        else:
+            text += f" i {_ca(minute)} minuts"
+        return text + _catalan_period(_CA_BELL_PERIODS, dt.hour)
+    quarts, rest = _CA_QUARTS[minute // 15 - 1], minute % 15
+    if rest in (7, 8):
+        quarts += " i mig"
+    elif rest == 1:
+        quarts += " i un minut"
+    elif rest:
+        quarts += f" i {_ca(rest)} minuts"
+    return _catalan_to_next_hour(quarts, dt.hour)
+
+
+def _catalan_full_bell(dt: datetime) -> str:
+    minute = dt.minute
+    if 7 <= minute <= 58:
+        quarts = next(text for last, text in _CA_FULL_BELL if minute <= last)
+        return _catalan_to_next_hour(quarts, dt.hour)
+    hour = (dt.hour + (minute == 59)) % 12
+    text = _catalan_hour(hour)
+    one = "a" if hour == 1 else "es"
+    if minute == 0:
+        text += " en punt"
+    elif 1 < minute < 5:
+        text += " tocad" + one
+    elif minute < 7:
+        text += " ben tocad" + one
+    if dt.hour == 0:
+        return text + (" de la matinada" if hour == 1 else " de la nit")
+    if dt.hour < 6:
+        return text + (" del matí" if hour == 6 else " de la matinada")
+    if dt.hour < 12:
+        return text + " del matí"
+    if dt.hour == 12:
+        return text + (" de la tarda" if hour == 1 else " del migdia")
+    if dt.hour < 19:
+        return text + (" del vespre" if hour == 7 else " de la tarda")
+    if dt.hour < 21:
+        return text + (" de la nit" if hour == 9 else " del vespre")
+    return text + " de la nit"
+
+
+def _catalan_spanish_like(dt: datetime) -> str:
+    minute, hour = dt.minute, dt.hour
+    if minute in _CA_TO_NEXT_HOUR:
+        minute, hour = minute - 60, hour + 1
+    if hour in (0, 12):
+        text = "les dotze"
+    elif hour in (1, 13):
+        text = "la una"
+    else:
+        # the masculine "dos": "les dos i deu"
+        text = "les " + _ca(hour if hour < 13 else hour - 12)
+    if minute == 15:
+        return text + " i quart"
+    if minute == 30:
+        return text + " i mitja"
+    if minute == -15:
+        return text + " menys quart"
+    if minute > 0:
+        return f"{text} i {_ca(minute)}"
+    if minute < 0:
+        return f"{text} {_ca(minute)}"
+    return text
+
+
+_CA_24H = {1: "la una", 2: "les dues", 21: "les vint-i-una",
+           22: "les vint-i-dues"}
+
+
+def _catalan_watch(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:
+    if use_24hour:
+        text = _CA_24H.get(dt.hour, f"les {_ca(dt.hour)}")
+        return f"{text} i {_ca(dt.minute)}" if dt.minute else text
+    text = _catalan_hour(dt.hour % 12)
+    text += f" i {_ca(dt.minute)}" if dt.minute else " en punt"
+    if use_ampm:
+        text += _catalan_period(_CA_PERIODS, dt.hour)
+    return text
+
+
+#: The 12-hour watch register takes chronologia for the minutes 1 to 14,
+#: where "les" or "la" before its phrase equals the legacy text. With the day
+#: period, the hours 13, 14, 21 and 22 keep the legacy period ("de la tarda",
+#: chronologia "de la nit" and "del vespre").
+_CA_PERIOD_LEGACY_HOURS = frozenset({13, 14, 21, 22})
+
+
+def time_ca(dt: datetime, use_24hour: bool, use_ampm: bool,
+            variant=None) -> str:
+    variant = _catalan_variant(variant)
+    if variant == TimeVariantCA.BELL:
+        return _catalan_bell(dt)
+    if variant == TimeVariantCA.FULL_BELL:
+        return _catalan_full_bell(dt)
+    if variant == TimeVariantCA.SPANISH_LIKE:
+        return _catalan_spanish_like(dt)
+    if (not use_24hour and 1 <= dt.minute <= 14
+            and not (use_ampm and dt.hour in _CA_PERIOD_LEGACY_HOURS)):
+        text = spoken.spoken_time("ca", dt.hour, dt.minute, clock="12h", style="phrase",
+                                  period=use_ampm)
+        return ("la " if text.startswith("una") else "les ") + text
+    return _catalan_watch(dt, use_24hour, use_ampm)
 
 
 #: Spanish: the spoken hour 12 keeps the period of the legacy writer. DPD

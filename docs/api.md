@@ -301,8 +301,7 @@ Catalan can read the clock in several styles. Import the enum and pass it as `va
 
 ```python
 >>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> from ovos_date_parser.dates_ca import TimeVariantCA
+>>> from ovos_date_parser import TimeVariantCA, nice_time
 >>> nice_time(datetime(2023, 1, 15, 15, 30), "ca")
 'les tres i trenta'
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [19.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/19.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/18.0.0a1...19.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Polish clock and years come from chronologia; drop dates\_pl.py [\#791](https://github.com/OpenVoiceOS/ovos-date-parser/pull/791) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [18.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/18.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/17.0.0a1...18.0.0a1)
@@ -396,10 +404,6 @@
 ## [0.41.1a7](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a7) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a6...0.41.1a7)
-
-**Merged pull requests:**
-
-- test\(de\): "auf" before the clock is part of the time [\#681](https://github.com/OpenVoiceOS/ovos-date-parser/pull/681) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.1a6](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a6) (2026-11-23)
 

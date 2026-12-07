@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/9.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/8.0.0a1...9.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Dutch dates, years and times come from chronologia; drop dates\_nl.py [\#767](https://github.com/OpenVoiceOS/ovos-date-parser/pull/767) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [8.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/8.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/7.0.0a1...8.0.0a1)

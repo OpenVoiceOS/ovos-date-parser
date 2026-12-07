@@ -8,8 +8,8 @@ The rules:
   "madrugada" 00:00 to 06:00, morning2 "mañana" 06:00 to 12:00, evening1
   "tarde" 12:00 to 20:00, night1 "noche" 20:00 to 24:00. A phrase that names
   the next hour ("las ocho menos diez") takes the period of that hour.
-* 00:00 reads "las doce de la noche": DPD "hora" 2.2, "los números del 0
-  (para las doce de la noche)".
+* 00:00 reads "las doce de la madrugada", as the legacy writer: CLDR es
+  morning1 from 00:00 and DPD "hora" 2.1 "desde la medianoche".
 * The spoken hour 12 keeps "de la mañana": DPD "hora" 2.1, "No es correcta la
   expresión doce de la tarde, usada en lugar de doce de la mañana, del día o
   del mediodía"; DPD "mediodía", "doce de la mañana". No source rules
@@ -75,7 +75,7 @@ def hour_words(hour):
 
 
 def period(spoken_hour, minute, names_next_hour):
-    if spoken_hour == 0 and (minute == 0 or names_next_hour):
+    if spoken_hour == 0 and names_next_hour:
         return "de la noche"
     if spoken_hour < 6:
         return "de la madrugada"
@@ -121,7 +121,7 @@ def test_every_minute_with_a_day_period(lang, para):
 
 
 @pytest.mark.parametrize("hour,minute,text", [
-    (0, 0, "las doce de la noche"),
+    (0, 0, "las doce de la madrugada"),
     (0, 1, "las doce y uno de la madrugada"),
     (11, 40, "las doce menos veinte de la mañana"),
     (12, 0, "las doce de la mañana"),
@@ -143,7 +143,7 @@ def test_regional_para_with_a_period():
 def test_date_time_with_a_period():
     assert nice_date_time(datetime(2024, 3, 7, 0, 0), "es-ES",
                           datetime(2024, 3, 1), use_ampm=True) == \
-        "jueves, siete a las doce de la noche"
+        "jueves, siete a las doce de la madrugada"
 
 
 @pytest.mark.parametrize("lang", ["es", "es-ES", "es-MX", "es-AR", "es-CO"])

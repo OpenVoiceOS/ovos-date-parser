@@ -100,6 +100,12 @@ for _region in _SV:
 #: CLDR 49 nb dayPeriods midnight "midnatt" (chronologia writes "tolv" for the
 #: phrase at 00:00). No saved source gives a word for 12:00: "middag" is the
 #: legacy text.
+# Spanish midnight with a period keeps the legacy "madrugada": CLDR es
+# morning1 from 00:00 (madrugada) and DPD "hora" 2.1, "de la madrugada (desde
+# la medianoche hasta que amanece)". DPD 2.2 "doce de la noche" glosses the
+# number 0 only and does not rank the period.
+_LEGACY_TEXT.update({(region, 0, 0, "time_period"): "las doce de la madrugada"
+                     for region in _ES})
 _LEGACY_TEXT.update({
     ("nb-NO", 0, 0, "time_phrase"): "midnatt",
     ("nb-NO", 12, 0, "time_phrase"): "middag",

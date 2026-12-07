@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/6.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/5.0.0a2...6.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Turkish clock times come from chronologia; drop dates\_tr.py [\#761](https://github.com/OpenVoiceOS/ovos-date-parser/pull/761) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [5.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/5.0.0a2) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/5.0.0a1...5.0.0a2)
@@ -372,10 +380,6 @@
 ## [0.39.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.39.0a1) (2026-11-17)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.38.0a1...0.39.0a1)
-
-**Merged pull requests:**
-
-- feat: answer extract\_duration from chronologia for 24 locales [\#652](https://github.com/OpenVoiceOS/ovos-date-parser/pull/652) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.38.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.38.0a1) (2026-11-17)
 

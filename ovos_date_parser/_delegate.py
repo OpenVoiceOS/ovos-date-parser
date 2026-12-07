@@ -39,6 +39,7 @@ _AST = frozenset({"ast-ES"})
 _OC = frozenset({"oc-FR"})
 _PL = frozenset({"pl-PL"})
 _RU = frozenset({"ru-RU"})
+_EU = frozenset({"eu-ES"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
@@ -51,9 +52,9 @@ DELEGATED = {
     "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
     "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
     "date": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN
-             | _OC | _RO),
+             | _OC | _RO | _EU),
     "year": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
-             | _AN | _OC | _RO | _PL),
+             | _AN | _OC | _RO | _PL | _EU),
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
@@ -286,7 +287,7 @@ _STANDALONE_DATES = _DE | _FR
 #: Languages whose date names the month of a day on or before the reference
 #: day in the same month ("lunedì, primo gennaio", "Montag, erster Januar");
 #: the others drop it.
-_PAST_NAMES_MONTH = _IT | _DE | _FR
+_PAST_NAMES_MONTH = _IT | _DE | _FR | _EU
 
 #: Languages whose date names the month of every day ("dinsdag, drie mei").
 _ALWAYS_NAMES_MONTH = _NL
@@ -661,6 +662,98 @@ def time_ar(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:
         text += " " + next(word for start, word in _AR_PERIODS
                            if start <= dt.hour)
     return text
+
+
+#: Euskaltzaindia Araua 35, "Orduak nola esan", decision 1: "ordu bata, ordu
+#: biak, hirurak, laurak, bostak, seiak, zazpiak"
+_EU_HOURS = {1: "ordu bata", 2: "ordu biak", 3: "hirurak", 4: "laurak",
+             5: "bostak", 6: "seiak", 7: "zazpiak", 8: "zortziak",
+             9: "bederatziak", 10: "hamarrak", 11: "hamaikak", 12: "hamabiak"}
+
+#: Araua 35, decision 2: the plural mark goes on erdi only, "ordu bat eta
+#: erdiak", "hiru eta erdiak"
+_EU_HALF_HOURS = {1: "ordu bat", 2: "ordu bi"}
+
+#: The Basque 24-hour readings that chronologia does not write: it raises
+#: UnsupportedForm for the hour 0, and drops "ordu" before 2 ("biak"), where
+#: Araua 35 prints "ordu biak". Araua 35, section 5 c), the formal reading:
+#: "Zero ordua / orena eta hogeita hamarrean".
+_EU_24H_HOURS = {0: "zero ordua", 2: "ordu biak"}
+
+#: The part of the day by the first hour said that it covers. Araua 35 and
+#: the EBE entry "orduak nola esan": "gaueko hamabiak" (00:00), "goiz(ald)eko
+#: ordu bata" (01:00), "goizeko 11,30etan", "Eguardiko amabiak laurden
+#: gutxitan", "arratsaldeko 5etan", "iluntzeko 8etatik 11k arte".
+_EU_PERIODS = ((20, "iluntzeko"), (13, "arratsaldeko"), (12, "eguerdiko"),
+               (1, "goizeko"), (0, "gaueko"))
+
+
+def time_eu(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:
+    """The spoken Basque clock. chronologia writes the 24-hour reading of
+    the hours 1 and 3 to 23; it raises UnsupportedForm for the phrase style
+    and the day periods, so the 12-hour clock is the legacy text."""
+    if use_24hour:
+        if dt.hour not in _EU_24H_HOURS:
+            return spoken.spoken_time("eu", dt.hour, dt.minute)
+        text = _EU_24H_HOURS[dt.hour]
+        if dt.minute:
+            text += " eta " + pronounce_number(dt.minute, lang="eu")
+        return text
+    minute = dt.minute
+    # after half past the minutes count down to the next hour
+    hour = (dt.hour + (minute > 30)) % 12 or 12
+    text = _EU_HOURS[hour]
+    if minute == 15:
+        text += " eta laurden"
+    elif minute == 30:
+        half = _EU_HALF_HOURS.get(hour) or pronounce_number(hour, lang="eu")
+        text = half + " eta erdiak"
+    elif minute == 45:
+        text += " laurden gutxi"
+    elif minute > 30:
+        text += " " + pronounce_number(60 - minute, lang="eu") + " gutxi"
+    elif minute:
+        text += " eta " + pronounce_number(minute, lang="eu")
+    if use_ampm:
+        said_hour = (dt.hour + (minute > 30)) % 24
+        return next(word for start, word in _EU_PERIODS
+                    if start <= said_hour) + " " + text
+    return text + " puntuan" if minute == 0 else text
+
+
+def time_inessive_eu(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:
+    """The Basque time in the inessive case, the "at" form of a date and
+    time. Araua 35, "Orduak nola esan": the hour takes the plural inessive
+    ("ordu batean", "bietan", "hiruretan"), erdi and laurden take it after
+    "eta" ("bost eta erdietan", "hirurak eta laurdenetan"), "gutxi" takes
+    -tan ("bostak laurden gutxitan"), and a minute takes the singular
+    inessive ("seiak eta bostean", "laurak eta hogeian"). "puntuan" follows
+    the inflected hour ("zazpietan puntuan", Elhuyar, "en punto")."""
+    time = time_eu(dt, use_24hour, use_ampm)
+    on_the_hour = time.endswith(" puntuan")
+    time = time.removesuffix(" puntuan")
+    if time.endswith(" gutxi"):
+        time += "tan"
+    elif time.endswith(" erdiak"):
+        time = time[:-len("ak")] + "etan"
+    elif time.endswith(" laurden"):
+        time += "etan"
+    elif " eta " in time:
+        if time.endswith("r"):
+            time += "rean"
+        elif time.endswith("a"):
+            time += "n"
+        elif time.endswith(("e", "i", "o", "u")):
+            time += "an"
+        else:
+            time += "ean"
+    elif time.endswith("ordu bata"):
+        time = time[:-len("a")] + "ean"
+    elif time == "zero ordua":
+        time += "n"
+    else:
+        time = time[:-len("ak")] + "etan"
+    return time + " puntuan" if on_the_hour else time
 
 
 def genitive_year_pl(dt: datetime) -> str:

@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the two paths for a new language, reading in chronologia and writing in a nice_* module here
-source: ovos_date_parser/__init__.py:CHRONOLOGIA_LOCALES, nice_time, nice_date, nice_duration; ovos_date_parser/dates_eu.py; ovos_date_parser/res/
+source: ovos_date_parser/__init__.py:CHRONOLOGIA_LOCALES, nice_time, nice_date, nice_duration; ovos_date_parser/_delegate.py; ovos_date_parser/res/
 generated: no
 verify: diff <(sed -n '/^\x60\x60\x60python/,/^\x60\x60\x60$/p' docs/adding-a-language.md | sed '1d;$d' | .venv/bin/python -I -) <(sed -n '/^\x60\x60\x60text/,/^\x60\x60\x60$/p' docs/adding-a-language.md | sed '1d;$d')
 see: languages.md, api.md
@@ -68,7 +68,7 @@ Phrase files that this package adds on top of chronologia, such as era and calen
 
 Write the clock first, then the date family, then the duration words.
 
-1. Create `ovos_date_parser/dates_<code>.py`. Start from a language that is close to yours. Put the sources of every word in the module docstring, as `dates_eu.py` does.
+1. Create `ovos_date_parser/dates_<code>.py`. Start from a language that is close to yours. Put the source of every word beside its table, as the Basque clock tables in `_delegate.py` do.
 
 2. Write `nice_time_<code>(dt, speech=True, use_24hour=False, use_ampm=False)`. With `speech=False` it returns the digit clock.
 

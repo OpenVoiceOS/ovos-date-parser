@@ -38,7 +38,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `en` | English | none | `date_time.json`, `date_words.json` | none |
 | `es` | Spanish | none | `date_words.json` | none |
 | `et` | Estonian | `dates_et.py` | `date_time.json`, `date_words.json` | `nice_time_et`, `nice_year_et` |
-| `eu` | Basque | `dates_eu.py` | `date_time.json`, `date_words.json` | `nice_date_day_eu`, `nice_date_year_eu`, `nice_relative_time_eu`, `nice_time_eu`, `nice_time_inessive_eu`, `nice_year_eu` |
+| `eu` | Basque | none | `date_time.json`, `date_words.json` | none |
 | `fa` | Persian | `dates_fa.py` | `date_time.json`, `date_words.json` | `nice_time_fa` |
 | `fi` | Finnish | `dates_fi.py` | `date_time.json`, `date_words.json` | `nice_time_fi`, `nice_year_fi` |
 | `fr` | French | none | `date_time.json`, `date_words.json` | none |
@@ -93,7 +93,7 @@ others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
 `nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
 bc=False)`. The three languages with the full family are el, fy and he.
 
-The year writers of cs, et, eu, fi and sv take the place of the shared year
+The year writers of cs, et, fi and sv take the place of the shared year
 writer. The duration writers `nice_duration_<code>(duration, speech=True)` exist
 for az and uk, because their numerals decline.
 
@@ -103,18 +103,20 @@ for az and uk, because their numerals decline.
 'один час одна минута тридцать секунд'
 ```
 
-Basque writes dates from the shared data and adds three helpers. The functions
-`nice_date_day_eu(dt)` and `nice_date_year_eu(dt)` give the day and the year
-with the Basque suffixes, and `nice_time_inessive_eu(dt, use_24hour=False,
-use_ampm=False)` gives the time in the inessive case. `nice_relative_time_eu(when,
-relative_to)` is the only relative-time writer of a single language.
+Basque takes the year, and the date with a year from 1 to 9999, from
+chronologia. The clock is in `_delegate.py`, because chronologia raises
+`UnsupportedForm` for the phrase style, the day periods and the inessive case.
+`nice_date_time` gives the time in the inessive case. The relative time uses
+the shared writer with the `relative_units` and `relative_one` keys of
+`res/eu/date_words.json`.
 
 ```python
->>> from ovos_date_parser import nice_date_day_eu, nice_date_year_eu, nice_time_inessive_eu
->>> nice_date_day_eu(dt), nice_date_year_eu(dt)
-('bosta', 'bi mila eta hogeita lauko')
->>> nice_time_inessive_eu(dt)
-'hiru eta erdietan'
+>>> from datetime import datetime
+>>> from ovos_date_parser import nice_date_time, nice_relative_time
+>>> nice_date_time(datetime(2024, 3, 5, 3, 30), "eu", datetime(2020, 1, 1))
+'asteartea, bi mila eta hogeita lauko martxoaren bosta hiru eta erdietan'
+>>> nice_relative_time(datetime(2024, 3, 5, 0, 0, 1), datetime(2024, 3, 5), "eu")
+'segundo bat'
 ```
 
 Western Frisian adds a part-of-day writer, `nice_part_of_day_fy(dt,

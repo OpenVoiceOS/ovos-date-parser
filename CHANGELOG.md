@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a1...22.0.1a2)
+
+**Merged pull requests:**
+
+- test: French whole hours read on the 24-hour clock [\#807](https://github.com/OpenVoiceOS/ovos-date-parser/pull/807) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.0a2...22.0.1a1)
@@ -400,10 +408,6 @@
 ## [0.41.4a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a2) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.4a1...0.41.4a2)
-
-**Merged pull requests:**
-
-- test: align the chronologia-gap rows with chronologia 0.43.13a5 [\#693](https://github.com/OpenVoiceOS/ovos-date-parser/pull/693) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.4a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a1) (2026-11-24)
 

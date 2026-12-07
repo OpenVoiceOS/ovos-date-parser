@@ -113,7 +113,7 @@ the shared writer with the `relative_units` and `relative_one` keys of
 ```python
 >>> from datetime import datetime
 >>> from ovos_date_parser import nice_date_time, nice_relative_time
->>> nice_date_time(datetime(2024, 3, 5, 3, 30), "eu", now=datetime(2020, 1, 1))
+>>> nice_date_time(datetime(2024, 3, 5, 3, 30), "eu", datetime(2020, 1, 1))
 'asteartea, bi mila eta hogeita lauko martxoaren bosta hiru eta erdietan'
 >>> nice_relative_time(datetime(2024, 3, 5, 0, 0, 1), datetime(2024, 3, 5), "eu")
 'segundo bat'

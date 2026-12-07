@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/10.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/9.0.0a1...10.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Spanish clock times and names come from chronologia; drop dates\_es.py [\#769](https://github.com/OpenVoiceOS/ovos-date-parser/pull/769) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [9.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/9.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/8.0.0a1...9.0.0a1)
@@ -284,10 +292,6 @@
 ## [0.41.4a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a1) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.3a1...0.41.4a1)
-
-**Closed issues:**
-
-- Routed remainder keeps the typed case and drops sv "klockan" and "och"; the legacy remainder was lower case and kept both [\#660](https://github.com/OpenVoiceOS/ovos-date-parser/issues/660)
 
 **Merged pull requests:**
 

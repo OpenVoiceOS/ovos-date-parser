@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py
 generated: no
 verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE'}; assert 'de-DE' in _STANDALONE_DATES"
 see: how-it-works.md, writers.md, adding-a-language.md
@@ -70,7 +70,7 @@ turned into it.
 | `time_24h_hour` | legacy | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy |
 | `time_phrase` (12-hour clock, no day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
-| `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | legacy | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) |
 | `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) |
 
@@ -140,15 +140,28 @@ chronologia. These rules set the text:
 - `nice_date_time` joins the date and the time with "a": "jueves, siete de
   marzo a la una y cuarto", "miércoles, primero de mayo a veinte para las
   diez".
+- The 12-hour time with a day period (`use_ampm=True`) takes the bands of
+  Unicode CLDR es: "de la madrugada" from 00:01 to 05:59, "de la mañana" to
+  11:59, "de la tarde" to 19:59, "de la noche" from 20:00. A phrase that names
+  the next hour takes the period of that hour: "las ocho menos veinte de la
+  noche" at 19:40. At 00:00 the text is "las doce de la noche" (DPD, "hora"
+  2.2, "los números del 0 (para las doce de la noche)").
+- The spoken hour 12 keeps "de la mañana", as the legacy writer wrote it (DPD,
+  "hora" 2.1: "doce de la mañana, del día o del mediodía"; "mediodía": "doce
+  de la mañana"). The table `_PERIOD_TEXT` replaces the "del mediodía" of
+  chronologia. No source rules "del mediodía" for 12:01 to 12:59 or for "las
+  doce menos veinte".
+- `nice_weekday` and `nice_month` read the names from `spoken_date(weekday=)`
+  and `spoken_date(month=)` of chronologia (lowercase, DPD "fecha" 2.a).
+- `nice_day` writes "5 de marzo" or "marzo 5" (CLDR es, `MMMMd`, the day
+  unpadded). The table `_DAY_MONTH` in `__init__.py` holds the patterns.
 
 These shapes stay legacy:
 
-- The 12-hour time with a day period (`use_ampm=True`). At 00:00 chronologia
-  says "las doce de la noche", legacy "las doce de la madrugada". In this
-  shape `es-MX` chronologia says "veinte para las nueve de la noche", legacy
-  "las nueve menos veinte de la noche".
-- `ovos_date_parser.spoken`, a BC year and the words "hoy", "mañana" and
-  "ayer".
+- `ovos_date_parser.spoken`, and the words "ayer", "hoy" and "mañana" (the
+  table `_RELATIVE_DAYS`).
+- A BC year and a year outside 1 to 9999: the cardinal of ovos-number-parser,
+  with "a.C." after a BC year.
 
 ## German
 

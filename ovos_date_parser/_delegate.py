@@ -42,10 +42,8 @@ DELEGATED = {
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
     "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
                     | _KAB | _ID | _MS | _SV | _TR),
-    # Spanish: chronologia says "las doce de la noche" at 00:00, legacy "de
-    # la madrugada", and es-MX "veinte para las nueve de la noche", legacy
-    # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _FR | _NL | _DA | _NB | _EN | _KAB | _ID | _MS | _SV | _TR,
+    "time_period": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
+                    | _KAB | _ID | _MS | _SV | _TR),
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
@@ -58,6 +56,22 @@ DELEGATED = {
 #: writes digits there, and "tjugoen".
 _LEGACY_MINUTES = dict.fromkeys(
     _SV, frozenset({1, 21, 31, 32, 33, 34, 36, 37, 38, 39, 59}))
+
+#: Spanish: the spoken hour 12 keeps the period of the legacy writer. DPD
+#: 'hora' 2.1: "No es correcta la expresión doce de la tarde, usada en lugar
+#: de doce de la mañana, del día o del mediodía"; DPD 'mediodía': "doce de la
+#: mañana". "de la mañana" comes first, and no source rules "del mediodía"
+#: for 12:01 to 12:59 or for a phrase that names the hour 12 ("doce menos
+#: cuarto"). chronologia writes "del mediodía" for the whole hour.
+_PERIOD_TEXT = dict.fromkeys(_ES, {"del mediodía": "de la mañana"})
+
+#: Spanish "ayer", "hoy" and "mañana", by region and day offset. They are the
+#: legacy words, and chronologia has no form for them.
+_RELATIVE_DAYS = dict.fromkeys(_ES, {-1: "ayer", 0: "hoy", 1: "mañana"})
+
+#: Languages whose weekday and month names come from chronologia (CLDR es:
+#: lowercase, as DPD 'fecha' 2.a writes them).
+_NAME_LANGS = frozenset({"es"})
 
 #: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
 #: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
@@ -86,6 +100,12 @@ for _region in _SV:
 #: CLDR 49 nb dayPeriods midnight "midnatt" (chronologia writes "tolv" for the
 #: phrase at 00:00). No saved source gives a word for 12:00: "middag" is the
 #: legacy text.
+# Spanish midnight with a period keeps the legacy "madrugada": CLDR es
+# morning1 from 00:00 (madrugada) and DPD "hora" 2.1, "de la madrugada (desde
+# la medianoche hasta que amanece)". DPD 2.2 "doce de la noche" glosses the
+# number 0 only and does not rank the period.
+_LEGACY_TEXT.update({(region, 0, 0, "time_period"): "las doce de la madrugada"
+                     for region in _ES})
 _LEGACY_TEXT.update({
     ("nb-NO", 0, 0, "time_phrase"): "midnatt",
     ("nb-NO", 12, 0, "time_phrase"): "middag",
@@ -257,6 +277,9 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                                       style=style,
                                       period=use_ampm and marks is None,
                                       standalone=standalone)
+            if use_ampm:
+                for old, new in _PERIOD_TEXT.get(region, {}).items():
+                    text = text.replace(old, new)
             if use_ampm and marks:
                 text = text.removesuffix(_WHOLE_HOUR_WORDS.get(region, ""))
                 return prefix + text + marks[dt.hour >= 12]
@@ -270,7 +293,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             return spoken.spoken_year(lang, dt.year)
         # "today", "tomorrow" and "yesterday" are legacy words
         if now is not None and abs((dt.date() - now.date()).days) <= 1:
-            return None
+            return _RELATIVE_DAYS.get(_region_key(lang), {}).get(
+                (dt.date() - now.date()).days)
         if now is None:
             fields = dict(day=dt.day, month=dt.month, year=dt.year)
         else:
@@ -294,3 +318,14 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
     except spoken.UnsupportedForm:
         return None
 
+
+
+def delegated_name(kind: str, lang: str, value: int) -> Optional[str]:
+    """The name of a weekday (0 is Monday) or month (1 is January), with
+    ``kind`` "weekday" or "month", or None when the legacy path answers."""
+    if primary_language(lang) not in _NAME_LANGS:
+        return None
+    tag = chronologia_tag("date", lang)
+    if tag is None:
+        return None
+    return spoken.spoken_date(tag, **{kind: value})

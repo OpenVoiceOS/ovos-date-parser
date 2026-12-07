@@ -71,6 +71,15 @@ _PERIOD_TEXT = dict.fromkeys(_ES, {"del mediodía": "de la mañana"})
 _HOUR_PERIOD_TEXT = dict.fromkeys(
     _DE, {22: ("abends", "nachts"), 23: ("abends", "nachts")})
 
+#: German quarter hours that keep the legacy word before the next hour, by
+#: region and minute: the word replaces "halb" in the half-hour phrase
+#: ("viertel eins", "dreiviertel eins"). openthesaurus marks both "viertel
+#: nach (zwölf)" and "viertel (eins)" as regional, so the legacy form stays
+#: at :15. At :45 it marks "dreiviertel (eins)" "österr., süddt.", so de-AT
+#: keeps it; the other regions read "Viertel vor (eins)", unmarked.
+_QUARTER_WORDS = dict.fromkeys(_DE, {15: "viertel"})
+_QUARTER_WORDS["de-AT"] = {15: "viertel", 45: "dreiviertel"}
+
 #: German hour 0 on the 12-hour clock keeps the legacy "null Uhr": Duden
 #: "Mitternacht" lists "null Uhr, vierundzwanzig Uhr, zwölf Uhr nachts", the
 #: legacy form first. chronologia writes "zwölf Uhr".
@@ -292,18 +301,25 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 prefix = ""
             default, by_minute = _TIME_STYLES.get(region, _DEFAULT_TIME_STYLE)
             style = by_minute.get(dt.minute, default)
+            minute = dt.minute
+            quarter = _QUARTER_WORDS.get(region, {}).get(minute)
+            if quarter:
+                minute = 30
             marks = _AMPM_MARKS.get(region)
             # a mark of the caller replaces the period words of chronologia
-            text = spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+            text = spoken.spoken_time(lang, dt.hour, minute, clock="12h",
                                       style=style,
                                       period=use_ampm and marks is None,
                                       standalone=standalone)
+            if quarter:
+                text = quarter + text.removeprefix("halb")
             if use_ampm:
                 for old, new in _PERIOD_TEXT.get(region, {}).items():
                     text = text.replace(old, new)
                 old, new = _HOUR_PERIOD_TEXT.get(region, {}).get(
                     dt.hour, ("", ""))
-                text = text.removesuffix(old) + new
+                if old and text.endswith(old):
+                    text = text.removesuffix(old) + new
             if dt.hour == 0 and region in _HOUR_ZERO_TEXT:
                 text = text.replace(*_HOUR_ZERO_TEXT[region], 1)
             if use_ampm and marks:

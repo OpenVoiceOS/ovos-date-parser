@@ -5,10 +5,13 @@ The rules:
 
 * The clock reads the hour, "Uhr" and the minutes (Duden, "Uhr": "elf Uhr
   sieben"); the hour 1 is "ein" before "Uhr" (Duden, "Uhr": "es ist ein Uhr").
-* The quarter and the half hour read as phrases: "Viertel nach zehn", "halb
-  elf", "Viertel vor elf" (DWDS, "Viertel": "Viertel ... nach, vor zehn";
-  DWDS, "halb": "halb zwölf Uhr (= elf Uhr dreißig)"). The bare hour 1 in a
-  phrase is "eins".
+* The quarter and the half hour read as phrases: "viertel elf", "halb elf",
+  "Viertel vor elf" (DWDS, "halb": "halb zwölf Uhr (= elf Uhr dreißig)";
+  DWDS, "Uhr": "(ein) Viertel vor sechs"). openthesaurus marks both
+  "viertel nach (zwölf)" and "viertel (eins)" as regional, so :15 keeps the
+  legacy "viertel" before the next hour. It marks "dreiviertel (eins)"
+  "österr.", so de-AT keeps the legacy "dreiviertel" at :45. The bare hour 1
+  in a phrase is "eins".
 * 00:00 is "Mitternacht" (Duden, "Mitternacht"). The other minutes of the
   hour 0 read "null Uhr" (Duden, "Mitternacht": "null Uhr, vierundzwanzig
   Uhr, zwölf Uhr nachts"). The hour 12 reads "zwölf Uhr" (DWDS, "Uhr":
@@ -62,9 +65,11 @@ def expected(hour, minute, use_ampm, tag):
         return "Mitternacht"
     after = clock_hour(hour + 1)
     if minute == 15:
-        text = "Viertel nach " + number(clock_hour(hour))
+        text = "viertel " + number(after)
     elif minute == 30:
         text = "halb " + number(after)
+    elif minute == 45 and tag == "de-AT":
+        text = "dreiviertel " + number(after)
     elif minute == 45:
         text = "Viertel vor " + number(after)
     else:
@@ -96,13 +101,31 @@ def test_twelve_hour_clock(tag, use_ampm):
     (0, 11, "null Uhr elf"),
     (12, 11, "zwölf Uhr elf"),
     (12, 0, "zwölf Uhr"),
-    (10, 15, "Viertel nach zehn"),
+    (10, 15, "viertel elf"),
     (10, 45, "Viertel vor elf"),
     (14, 30, "halb drei"),
     (1, 5, "ein Uhr fünf"),
 ])
 def test_hand_typed_rows(hour, minute, text):
     assert nice_time(datetime(2024, 1, 1, hour, minute), "de-DE") == text
+
+
+@pytest.mark.parametrize("hour,minute,text", [
+    (10, 15, "viertel elf"),
+    (10, 45, "dreiviertel elf"),
+    (12, 45, "dreiviertel eins"),
+])
+def test_austrian_quarters(hour, minute, text):
+    assert nice_time(datetime(2024, 1, 1, hour, minute), "de-AT") == text
+
+
+def test_night_period_once(monkeypatch):
+    """A text that already ends in "nachts" gets no second "nachts"."""
+    from ovos_date_parser import _delegate
+    monkeypatch.setattr(_delegate.spoken, "spoken_time",
+                        lambda *args, **kwargs: "zehn Uhr nachts")
+    assert nice_time(datetime(2024, 1, 1, 22, 0), "de-DE",
+                     use_ampm=True) == "zehn Uhr nachts"
 
 
 @pytest.mark.parametrize("hour,minute,text", [

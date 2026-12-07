@@ -127,9 +127,9 @@ class TestNiceTime_de(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                12, 15, 9, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "Viertel nach zwölf")
+                         "viertel eins")
         self.assertEqual(nice_time(dt, "de", use_ampm=True),
-                         "Viertel nach zwölf mittags")
+                         "viertel eins mittags")
         self.assertEqual(nice_time(dt, "de", speech=False),
                          "12:15 uhr")
         self.assertEqual(nice_time(dt, "de", speech=False,

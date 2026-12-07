@@ -10,6 +10,7 @@ from typing import Optional
 
 from chronologia import spoken
 from linguatag import default_region, standardize_lang
+from ovos_number_parser import pronounce_number
 
 from ovos_date_parser.common import primary_language, writer_lang
 
@@ -29,19 +30,20 @@ _SV = frozenset({"sv-SE", "sv-FI"})
 _ID = frozenset({"id-ID"})
 _MS = frozenset({"ms-MY"})
 _TR = frozenset({"tr-TR"})
+_GL = frozenset({"gl-ES"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB,
-    "time_24h_hour": _PT | _TIMES | _KAB,
+    "time_24h": _PT | _TIMES | _KAB | _GL,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB,
-    "time_period": _PT | _TIMES | _KAB,
-    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
-    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV,
+    "time_phrase": _PT | _TIMES | _KAB | _GL,
+    "time_period": _PT | _TIMES | _KAB | _GL,
+    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL,
+    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL,
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
@@ -128,11 +130,12 @@ _HOUR_ZERO_TEXT = dict.fromkeys(_DE, ("zwölf Uhr", "null Uhr"))
 #: legacy words, and chronologia has no form for them.
 _RELATIVE_DAYS = dict.fromkeys(_ES, {-1: "ayer", 0: "hoy", 1: "mañana"})
 _RELATIVE_DAYS.update(dict.fromkeys(_PT, {-1: "ontem", 0: "hoje", 1: "amanhã"}))
+_RELATIVE_DAYS.update(dict.fromkeys(_GL, {-1: "onte", 0: "hoxe", 1: "mañá"}))
 
 #: Languages whose weekday and month names come from chronologia (CLDR es:
 #: lowercase, as DPD 'fecha' 2.a writes them; pt: lowercase, Acordo
 #: Ortográfico de 1990, Base XIX 1.º b)).
-_NAME_LANGS = frozenset({"es", "pt"})
+_NAME_LANGS = frozenset({"es", "gl", "pt"})
 
 #: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
 #: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
@@ -156,6 +159,10 @@ for _region in _SV:
     for _shape in ("time_phrase", "time_period"):
         _LEGACY_TEXT[(_region, 0, 0, _shape)] = "midnatt"
         _LEGACY_TEXT[(_region, 12, 0, _shape)] = "middag"
+
+#: Galician 01:00 on the 24-hour clock keeps the legacy text: chronologia
+#: writes "unha" with no source, and no source reads the hour either way.
+_LEGACY_TEXT[("gl-ES", 1, 0, "time_24h_hour")] = "a unha cero cero"
 
 #: Norwegian Bokmål midnight and noon, by (region, hour, minute, shape).
 #: CLDR 49 nb dayPeriods midnight "midnatt" (chronologia writes "tolv" for the
@@ -273,6 +280,45 @@ _LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
                  "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
 
 
+#: The Galician 12-hour clock. chronologia reads from a source only the whole
+#: hour, "e cuarto" and "e media"; it writes the other minutes as digits
+#: ("oito vinte e cinco"), and no saved source reads them or a "menos" form
+#: either way. So the legacy shape stays: "e" and the minute, "menos" and the
+#: next hour on the 5-minute grid from 35 on, and the day period of the hour
+#: that the phrase names, "da mañá" up to 12 (no source sets the bounds). The
+#: hour word is chronologia's, feminine like "hora" (RAG Normas 16.1
+#: "dous/dúas"; RAG Dicionario "hora", "substantivo feminino").
+_GL_TO_NEXT_HOUR = {35: "vinte e cinco", 40: "vinte", 45: "cuarto",
+                    50: "dez", 55: "cinco"}
+_GL_MINUTES = {0: "", 15: " e cuarto", 30: " e media"}
+_GL_PERIODS = ((21, "da noite"), (13, "da tarde"), (6, "da mañá"),
+               (0, "da madrugada"))
+
+
+def _galician_article(text: str) -> str:
+    """The article of the hour: "a unha", "as dúas" (the legacy shape)."""
+    return ("a " if text.startswith("unha") else "as ") + text
+
+
+def _galician_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
+    hour, minute = dt.hour, dt.minute
+    if minute in _GL_TO_NEXT_HOUR:
+        hour += 1
+        minutes = " menos " + _GL_TO_NEXT_HOUR[minute]
+    elif minute in _GL_MINUTES:
+        minutes = _GL_MINUTES[minute]
+    else:
+        minutes = " e " + pronounce_number(minute, lang="gl")
+    text = spoken.spoken_time(lang, hour % 24, 0, clock="12h",
+                              style="digits") + minutes
+    if use_ampm:
+        text += " " + next(word for start, word in _GL_PERIODS
+                           if hour >= start)
+    elif not minute:
+        text += " en punto"
+    return _galician_article(text)
+
+
 _ALIAS_WRITERS = frozenset({"id", "ms"})
 
 
@@ -334,6 +380,11 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             region = _region_key(lang)
             prefix = _CLOCK_PREFIX.get(region, "")
             zero = dt.minute < 10 and region in _ZERO_MINUTES
+            if region in _GL:
+                if not use_24hour:
+                    return _galician_clock(lang, dt, use_ampm)
+                return _galician_article(spoken.spoken_time(lang, dt.hour,
+                                                            dt.minute))
             if use_24hour:
                 if region in _TR and dt.hour == 0:
                     return _turkish_hour_zero(lang, dt.minute)

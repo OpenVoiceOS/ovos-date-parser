@@ -43,7 +43,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `fi` | Finnish | `dates_fi.py` | `date_time.json`, `date_words.json` | `nice_time_fi`, `nice_year_fi` |
 | `fr` | French | none | `date_time.json`, `date_words.json` | none |
 | `fy` | Western Frisian | `dates_fy.py` | none | `nice_date_fy`, `nice_date_time_fy`, `nice_day_fy`, `nice_month_fy`, `nice_part_of_day_fy`, `nice_time_fy`, `nice_weekday_fy`, `nice_year_fy` |
-| `gl` | Galician | `dates_gl.py` | `date_words.json` | `nice_date_gl`, `nice_date_time_gl`, `nice_day_gl`, `nice_month_gl`, `nice_time_gl`, `nice_weekday_gl`, `nice_year_gl` |
+| `gl` | Galician | none | `date_words.json` | none |
 | `he` | Hebrew | `dates_he.py` | `date_words.json` | `nice_date_he`, `nice_date_time_he`, `nice_day_he`, `nice_month_he`, `nice_time_he`, `nice_weekday_he`, `nice_year_he` |
 | `hr` | Croatian | `dates_hr.py` | `date_time.json`, `date_words.json` | `nice_time_hr` |
 | `hu` | Hungarian | `dates_hu.py` | `date_time.json`, `date_words.json` | `nice_time_hu` |
@@ -91,17 +91,17 @@ optional reference datetime and `include_weekday=True`. `nice_date_time_<code>`
 takes `dt`, the reference datetime, `use_24hour=False` and `use_ampm=False`. The
 others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
 `nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
-bc=False)`. The eight languages with the full family are an, ast, el, fy, gl,
-he, oc and ro.
+bc=False)`. The seven languages with the full family are an, ast, el, fy, he,
+oc and ro.
 
 ```python
->>> from ovos_date_parser import nice_date_gl, nice_day_gl, nice_weekday_gl, nice_month_gl, nice_date_time_gl
->>> nice_date_gl(dt)
-'venres, cinco de xaneiro de dous mil e vinte e catro'
->>> nice_day_gl(dt), nice_weekday_gl(dt), nice_month_gl(dt)
-('5 xaneiro', 'venres', 'xaneiro')
->>> nice_date_time_gl(dt)
-'venres, cinco de xaneiro de dous mil e vinte e catro ás tres e media'
+>>> from ovos_date_parser import nice_date_ro, nice_day_ro, nice_weekday_ro, nice_month_ro, nice_date_time_ro
+>>> nice_date_ro(dt)
+'Vineri, cinci ianuarie, două mii douăzeci și patru'
+>>> nice_day_ro(dt), nice_weekday_ro(dt), nice_month_ro(dt)
+('5 Ianuarie', 'Vineri', 'Ianuarie')
+>>> nice_date_time_ro(dt)
+'Vineri, cinci ianuarie, două mii douăzeci și patru la ora trei și jumătate'
 ```
 
 The year writers of cs, et, eu, fi, pl and sv take the place of the shared year

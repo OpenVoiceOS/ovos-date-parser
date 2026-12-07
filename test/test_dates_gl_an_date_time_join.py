@@ -2,7 +2,7 @@
 
 Galician contracts the preposition "a" with the article: Real Academia
 Galega, Normas ortográficas e morfolóxicas do idioma galego, 23rd edition
-(2012), 2.7.1: "á (a + a artigo; subst.)", "ás (a + as artigo; subst.)". nice_time_gl gives the hour with its article ("a unha e vinte",
+(2012), 2.7.1: "á (a + a artigo; subst.)", "ás (a + as artigo; subst.)". nice_time gives the Galician hour with its article ("a unha e vinte",
 "as catro e vinte"), so the date-time says "á unha e vinte" and "ás catro
 e vinte", not "ás a unha" or "ás as catro".
 

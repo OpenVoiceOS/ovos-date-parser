@@ -33,15 +33,13 @@ _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
-_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR
+_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
     "time_24h": _PT | _TIMES | _KAB,
     "time_24h_hour": _PT | _TIMES | _KAB,
     "time_clock": _PT | _IT,
-    "time_phrase": (_PT | _FR | _NL | _DE | _ES | _DA | _NB
-                    | _EN | _KAB | _ID | _MS | _SV | _TR),
-    "time_period": (_PT | _FR | _NL | _DE | _ES | _DA | _NB
-                    | _EN | _KAB | _ID | _MS | _SV | _TR),
+    "time_phrase": _PT | _TIMES | _KAB,
+    "time_period": _PT | _TIMES | _KAB,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV,
 }
@@ -62,6 +60,10 @@ _LEGACY_MINUTES = dict.fromkeys(
 #: for 12:01 to 12:59 or for a phrase that names the hour 12 ("doce menos
 #: cuarto"). chronologia writes "del mediodía" for the whole hour.
 _PERIOD_TEXT = dict.fromkeys(_ES, {"del mediodía": "de la mañana"})
+#: Italian keeps the legacy "della mattina": Treccani "mattina", "alle otto,
+#: alle dieci della (o di) m.", puts it first. chronologia writes "di
+#: mattina" (CLDR it).
+_PERIOD_TEXT.update(dict.fromkeys(_IT, {"di mattina": "della mattina"}))
 
 #: German hours whose day period keeps the legacy word, by region and hour.
 #: Gottschewski, Uhrzeiten: "nachts: ... 22:00〜6:00 位"; CLDR de evening1
@@ -88,6 +90,25 @@ _HOUR_PERIOD_TEXT["pt-BR"] = {5: ("da manhã", "da madrugada"),
 #: não meio-dia e meio)" (legacy), so the legacy "meio-dia e meia" stays.
 _PHRASE_REGION = {
     "pt-BR": ("pt-PT", frozenset({0, 15, 30, 35, 40, 45, 50, 55}))}
+
+#: Italian 12-hour minutes that keep the legacy words, by region and minute:
+#: (the minute that chronologia reads, its words, the legacy words). Crusca
+#: 24272 quotes Zingarelli, "sono le nove e tre quarti, o le dieci meno un
+#: quarto", and GDLI, "E un quarto; e tre quarti [...] – Meno un quarto": both
+#: put "e tre quarti" first. At :30 Crusca 48 has "le tre e mezza" and "alle
+#: tre e trenta", Crusca 2968 (GDLI) "le dodici e trenta"; no source ranks
+#: them, so the legacy "e trenta" stays.
+_MINUTE_TEXT = dict.fromkeys(_IT, {30: (30, "e mezza", "e trenta"),
+                                   45: (15, "e un quarto", "e tre quarti")})
+
+#: Regions that read the minutes 1 to 9 with "zero" ("una e zero cinque"),
+#: the legacy text. No saved source reads these minutes either way.
+_ZERO_MINUTES = _IT
+
+#: Italian hour 12 after noon without a day period keeps the legacy "dodici":
+#: Crusca 2968, "alle dodici e mezza (12.30)"; Treccani "mezzogiorno", "è m. e
+#: un quarto". No source ranks them.
+_HOUR_TWELVE_TEXT = dict.fromkeys(_IT, ("mezzogiorno", "dodici"))
 
 #: German quarter hours that keep the legacy word before the next hour, by
 #: region and minute: the word replaces "halb" in the half-hour phrase
@@ -312,16 +333,23 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             standalone = _region_key(lang) in _STANDALONE_TIMES
             region = _region_key(lang)
             prefix = _CLOCK_PREFIX.get(region, "")
+            zero = dt.minute < 10 and region in _ZERO_MINUTES
             if use_24hour:
                 if region in _TR and dt.hour == 0:
                     return _turkish_hour_zero(lang, dt.minute)
-                return prefix + spoken.spoken_time(lang, dt.hour, dt.minute,
-                                                   standalone=standalone)
+                text = spoken.spoken_time(lang, dt.hour, dt.minute,
+                                          standalone=standalone)
+                if zero:
+                    # the first " e " joins the hour and the minute
+                    text = text.replace(" e ", " e zero ", 1)
+                return prefix + text
             if use_ampm and region in _PREFIX_NOT_BEFORE_PERIOD:
                 prefix = ""
             default, by_minute = _TIME_STYLES.get(region, _DEFAULT_TIME_STYLE)
             style = by_minute.get(dt.minute, default)
             minute = dt.minute
+            minute, old_words, new_words = _MINUTE_TEXT.get(region, {}).get(
+                minute, (minute, "", ""))
             quarter = _QUARTER_WORDS.get(region, {}).get(minute)
             if quarter:
                 minute = 30
@@ -335,6 +363,13 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                                       standalone=standalone)
             if quarter:
                 text = quarter + text.removeprefix("halb")
+            if old_words:
+                text = text.replace(old_words, new_words)
+            if zero:
+                text = text.replace(" e ", " e zero ", 1)
+            if dt.hour == 12 and dt.minute and not use_ampm \
+                    and region in _HOUR_TWELVE_TEXT:
+                text = text.replace(*_HOUR_TWELVE_TEXT[region], 1)
             if use_ampm:
                 for old, new in _PERIOD_TEXT.get(region, {}).items():
                     text = text.replace(old, new)

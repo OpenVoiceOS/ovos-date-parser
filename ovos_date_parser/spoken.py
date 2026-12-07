@@ -16,8 +16,6 @@ from chronologia import spoken as _chronologia_spoken
 from ovos_date_parser._delegate import chronologia_tag, delegated_writer
 from ovos_date_parser.common import primary_language
 
-from ovos_date_parser.dates_it import spoken_time_it
-
 
 class UnsupportedForm(NotImplementedError):
     """This language has no reading for this form, field, style or case."""
@@ -44,19 +42,36 @@ def _time_pt(lang, hour, minute, second, clock, style, period):
         return None
 
 
+#: The Italian 12-hour phrase with a day period names the period of the
+#: moment, also before the next hour ("sei meno un quarto di notte" at
+#: 05:45); chronologia names the period of the next hour. No source rules
+#: either way, so the legacy text stays: by hour, (chronologia, legacy).
+_IT_NEXT_HOUR_PERIOD = {5: ("di mattina", "di notte"),
+                        17: ("di sera", "del pomeriggio")}
+
+
 def _time_it(lang, hour, minute, second, clock, style, period):
     """The it reading of a clock time, or None for a form with no reading.
-    The 12-hour phrase stays legacy: chronologia says "mezzanotte" and
-    "mezzogiorno" for the whole hour without a day period."""
-    if style == "phrase":
-        return spoken_time_it(hour, minute, second, clock=clock, style=style,
-                              period=period)
+    Without a day period the 12-hour phrase names the hours 0 and 12
+    "dodici" (Crusca 2968, "alle dodici precise"), the legacy text;
+    chronologia says "mezzanotte" and "mezzogiorno"."""
     try:
-        return _chronologia_spoken.spoken_time(
+        text = _chronologia_spoken.spoken_time(
             chronologia_tag("time_clock", lang), hour, minute, second,
             clock=clock, style=style, period=period)
     except _chronologia_spoken.UnsupportedForm:
         return None
+    if style != "phrase":
+        return text
+    if not period:
+        for word in ("mezzanotte", "mezzogiorno"):
+            if text.startswith(word):
+                return "dodici" + text.removeprefix(word)
+        return text
+    new, old = _IT_NEXT_HOUR_PERIOD.get(hour, ("", ""))
+    if minute == 45 and new and text.endswith(new):
+        return text.removesuffix(new) + old
+    return text
 
 
 def _time_nl(lang, hour, minute, second, clock, style, period):

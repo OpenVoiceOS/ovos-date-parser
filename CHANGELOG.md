@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/10.0.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/10.0.0a1...10.0.0a2)
+
+**Merged pull requests:**
+
+- refactor: Swedish years come from chronologia [\#771](https://github.com/OpenVoiceOS/ovos-date-parser/pull/771) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/10.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/9.0.0a1...10.0.0a1)
@@ -325,10 +333,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a7...0.41.2a1)
 
-**Closed issues:**
-
-- hu extract\_duration: the "hét" guard in \_normalize\_hu fails when ovos-number-parser reads hu through numtag [\#662](https://github.com/OpenVoiceOS/ovos-date-parser/issues/662)
-
 **Merged pull requests:**
 
 - fix: follow chronologia 0.43.0a1 \(daypart before a clock, year-less ordinal day\) [\#686](https://github.com/OpenVoiceOS/ovos-date-parser/pull/686) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
@@ -392,10 +396,6 @@
 ## [0.41.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.0a2) (2026-11-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.0a1...0.41.0a2)
-
-**Merged pull requests:**
-
-- test: flip the chronologia xfails that pass and raise the chronologia floor to 0.35.2a1 [\#663](https://github.com/OpenVoiceOS/ovos-date-parser/pull/663) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.0a1) (2026-11-17)
 

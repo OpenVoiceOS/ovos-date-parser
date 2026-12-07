@@ -190,23 +190,40 @@ def nice_relative_time_generic(lang, when, relative_to):
             return f"{nice} " + _translate_word("seconds", lang)
 
     if seconds < 90:
-        nice = _agree(pronounce_number(seconds, lang=lang), "second", seconds, lang)
-        return f"{nice} " + _unit_word("second", seconds, lang)
+        return _relative_count(seconds, "second", lang)
 
     minutes = int((delta.total_seconds() + 30) // 60)  # +30 to round minutes
     if minutes < 90:
-        nice = _agree(pronounce_number(minutes, lang=lang), "minute", minutes, lang)
-        return f"{nice} " + _unit_word("minute", minutes, lang)
+        return _relative_count(minutes, "minute", lang)
 
     hours = int((minutes + 30) // 60)  # +30 to round hours
     if hours < 36:
-        nice = _agree(pronounce_number(hours, lang=lang), "hour", hours, lang)
-        return f"{nice} " + _unit_word("hour", hours, lang)
+        return _relative_count(hours, "hour", lang)
 
     # TODO: "2 weeks", "3 months", "4 years", etc
     days = int((hours + 12) // 24)  # +12 to round days
-    nice = _agree(pronounce_number(days, lang=lang), "day", days, lang)
-    return f"{nice} " + _unit_word("day", days, lang)
+    return _relative_count(days, "day", lang)
+
+
+def _relative_count(count, unit: str, lang: str) -> str:
+    """``count`` of ``unit`` as ``nice_relative_time`` says it. A language
+    whose date_words.json has "relative_units" takes that one noun for every
+    count, and its "relative_one" template for the count 1."""
+    words = _words(lang)
+    if "relative_units" in words:
+        noun = words["relative_units"][unit]
+        if count == 1:
+            return words["relative_one"].format(unit=noun)
+        return f"{pronounce_number(count, lang=lang)} {noun}"
+    nice = _agree(pronounce_number(count, lang=lang), unit, count, lang)
+    return f"{nice} " + _unit_word(unit, count, lang)
+
+
+def suffixed(word: str, key: str, lang: str) -> str:
+    """``word`` with the suffix that the "``key``" table of date_words.json
+    gives for its last letter, or for "" when the letter has no row."""
+    endings = _words(lang)[key]
+    return word + endings.get(word[-1], endings[""])
 
 
 #: One of a unit takes the form that agrees with the unit's gender, not the

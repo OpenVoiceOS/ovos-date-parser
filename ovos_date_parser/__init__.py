@@ -20,9 +20,9 @@ from ovos_utils.time import now_local
 
 from ovos_date_parser._delegate import (delegated_name, delegated_writer,
                                         genitive_year_pl, legacy_time_ru,
-                                        time_ar)
+                                        time_ar, time_eu, time_inessive_eu)
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
-                                     primary_language, writer_lang)
+                                     primary_language, suffixed, writer_lang)
 from ovos_date_parser.ranges import (
     Hemisphere, Season, DateTimeResolution, BEFORE_PRESENT_EPOCH,
     get_week_range, get_weekend_range, get_month_range, get_year_range,
@@ -75,10 +75,6 @@ from ovos_date_parser.dates_sk import nice_time_sk
 from ovos_date_parser.dates_hr import nice_time_hr
 from ovos_date_parser.dates_bg import nice_time_bg
 from ovos_date_parser.dates_nn import nice_time_nn
-from ovos_date_parser.dates_eu import (
-    nice_time_eu, nice_relative_time_eu, nice_year_eu, nice_date_year_eu,
-    nice_date_day_eu, nice_time_inessive_eu,
-)
 from ovos_date_parser.dates_et import nice_time_et, nice_year_et
 from ovos_date_parser.dates_fa import nice_time_fa
 from ovos_date_parser.dates_fi import nice_time_fi, nice_year_fi
@@ -191,7 +187,7 @@ def nice_time(
     if code == "et":
         return nice_time_et(dt, speech, use_24hour, use_ampm)
     if code == "eu":
-        return nice_time_eu(dt, speech, use_24hour, use_ampm)
+        return time_eu(dt, use_24hour, use_ampm)
     if code == "fa":
         return nice_time_fa(dt, speech, use_24hour, use_ampm)
     if code == "fi":
@@ -225,9 +221,6 @@ def nice_relative_time(when, relative_to=None, lang="en-us"):
     """
     when = _as_datetime(when)
     relative_to = _as_datetime(relative_to) if relative_to is not None else now_local()
-    code = writer_lang(lang)
-    if code == "eu":
-        return nice_relative_time_eu(when, relative_to)
     return nice_relative_time_generic(lang, when, relative_to)
 
 
@@ -1395,10 +1388,16 @@ def nice_date(dt, lang, now=None, include_weekday=True):
         return nice_date_fy(dt, now, include_weekday)
     date_time_format.cache(tag)
     if code == "eu":
-        return date_time_format.date_format(
-            dt, tag, now, include_weekday,
-            formatted_year=nice_date_year_eu(dt),
-            formatted_day=nice_date_day_eu(dt))
+        # a year outside 1 to 9999 (an AstroDate), and "gaur", "bihar" and
+        # "atzo": chronologia has no writer
+        return (delegated_writer("date", tag, dt, now=now,
+                                 include_weekday=include_weekday)
+                or date_time_format.date_format(
+                    dt, tag, now, include_weekday,
+                    formatted_year=suffixed(
+                        pronounce_number(dt.year, lang="eu"), "year_suffix", tag),
+                    formatted_day=suffixed(
+                        pronounce_number(dt.day, lang="eu"), "day_suffix", tag)))
     if code == "pl":
         return date_time_format.date_format(
             dt, tag, now, include_weekday,
@@ -1482,11 +1481,8 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         return nice_date_time_fy(dt, now, use_24hour, use_ampm)
     date_time_format.cache(tag)
     if code == "eu":
-        return date_time_format.date_time_format(
-            dt, tag, now, use_24hour, use_ampm,
-            formatted_year=nice_date_year_eu(dt),
-            formatted_day=nice_date_day_eu(dt),
-            formatted_time=nice_time_inessive_eu(dt, use_24hour, use_ampm))
+        time = time_inessive_eu(dt, use_24hour, use_ampm)
+        return f"{nice_date(dt, tag, now)} {time}"
     if code == "pl":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
@@ -1707,7 +1703,11 @@ def nice_year(dt, lang, bc=False, ad=False):
     if code == "et":
         return nice_year_et(dt, bc)
     if code == "eu":
-        return nice_year_eu(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the number reading of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="eu"))
+        return f"{year} k.a." if bc else year
     if code == "pl":
         # BC years: chronologia has no era writer. Years outside 1 to 9999
         # take the ordinal of ovos-number-parser.

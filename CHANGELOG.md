@@ -1,5 +1,13 @@
 # Changelog
 
+## [21.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/21.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/20.0.0a1...21.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Arabic clock comes from chronologia; drop dates\_ar.py [\#795](https://github.com/OpenVoiceOS/ovos-date-parser/pull/795) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [20.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/20.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/19.0.0a1...20.0.0a1)
@@ -393,17 +401,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.2a1...0.41.2a2)
 
-**Merged pull requests:**
-
-- test: strict xfail for nice\_relative\_time of equal instants in de, es, ca [\#685](https://github.com/OpenVoiceOS/ovos-date-parser/pull/685) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.2a1) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a7...0.41.2a1)
-
-**Merged pull requests:**
-
-- fix: follow chronologia 0.43.0a1 \(daypart before a clock, year-less ordinal day\) [\#686](https://github.com/OpenVoiceOS/ovos-date-parser/pull/686) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.1a7](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a7) (2026-11-24)
 

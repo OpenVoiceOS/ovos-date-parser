@@ -55,7 +55,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `nl` | Dutch | none | `date_time.json`, `date_words.json` | none |
 | `nn` | Norwegian Nynorsk | `dates_nn.py` | `date_time.json`, `date_words.json` | `nice_time_nn` |
 | `oc` | Occitan | none | `date_words.json` | none |
-| `pl` | Polish | `dates_pl.py` | `date_time.json`, `date_words.json` | `nice_duration_pl`, `nice_time_pl`, `nice_year_pl` |
+| `pl` | Polish | none | `date_time.json`, `date_words.json` | none |
 | `pt` | Portuguese | none | `date_words.json` | none |
 | `ro` | Romanian | none | `date_time.json`, `date_words.json` | none |
 | `ru` | Russian | `dates_ru.py` | `date_time.json`, `date_words.json` | `nice_duration_ru`, `nice_time_ru` |
@@ -74,16 +74,16 @@ A function of a language module takes no language code. `nice_time_<code>(dt,
 speech=True, use_24hour=False, use_ampm=False)` writes a time. The writers for
 bg, hr and sk add `variant`, and the Catalan writer adds `variant` with a
 `TimeVariantCA` value. The defaults of `use_24hour` are `True` for bg, cs,
-pl, ru, sk and uk.
+ru, sk and uk.
 
 ```python
 >>> from datetime import datetime
->>> from ovos_date_parser import nice_time, nice_year_cs, nice_year_pl
+>>> from ovos_date_parser import nice_time, nice_year_cs
 >>> dt = datetime(2024, 1, 5, 15, 30)
 >>> nice_time(dt, "en"), nice_time(dt, "en", speech=False, use_24hour=True), nice_time(dt, "de")
 ('half past three', '15:30', 'halb vier')
->>> nice_year_cs(dt), nice_year_pl(dt), nice_year_pl(dt, genitive=True)
-('dva tisíce dvacet čtyři', 'dwa tysiące dwudziesty czwarty', 'dwa tysiące dwudziestego czwartego')
+>>> nice_year_cs(dt)
+'dva tisíce dvacet čtyři'
 ```
 
 The date family has one function per output. `nice_date_<code>` takes `dt`, an
@@ -93,9 +93,9 @@ others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
 `nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
 bc=False)`. The three languages with the full family are el, fy and he.
 
-The year writers of cs, et, eu, fi, pl and sv take the place of the shared year
+The year writers of cs, et, eu, fi and sv take the place of the shared year
 writer. The duration writers `nice_duration_<code>(duration, speech=True)` exist
-for ar, az, pl, ru and uk, because their numerals decline.
+for ar, az, ru and uk, because their numerals decline.
 
 ```python
 >>> from ovos_date_parser import nice_duration_ru

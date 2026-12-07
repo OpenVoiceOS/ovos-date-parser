@@ -88,10 +88,10 @@ def test_swiss_date_and_year_stay_legacy(stubbed):
         "jeudi vingt-huit mars deux-mille-vingt-quatre"
 
 
-def test_day_period_stays_legacy(stubbed):
-    assert nice_time(datetime(2024, 1, 1, 17, 35), "fr-FR",
-                     use_ampm=True) == \
-        "six heures moins vingt-cinq du soir"
+@pytest.mark.parametrize("lang", DELEGATED + ["fr-CH"])
+def test_day_period_calls_chronologia(stubbed, lang):
+    assert nice_time(datetime(2024, 1, 1, 17, 35), lang,
+                     use_ampm=True) == "heure stub"
 
 
 def test_date_time_joins_the_delegated_parts():

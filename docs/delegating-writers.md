@@ -11,7 +11,7 @@ see: how-it-works.md, writers.md, adding-a-language.md
 Portuguese, Italian, Spanish, German, Dutch and French write through
 `chronologia.spoken` where its text equals the legacy text, or where a cited
 rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
-holds the mapping. The legacy writers (`dates_pt.py`, `dates_fr.py` and the
+holds the mapping. The legacy writers (`dates_pt.py` and the
 others) stay as the answer for every shape that chronologia does not write the
 same way, or that no source rules. This page explains the mapping and the
 steps to delegate another language.
@@ -70,7 +70,7 @@ turned into it.
 | `time_24h_hour` | legacy | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy |
 | `time_phrase` (12-hour clock, no day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
-| `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | legacy | legacy | `nl-NL`, `nl-BE` | legacy |
+| `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | legacy | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` (`nice_date`, `nice_date_time`) | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) |
 | `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` (`nice_year` only) | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) |
 
@@ -236,6 +236,13 @@ regions and `fr-CH`, answer from chronologia. These rules set the text:
   (Dictionnaire de l'Académie française, "midi"): "minuit moins le quart".
 - With a reference date, the date names the month of a day on or before the
   reference day in the same month, as the legacy date does.
+- The day period follows the clock time, with the bands of Unicode CLDR fr:
+  "du matin" until 12:00, "de l'après-midi" until 18:00, "du soir" after
+  (TLFi, "heure": "15 heures se dit 3 heures de l'après-midi; 20 heures, 8
+  heures du soir"). A "moins" time takes the period of the clock time, so
+  17:35 is "six heures moins vingt-cinq de l'après-midi". "midi" and "minuit"
+  take no period, at 11:35 ("midi moins vingt-cinq") and at 23:35 ("minuit
+  moins vingt-cinq") too.
 - `nice_date_time` joins the date and the time with no word, as the legacy
   template does: "jeudi sept mars une heure vingt et une".
 
@@ -245,9 +252,6 @@ These shapes stay legacy:
   ("mille neuf cent huitante"). "huitante" is the form of Vaud, Fribourg and
   Valais only (Dictionnaire de l'Académie française, 9th edition), so the
   legacy text stays ("mille-neuf-cent-quatre-vingt").
-- The 12-hour time with a day period (`use_ampm=True`). chronologia says "de
-  l'après-midi" until 18:00, legacy "du soir" from 18:00 of the named hour
-  ("six heures moins vingt-cinq du soir" at 17:35). No source rules the limits.
 - `ovos_date_parser.spoken`, a BC year and the words "aujourd'hui", "demain"
   and "hier".
 

@@ -198,7 +198,7 @@ class TestNiceDateFormat_fr(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                5, 30, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="fr-fr", use_ampm=True),
-                         "cinq heures et demi du matin")
+                         "cinq heures et demie du matin")
 
 
 if __name__ == "__main__":

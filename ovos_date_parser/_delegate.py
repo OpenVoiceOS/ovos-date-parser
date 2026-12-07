@@ -42,11 +42,10 @@ DELEGATED = {
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
     "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
                     | _KAB | _ID | _MS | _SV | _TR),
-    # French: no source rules the limits of the day periods. Spanish:
-    # chronologia says "las doce de la noche" at 00:00, legacy "de la
-    # madrugada", and es-MX "veinte para las nueve de la noche", legacy
+    # Spanish: chronologia says "las doce de la noche" at 00:00, legacy "de
+    # la madrugada", and es-MX "veinte para las nueve de la noche", legacy
     # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN | _KAB | _ID | _MS | _SV | _TR,
+    "time_period": frozenset({"pt-PT"}) | _FR | _NL | _DA | _NB | _EN | _KAB | _ID | _MS | _SV | _TR,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }

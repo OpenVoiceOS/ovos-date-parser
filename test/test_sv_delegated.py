@@ -18,7 +18,7 @@ natten", "på morgonen", "på förmiddagen", "på eftermiddagen", "på kvällen"
 import unittest
 from datetime import datetime
 
-from ovos_date_parser import nice_time
+from ovos_date_parser import nice_date, nice_date_time, nice_time, nice_year
 
 _TAGS = ("sv", "sv-SE", "sv-FI")
 _UNITS = ["noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta",
@@ -163,6 +163,35 @@ class TestSwedishDelegated(unittest.TestCase):
         # (18.25)"; chronologia writes the 24-hour reading without "och"
         self.assertEqual(nice_time(datetime(2024, 1, 5, 18, 25), "sv",
                                    use_24hour=True), "arton tjugofem")
+
+
+
+class TestSwedishYearsDelegated(unittest.TestCase):
+    """Swedish years come from chronologia (CLDR RBNF sv
+    %spellout-numbering-year, as test_dates_sv_year.py); the era text
+    "före Kristus" is the CLDR sv eraName."""
+
+    def test_year_is_delegated(self):
+        from ovos_date_parser._delegate import delegated_writer
+        for tag in _TAGS:
+            with self.subTest(tag=tag):
+                self.assertEqual(
+                    delegated_writer("year", tag, datetime(1988, 5, 1)),
+                    "nittonhundraåttioåtta")
+
+    def test_bc_years_keep_the_era_text(self):
+        for tag in _TAGS:
+            with self.subTest(tag=tag):
+                self.assertEqual(nice_year(datetime(1988, 5, 1), tag, bc=True),
+                                 "nittonhundraåttioåtta före Kristus")
+                self.assertEqual(nice_year(datetime(1, 1, 1), tag, bc=True),
+                                 "ett före Kristus")
+
+    def test_year_inside_the_date(self):
+        self.assertTrue(nice_date(datetime(2018, 5, 1), "sv-SE").endswith(
+            "tjugohundraarton"))
+        self.assertTrue(nice_date_time(datetime(1988, 5, 1, 9, 0), "sv").count(
+            "nittonhundraåttioåtta"))
 
 
 if __name__ == "__main__":

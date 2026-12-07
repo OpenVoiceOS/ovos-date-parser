@@ -45,7 +45,7 @@ DELEGATED = {
     "time_period": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
                     | _KAB | _ID | _MS | _SV | _TR),
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
-    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
+    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV,
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by

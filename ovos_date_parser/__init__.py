@@ -123,7 +123,7 @@ from ovos_date_parser.dates_pt import (
 from ovos_date_parser.dates_ru import nice_time_ru, nice_duration_ru
 from ovos_date_parser.dates_sl import nice_time_sl
 from ovos_date_parser.dates_sv import (
-    nice_time_sv, nice_year_sv,
+    nice_time_sv,
 )
 from ovos_date_parser.dates_uk import nice_time_uk, nice_duration_uk
 
@@ -1415,7 +1415,7 @@ def nice_date(dt, lang, now=None, include_weekday=True):
             dt, tag, now, include_weekday, formatted_year=nice_year_cs(dt))
     if code == "sv":
         return date_time_format.date_format(
-            dt, tag, now, include_weekday, formatted_year=nice_year_sv(dt))
+            dt, tag, now, include_weekday, formatted_year=nice_year(dt, tag))
     return date_time_format.date_format(dt, tag, now, include_weekday)
 
 
@@ -1486,7 +1486,7 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     if code == "sv":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
-            formatted_year=nice_year_sv(dt))
+            formatted_year=nice_year(dt, tag))
     return date_time_format.date_time_format(dt, tag, now, use_24hour, use_ampm)
 
 
@@ -1664,7 +1664,10 @@ def nice_year(dt, lang, bc=False, ad=False):
     if code == "cs":
         return nice_year_cs(dt, bc)
     if code == "sv":
-        return nice_year_sv(dt, bc)
+        # chronologia writes 1 to 9999; "före Kristus" is the CLDR sv eraName
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="sv").replace(" ", ""))
+        return f"{year} före Kristus" if bc else year
     date_time_format.cache(tag)
     return date_time_format.year_format(dt, tag, bc, ad)
 

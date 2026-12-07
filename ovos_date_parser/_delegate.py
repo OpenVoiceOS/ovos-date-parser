@@ -66,6 +66,31 @@ DELEGATED = {
 _LEGACY_MINUTES = dict.fromkeys(
     _SV, frozenset({1, 21, 31, 32, 33, 34, 36, 37, 38, 39, 59}))
 
+#: The Swedish day periods of the legacy text, by first hour.
+_SV_PERIODS = ((22, "på natten"), (18, "på kvällen"), (12, "på eftermiddagen"),
+               (3, "på morgonen"), (0, "på natten"))
+
+
+def _swedish_legacy_clock(dt: datetime, use_ampm: bool) -> str:
+    """The legacy 12-hour text of a minute in ``_LEGACY_MINUTES``: "tjugoen
+    minuter över tre", "tjugofem minuter i fyra"."""
+    if dt.minute < 30:
+        unit = " minut över " if dt.minute == 1 else " minuter över "
+        text = pronounce_number(dt.minute, lang="sv") + unit
+        hour = dt.hour
+    else:
+        text = pronounce_number(60 - dt.minute, lang="sv") + " minuter i "
+        hour = (dt.hour + 1) % 12
+    if hour in (1, 13):
+        text += "ett"
+    else:
+        text += pronounce_number(hour % 12 or 12, lang="sv")
+    if use_ampm:
+        text += " " + next(word for start, word in _SV_PERIODS
+                           if dt.hour >= start)
+    return text
+
+
 #: Spanish: the spoken hour 12 keeps the period of the legacy writer. DPD
 #: 'hora' 2.1: "No es correcta la expresión doce de la tarde, usada en lugar
 #: de doce de la mañana, del día o del mediodía"; DPD 'mediodía': "doce de la
@@ -831,7 +856,7 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 return fixed
             if (not use_24hour
                     and dt.minute in _LEGACY_MINUTES.get(_region_key(lang), ())):
-                return None
+                return _swedish_legacy_clock(dt, use_ampm)
             standalone = _region_key(lang) in _STANDALONE_TIMES
             region = _region_key(lang)
             prefix = _CLOCK_PREFIX.get(region, "")

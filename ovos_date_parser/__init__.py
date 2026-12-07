@@ -88,9 +88,6 @@ from ovos_date_parser.dates_he import (
 )
 from ovos_date_parser.dates_hu import nice_time_hu
 from ovos_date_parser.dates_sl import nice_time_sl
-from ovos_date_parser.dates_sv import (
-    nice_time_sv,
-)
 from ovos_date_parser.dates_uk import nice_time_uk, nice_duration_uk
 
 
@@ -198,8 +195,6 @@ def nice_time(
         return nice_time_fy(dt, speech, use_24hour, use_ampm)
     if code == "nn":
         return nice_time_nn(dt, speech, use_24hour, use_ampm)
-    if code == "sv":
-        return nice_time_sv(dt, speech, use_24hour, use_ampm)
     if code == "sl":
         return nice_time_sl(dt, speech, use_24hour, use_ampm)
     if code == "uk":

@@ -196,3 +196,59 @@ class TestSwedishYearsDelegated(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSwedishLegacyMinutes(unittest.TestCase):
+    """The 12-hour minutes that no source rules keep the text of the retired
+    dates_sv.nice_time_sv. Expected words are typed from the Swedish number
+    names, not read from the code."""
+
+    WORDS = {1: "ett", 2: "två", 3: "tre", 4: "fyra", 5: "fem", 6: "sex",
+             7: "sju", 8: "åtta", 9: "nio", 10: "tio", 11: "elva", 12: "tolv",
+             21: "tjugoett", 22: "tjugotvå", 23: "tjugotre", 24: "tjugofyra",
+             26: "tjugosex", 27: "tjugosju", 28: "tjugoåtta", 29: "tjugonio"}
+
+    @staticmethod
+    def period(hour):
+        if hour >= 22 or hour < 3:
+            return "på natten"
+        if hour >= 18:
+            return "på kvällen"
+        if hour >= 12:
+            return "på eftermiddagen"
+        return "på morgonen"
+
+    def expected(self, hour, minute):
+        if minute < 30:
+            unit = "minut över" if minute == 1 else "minuter över"
+            return f"{self.WORDS[minute]} {unit} {self.WORDS[hour % 12 or 12]}"
+        nxt = (hour + 1) % 12 or 12
+        return f"{self.WORDS[60 - minute]} minuter i {self.WORDS[nxt]}"
+
+    def test_all_legacy_rows(self):
+        from ovos_date_parser import nice_time
+        minutes = (1, 21, 31, 32, 33, 34, 36, 37, 38, 39, 59)
+        rows = 0
+        for lang in ("sv", "sv-SE", "sv-FI"):
+            for hour in range(24):
+                for minute in minutes:
+                    dt = datetime(2024, 3, 5, hour, minute)
+                    text = self.expected(hour, minute)
+                    self.assertEqual(nice_time(dt, lang), text)
+                    self.assertEqual(nice_time(dt, lang, use_ampm=True),
+                                     f"{text} {self.period(hour)}")
+                    rows += 2
+        self.assertEqual(rows, 3 * 528)
+
+    def test_year_sample(self):
+        from ovos_date_parser import nice_year
+        for year, text in ((1, "ett"), (21, "tjugoett"),
+                           (1984, "nittonhundraåttiofyra"),
+                           (2024, "tjugohundratjugofyra")):
+            self.assertEqual(nice_year(datetime(year, 1, 1), "sv"), text)
+            self.assertEqual(nice_year(datetime(year, 1, 1), "sv", bc=True),
+                             f"{text} före Kristus")
+
+    def test_module_is_gone(self):
+        import importlib.util
+        self.assertIsNone(importlib.util.find_spec("ovos_date_parser.dates_sv"))

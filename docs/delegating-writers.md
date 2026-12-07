@@ -533,10 +533,11 @@ A tag of the language `pl` reads as `pl-PL`. These rules set the text:
   are used exclusively in speech and exclusively with 12-hour times, such
   that 13:16 might be read as [...] kwadrans po pierwszej"; elon.io "Telling
   exact time": "wpół do ósmej", "kwadrans po trzeciej", "za kwadrans piąta".
-- A whole hour is the bare ordinal: "ósma", "trzecia" at 15:00 on the
-  12-hour clock, "piętnasta" on the 24-hour clock. PWN Poradnia 19038 reads
-  "o 8.00" as "o ósmej"; en.wikipedia: "dwunasta ("twelve o'clock") refers
-  to noon".
+- A whole hour is the bare ordinal: "ósma" at 8:00, "piętnasta" at 15:00
+  on both clocks. PWN Poradnia 19038 reads "o 8.00" as "o ósmej";
+  en.wikipedia: "24-hour interpretation prevails, such that dwunasta
+  ("twelve o'clock") refers to noon". The clock has no day period, so the
+  hours 13 to 23 keep the 24-hour ordinal.
 - Midnight is "dwunasta w nocy" on both clocks. en.wikipedia: "midnight is
   expressed as dwunasta w nocy".
 - The year is the ordinal of chronologia: "dwa tysiące dwudziesty czwarty";

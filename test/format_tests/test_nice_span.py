@@ -418,7 +418,7 @@ def test_nice_time_astrodate_clock_is_calendar_independent():
 
 
 def test_nice_time_out_of_range_astrodate_fails_loudly():
-    # A clock reading on a BC point cannot be projected to a datetime; the
-    # formatter must raise rather than silently invent a value.
+    # A legacy writer projects the point to a datetime, which has no BC
+    # year, so it raises rather than invent a value.
     with pytest.raises((ValueError, OverflowError, AttributeError)):
-        nice_time(AstroDate(-200, 1, 1, 3, 0), "sv")
+        nice_time(AstroDate(-200, 1, 1, 3, 0), "ru")

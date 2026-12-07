@@ -345,5 +345,63 @@ class TestCrossContaminationNn(unittest.TestCase):
             extract_datetime("neste uke", "nn", anchorDate=ANCHOR))
 
 
+class TestNynorskLegacyClock(unittest.TestCase):
+    """The spoken clock of the retired dates_nn.nice_time_nn. Expected words
+    are typed from the Nynorsk number names, not read from the code."""
+
+    HOURS = {1: "eitt", 2: "to", 3: "tre", 4: "fire", 5: "fem", 6: "seks",
+             7: "sju", 8: "åtte", 9: "ni", 10: "ti", 11: "elleve",
+             12: "tolv"}
+
+    @staticmethod
+    def period(hour):
+        if hour >= 22 or hour < 3:
+            return "om natta"
+        if hour >= 18:
+            return "om kvelden"
+        if hour >= 12:
+            return "om ettermiddagen"
+        return "om morgonen"
+
+    def test_minute_one_reads_ein(self):
+        rows = 0
+        for lang in ("nn", "nn-NO", "NN", "nn_no"):
+            for hour in range(24):
+                dt = datetime(2024, 3, 5, hour, 1)
+                twelve = f"{self.HOURS[hour % 12 or 12]} null ein"
+                self.assertEqual(nice_time(dt, lang), twelve)
+                self.assertEqual(nice_time(dt, lang, use_ampm=True),
+                                 f"{twelve} {self.period(hour)}")
+                rows += 2
+        self.assertEqual(rows, 4 * 48)
+
+    def test_24_hour_minute_one(self):
+        for hour, text in ((0, "null null ein"), (1, "eitt null ein"),
+                           (13, "tretten null ein"),
+                           (23, "tjuetre null ein")):
+            self.assertEqual(nice_time(datetime(2024, 3, 5, hour, 1), "nn",
+                                       use_24hour=True), text)
+
+    def test_period_words(self):
+        for hour, text in ((2, "to tretti om natta"),
+                           (7, "sju tretti om morgonen"),
+                           (15, "tre tretti om ettermiddagen"),
+                           (20, "åtte tretti om kvelden"),
+                           (23, "elleve tretti om natta")):
+            self.assertEqual(nice_time(datetime(2024, 3, 5, hour, 30), "nn",
+                                       use_ampm=True), text)
+
+    def test_midnight_and_noon(self):
+        for ampm in (False, True):
+            self.assertEqual(nice_time(datetime(2024, 3, 5, 0, 0), "nn",
+                                       use_ampm=ampm), "midnatt")
+            self.assertEqual(nice_time(datetime(2024, 3, 5, 12, 0), "nn",
+                                       use_ampm=ampm), "middag")
+
+    def test_module_is_gone(self):
+        import importlib.util
+        self.assertIsNone(importlib.util.find_spec("ovos_date_parser.dates_nn"))
+
+
 if __name__ == "__main__":
     unittest.main()

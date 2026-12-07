@@ -27,6 +27,7 @@ _FR = frozenset({"fr-FR", "fr-CA", "fr-BE", "fr-CH"})
 _ES = frozenset({"es-ES", "es-MX", "es-AR"})
 _DA = frozenset({"da-DK"})
 _NB = frozenset({"nb-NO"})
+_NN = frozenset({"nn-NO"})
 _KAB = frozenset({"kab-DZ"})
 _SV = frozenset({"sv-SE", "sv-FI"})
 _ID = frozenset({"id-ID"})
@@ -44,7 +45,7 @@ _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
-_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
+_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _NN | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
     "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
     "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
@@ -233,6 +234,31 @@ _LEGACY_TEXT.update({
     ("nb-NO", 12, 0, "time_phrase"): "middag",
     ("nb-NO", 12, 0, "time_period"): "middag",
 })
+
+#: Norwegian Nynorsk keeps the legacy text where no saved source rules it:
+#: "midnatt" and "middag" at 00:00 and 12:00, "ein" for the minute 1
+#: (chronologia writes "eitt"), and the day periods with "om" (chronologia
+#: writes "på natta", "på ettermiddagen", "på kvelden").
+for _region in _NN:
+    for _shape in ("time_phrase", "time_period"):
+        _LEGACY_TEXT[(_region, 0, 0, _shape)] = "midnatt"
+        _LEGACY_TEXT[(_region, 12, 0, _shape)] = "middag"
+_NN_PERIODS = ((22, "om natta"), (18, "om kvelden"), (12, "om ettermiddagen"),
+               (3, "om morgonen"), (0, "om natta"))
+
+
+def _nynorsk_clock(lang: str, dt: datetime, use_24hour: bool,
+                   use_ampm: bool) -> str:
+    if use_24hour:
+        text = spoken.spoken_time(lang, dt.hour, dt.minute)
+    else:
+        text = spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h")
+    if dt.minute == 1:
+        text = text.removesuffix("eitt") + "ein"
+    if use_ampm and not use_24hour:
+        text += " " + next(word for start, word in _NN_PERIODS
+                           if dt.hour >= start)
+    return text
 
 #: English midnight and noon, by (region, hour, minute, shape). OALD
 #: "midnight" ("12 o'clock at night") and "noon" ("12 o'clock in the middle of
@@ -879,6 +905,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                     return _asturian_clock(lang, dt, use_ampm)
                 return _asturian_article(spoken.spoken_time(lang, dt.hour,
                                                             dt.minute))
+            if region in _NN:
+                return _nynorsk_clock(lang, dt, use_24hour, use_ampm)
             if region in _PL:
                 return _polish_clock(lang, dt, use_24hour)
             if region in _RU:

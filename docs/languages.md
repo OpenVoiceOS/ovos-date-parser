@@ -92,13 +92,13 @@ Catalan has four registers, selected with `TimeVariantCA`.
 'dos quarts de quatre de la tarda'
 ```
 
-Occitan uses the traditional quarter idioms, with the quarter-to form naming the next hour, and "miègjorn" and "mièjanuèch" for noon and midnight.
+Occitan says "e un quart" and "e mièja" after the hour. From 31 minutes on, the time names the next hour with "manca". Noon and midnight are "miègjorn" and "mièjanuèch".
 
 ```python
 >>> from datetime import datetime
 >>> from ovos_date_parser import nice_time
->>> [nice_time(datetime(2024, 1, 5, h, m), "oc") for h, m in [(1, 15), (5, 30), (1, 45), (12, 0), (0, 0)]]
-['una ora e quart', 'cinc oras e mièja', 'doas oras manca un quart', 'miègjorn', 'mièjanuèch']
+>>> [nice_time(datetime(2024, 1, 5, h, m), "oc") for h, m in [(1, 15), (5, 30), (1, 45), (10, 50), (12, 0), (0, 0)]]
+['una ora e un quart', 'cinc oras e mièja', 'doas oras manca un quart', 'onze oras manca dètz', 'miègjorn', 'mièjanuèch']
 ```
 
 Romanian says a quarter-hour with "un sfert" and "fără un sfert", where "fără" means minus. An exact hour takes "fix", and `use_ampm=True` adds a part of the day.

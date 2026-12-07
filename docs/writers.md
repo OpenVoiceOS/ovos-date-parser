@@ -54,7 +54,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `nb` | Norwegian Bokmål | none | `date_time.json`, `date_words.json` | none |
 | `nl` | Dutch | none | `date_time.json`, `date_words.json` | none |
 | `nn` | Norwegian Nynorsk | `dates_nn.py` | `date_time.json`, `date_words.json` | `nice_time_nn` |
-| `oc` | Occitan | `dates_oc.py` | `date_words.json` | `nice_date_oc`, `nice_date_time_oc`, `nice_day_oc`, `nice_month_oc`, `nice_time_oc`, `nice_weekday_oc`, `nice_year_oc` |
+| `oc` | Occitan | none | `date_words.json` | none |
 | `pl` | Polish | `dates_pl.py` | `date_time.json`, `date_words.json` | `nice_duration_pl`, `nice_time_pl`, `nice_year_pl` |
 | `pt` | Portuguese | none | `date_words.json` | none |
 | `ro` | Romanian | none | `date_time.json`, `date_words.json` | none |
@@ -91,7 +91,7 @@ optional reference datetime and `include_weekday=True`. `nice_date_time_<code>`
 takes `dt`, the reference datetime, `use_24hour=False` and `use_ampm=False`. The
 others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
 `nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
-bc=False)`. The four languages with the full family are el, fy, he and oc.
+bc=False)`. The three languages with the full family are el, fy and he.
 
 The year writers of cs, et, eu, fi, pl and sv take the place of the shared year
 writer. The duration writers `nice_duration_<code>(duration, speech=True)` exist

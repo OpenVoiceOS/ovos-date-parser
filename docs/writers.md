@@ -56,7 +56,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `nn` | Norwegian Nynorsk | `dates_nn.py` | `date_time.json`, `date_words.json` | `nice_time_nn` |
 | `oc` | Occitan | `dates_oc.py` | `date_words.json` | `nice_date_oc`, `nice_date_time_oc`, `nice_day_oc`, `nice_month_oc`, `nice_time_oc`, `nice_weekday_oc`, `nice_year_oc` |
 | `pl` | Polish | `dates_pl.py` | `date_time.json`, `date_words.json` | `nice_duration_pl`, `nice_time_pl`, `nice_year_pl` |
-| `pt` | Portuguese | `dates_pt.py` | `date_words.json` | `nice_date_pt`, `nice_date_time_pt`, `nice_day_pt`, `nice_month_pt`, `nice_time_pt`, `nice_weekday_pt`, `nice_year_pt` |
+| `pt` | Portuguese | none | `date_words.json` | none |
 | `ro` | Romanian | `dates_ro.py` | `date_time.json`, `date_words.json` | `nice_date_ro`, `nice_date_time_ro`, `nice_day_ro`, `nice_month_ro`, `nice_time_ro`, `nice_weekday_ro`, `nice_year_ro` |
 | `ru` | Russian | `dates_ru.py` | `date_time.json`, `date_words.json` | `nice_duration_ru`, `nice_time_ru` |
 | `sk` | Slovak | `dates_sk.py` | `date_time.json`, `date_words.json` | `nice_time_sk` |
@@ -72,9 +72,8 @@ which language implements which function.
 
 A function of a language module takes no language code. `nice_time_<code>(dt,
 speech=True, use_24hour=False, use_ampm=False)` writes a time. The writers for
-bg, hr and sk add `variant`, the Catalan writer adds `variant` with a
-`TimeVariantCA` value, and the Portuguese writers add `variant` with a
-`PortugueseVariant` value. The defaults of `use_24hour` are `True` for bg, cs,
+bg, hr and sk add `variant`, and the Catalan writer adds `variant` with a
+`TimeVariantCA` value. The defaults of `use_24hour` are `True` for bg, cs,
 pl, ru, sk and uk.
 
 ```python
@@ -92,8 +91,8 @@ optional reference datetime and `include_weekday=True`. `nice_date_time_<code>`
 takes `dt`, the reference datetime, `use_24hour=False` and `use_ampm=False`. The
 others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
 `nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
-bc=False)`. The nine languages with the full family are an, ast, el, fy, gl,
-he, oc, pt and ro.
+bc=False)`. The eight languages with the full family are an, ast, el, fy, gl,
+he, oc and ro.
 
 ```python
 >>> from ovos_date_parser import nice_date_gl, nice_day_gl, nice_weekday_gl, nice_month_gl, nice_date_time_gl
@@ -200,18 +199,14 @@ call needs them. The tests in `test/format_tests/` read these files.
 
 `writer_lang(lang)` gives the writer language of a tag, or `None`.
 `primary_language(lang)` gives the language subtag in canonical form.
-`portuguese_variant(lang)` gives `PortugueseVariant.BR` for a Brazilian tag and
-`PortugueseVariant.PT` for every other Portuguese tag. `TimeVariantCA` selects
-the Catalan clock register.
+`TimeVariantCA` selects the Catalan clock register.
 
 ```python
->>> from ovos_date_parser import writer_lang, primary_language, portuguese_variant
+>>> from ovos_date_parser import writer_lang, primary_language
 >>> writer_lang("PT_br"), writer_lang("bs-BA"), writer_lang("no"), writer_lang("fil")
 ('pt', 'bs', 'nb', None)
 >>> primary_language("PT_br")
 'pt'
->>> portuguese_variant("pt-BR").value, portuguese_variant("pt").value
-('br', 'pt')
 ```
 
 ---

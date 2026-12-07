@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py
 generated: no
 verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE'}; assert 'de-DE' in _STANDALONE_DATES"
 see: how-it-works.md, writers.md, adding-a-language.md
@@ -11,7 +11,7 @@ see: how-it-works.md, writers.md, adding-a-language.md
 Portuguese, Italian, Spanish, German, Dutch and French write through
 `chronologia.spoken` where its text equals the legacy text, or where a cited
 rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
-holds the mapping. The legacy writers (`dates_pt.py` and the
+holds the mapping. The legacy writers (`dates_it.py` and the
 others) stay as the answer for every shape that chronologia does not write the
 same way, or that no source rules. This page explains the mapping and the
 steps to delegate another language.
@@ -51,10 +51,10 @@ delegated shape is the same as the legacy text, character for character.
 | `nice_date(dt, lang, <reference date>)` | the same call with the fields of the date that differ from the reference date: always the day, the month when the month or year differs, the year when the year differs. A language in `_PAST_NAMES_MONTH` (Italian, German, French) also names the month for a day on or before the reference day in the same month. A language in `_ALWAYS_NAMES_MONTH` (Dutch) names the month of every day | `date` |
 | `nice_date(dt, lang)` for a region in `_STANDALONE_DATES` (German, French) | one call `spoken_date(tag, day=d, month=m, year=y, weekday=w, standalone=True)`: the German day takes the strong ordinal, and the French weekday takes no comma after it | `date` |
 | `nice_date(..., include_weekday=False)` | the date part only | `date` |
-| `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: "hoje", "amanhã", "ontem" are legacy words | not delegated |
-| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`at_pt`) for Portuguese, "a" for Spanish, the `date_time` template of `res/<lang>/date_time.json` for the others ("um", "om", no word for French) | built from the shapes above |
+| `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: the words of the table `_RELATIVE_DAYS` ("ontem", "hoje", "amanhã"; "ayer", "hoy", "mañana"), or the legacy writer for the other languages | not delegated |
+| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`_at_pt` in `__init__.py`) for Portuguese, "a" for Spanish, the `date_time` template of `res/<lang>/date_time.json` for the others ("um", "om", no word for French) | built from the shapes above |
 | `spoken.spoken_time(lang, ...)`, style `digits` or `units` | `spoken_time` with the same arguments | `time_clock` |
-| `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments | `time_phrase` |
+| `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments; for Portuguese, `delegated_writer` as for `nice_time` | `time_phrase` |
 | `spoken.spoken_date`, `spoken.spoken_year` | the same call | `date`, `year` |
 
 The checks of `ovos_date_parser.spoken` (range, weekday, refused case) run
@@ -67,10 +67,10 @@ turned into it.
 | Shape | Portuguese | Italian | Spanish | German | Dutch | French |
 |---|---|---|---|---|---|---|
 | `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
-| `time_24h_hour` | legacy | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_24h_hour` | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy |
-| `time_phrase` (12-hour clock, no day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
-| `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) |
 | `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) |
 
@@ -83,15 +83,40 @@ part of `nice_date_time` route to chronologia. `nice_time` and the time part of
 `nice_date_time` stay on the legacy writer. A tag that chronologia does not write (`it-SM`) takes the language
 reading.
 
-## Shapes that stay legacy for Portuguese
+## Portuguese
 
-- 24-hour speech on a whole hour. The legacy text is "treze". chronologia says
-  "treze horas". Existing tests pin "treze".
-- The 12-hour phrase for `pt-BR`. The legacy text says "meia-noite e um
-  quarto" and "uma menos vinte". chronologia `pt-BR` says "meia-noite e
-  quinze" and has no "em ponto".
-- `speech=False`, a BC year, a year outside 1 to 9999, and the words for
-  yesterday, today and tomorrow.
+Every Portuguese shape comes from chronologia. A tag with the region `BR`
+reads as `pt-BR`; every other Portuguese tag (`pt`, `pt-AO`, `pt-MZ`) reads as
+`pt-PT`. These rules set the text:
+
+- 24-hour speech on a whole hour takes the noun: "treze horas", "uma hora"
+  (Cunha & Cintra via Ciberdúvidas 32700, "às seis horas do dia primeiro de
+  maio"). Hour 0 is "zero horas" in `pt-PT` (Dicio, "Em Portugal, o zero é
+  encarado como plural") and "zero hora" in `pt-BR` (FLiP DID 1881, "à zero
+  hora").
+- `nice_date_time` joins the date and the time with "a" and the article of
+  the hour: "à uma", "às duas", "à meia-noite", "ao meio-dia", and "à zero
+  hora" in `pt-BR`.
+- The 12-hour phrase of `pt-BR` keeps the shape of `pt-PT` at the minutes 0,
+  15, 30, 35, 40, 45, 50 and 55 ("meia-noite e um quarto", "uma menos
+  vinte", "três em ponto"). chronologia `pt-BR` has no source for these
+  forms, and no source rules them for Brazil. The table `_PHRASE_REGION`
+  takes the `pt-PT` reading there. At 12:30 the sources disagree: Cunha &
+  Cintra 2017 p. 385 gives "meio-dia e meio" for Brazil, and the Senado
+  Federal "Manual de Comunicação" says "Use meio-dia e meia (e não meio-dia e
+  meio)". The text stays "meio-dia e meia".
+- A phrase that names the next hour takes the day period of that hour in
+  `pt-PT` ("sete menos um quarto da noite" at 18:45, the rule of chronologia
+  `pt`). `pt-BR` keeps the period of the moment ("sete menos um quarto da
+  tarde"): the table `_HOUR_PERIOD_TEXT` sets it for the hours 5 and 18.
+- `nice_weekday`, `nice_month` and the day of `nice_date` read the names of
+  chronologia (lowercase, Acordo Ortográfico de 1990, Base XIX 1.º b)).
+  `nice_day` writes "5 de março" or "março 5" (CLDR pt, `MMMMd`).
+- The words "ontem", "hoje" and "amanhã" are in the table `_RELATIVE_DAYS`.
+- A BC year and a year outside 1 to 9999 take the cardinal of
+  ovos-number-parser, with "a.C." after a BC year. A date with such a year
+  joins the chronologia day and month to that year.
+- `speech=False` reads `res/display_time.json`.
 
 ## The Italian date and year
 

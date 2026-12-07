@@ -1,18 +1,46 @@
 import unittest
 from datetime import datetime
 
-# Import all the functions from the actual dates_pt module
-from ovos_date_parser.dates_pt import (
-    nice_year_pt,
-    nice_weekday_pt,
-    nice_month_pt,
-    nice_day_pt,
-    nice_date_time_pt,
-    nice_date_pt,
-    nice_time_pt,
-    WEEKDAYS_PT,
-    MONTHS_PT,
+from ovos_date_parser import (
+    nice_date, nice_date_time, nice_day, nice_month, nice_time, nice_weekday,
+    nice_year,
 )
+
+# The Portuguese writers through the public API, for pt-PT.
+WEEKDAYS_PT = dict(enumerate(["segunda-feira", "terça-feira", "quarta-feira",
+                              "quinta-feira", "sexta-feira", "sábado",
+                              "domingo"]))
+MONTHS_PT = dict(enumerate(["janeiro", "fevereiro", "março", "abril", "maio",
+                            "junho", "julho", "agosto", "setembro", "outubro",
+                            "novembro", "dezembro"], start=1))
+
+
+def nice_year_pt(dt, bc=False):
+    return nice_year(dt, "pt-PT", bc)
+
+
+def nice_weekday_pt(dt):
+    return nice_weekday(dt, "pt-PT")
+
+
+def nice_month_pt(dt):
+    return nice_month(dt, "pt-PT")
+
+
+def nice_day_pt(dt, date_format="DMY", include_month=True):
+    return nice_day(dt, "pt-PT", date_format, include_month)
+
+
+def nice_date_time_pt(dt, now=None, use_24hour=False, use_ampm=False):
+    return nice_date_time(dt, "pt-PT", now, use_24hour, use_ampm)
+
+
+def nice_date_pt(dt, now=None, include_weekday=True):
+    return nice_date(dt, "pt-PT", now, include_weekday)
+
+
+def nice_time_pt(dt, speech=True, use_24hour=False, use_ampm=False):
+    return nice_time(dt, "pt-PT", speech, use_24hour, use_ampm)
 
 
 class TestNiceYearPt(unittest.TestCase):

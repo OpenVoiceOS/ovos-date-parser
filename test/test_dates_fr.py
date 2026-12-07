@@ -13,8 +13,9 @@ from ovos_config.locale import get_default_tz as default_timezone
 import ovos_date_parser as _odp
 
 ANCHOR = datetime(2117, 9, 3, 13, 30)  # a fixed non-midnight anchor
-# A lone spoken hour ("3 heures") takes the next twelve-hour reading after
-# the anchor (ruling 17), so it is 15:00; "7h" and "20 heures" keep their hour.
+# A whole spoken hour ("3 heures") reads on the 24-hour clock (OQLF BDL 21516),
+# so it is the next 03:00; fractional forms ("trois heures et quart") keep the
+# next twelve-hour reading (ruling 17).
 TZ = default_timezone()
 
 
@@ -42,7 +43,8 @@ class TestClockNotation(unittest.TestCase):
         self.assertEqual(extract("20h30")[0], dt(2117, 9, 3, 20, 30))
 
     def test_spelled_hours(self):
-        self.assertEqual(extract("à trois heures")[0].hour, 15)
+        # Whole hour + heures reads on the 24-hour clock (chronologia clock_word_24h; OQLF BDL 21516).
+        self.assertEqual(extract("à trois heures")[0].hour, 3)
 
 
 class TestSpacedClockNotation(unittest.TestCase):
@@ -291,7 +293,8 @@ class TestBareDurationNotClock(unittest.TestCase):
         self.assertIsNone(extract("mets le chapitre 3 heures"))
 
     def test_marker_still_reads_as_clock(self):
-        self.assertEqual(extract("à 3 heures")[0], dt(2117, 9, 3, 15))
+        # Whole hour + heures reads on the 24-hour clock (chronologia clock_word_24h; OQLF BDL 21516).
+        self.assertEqual(extract("à 3 heures")[0], dt(2117, 9, 4, 3))
 
     def test_offset_marker_still_works(self):
         self.assertEqual(extract("dans 3 heures")[0], dt(2117, 9, 3, 16, 30))
@@ -300,12 +303,14 @@ class TestBareDurationNotClock(unittest.TestCase):
         self.assertEqual(extract("20h")[0], dt(2117, 9, 3, 20))
 
     def test_sentence_initial_spelled_hour_still_a_clock(self):
+        # Whole hour + heures reads on the 24-hour clock (chronologia clock_word_24h; OQLF BDL 21516).
         self.assertEqual(extract("20 heures")[0], dt(2117, 9, 3, 20))
-        self.assertEqual(extract("3 heures")[0], dt(2117, 9, 3, 15))
+        self.assertEqual(extract("3 heures")[0], dt(2117, 9, 4, 3))
 
     def test_sentence_initial_number_word_hour_still_a_clock(self):
-        self.assertEqual(extract("dix heures")[0], dt(2117, 9, 3, 22))
-        self.assertEqual(extract("trois heures")[0], dt(2117, 9, 3, 15))
+        # Whole hour + heures reads on the 24-hour clock (chronologia clock_word_24h; OQLF BDL 21516).
+        self.assertEqual(extract("dix heures")[0], dt(2117, 9, 4, 10))
+        self.assertEqual(extract("trois heures")[0], dt(2117, 9, 4, 3))
         self.assertEqual(extract("vingt heures")[0], dt(2117, 9, 3, 20))
 
     def test_sentence_initial_bare_h_with_trailing_words_is_duration(self):
@@ -313,8 +318,9 @@ class TestBareDurationNotClock(unittest.TestCase):
         self.assertIsNone(extract("2 h de route"))
 
     def test_il_est_n_heures_still_a_clock(self):
-        self.assertEqual(extract("il est 3 heures")[0], dt(2117, 9, 3, 15))
-        self.assertEqual(extract("il est trois heures")[0], dt(2117, 9, 3, 15))
+        # Whole hour + heures reads on the 24-hour clock (chronologia clock_word_24h; OQLF BDL 21516).
+        self.assertEqual(extract("il est 3 heures")[0], dt(2117, 9, 4, 3))
+        self.assertEqual(extract("il est trois heures")[0], dt(2117, 9, 4, 3))
 
     def test_il_est_n_heures_with_trailing_word_still_a_clock(self):
         date, rest = extract("il est 20 heures pile")
@@ -322,7 +328,8 @@ class TestBareDurationNotClock(unittest.TestCase):
         self.assertEqual(rest, "il est pile")
 
     def test_cest_n_heures_still_a_clock(self):
-        self.assertEqual(extract("c'est 3 heures")[0], dt(2117, 9, 3, 15))
+        # Whole hour + heures reads on the 24-hour clock (chronologia clock_word_24h; OQLF BDL 21516).
+        self.assertEqual(extract("c'est 3 heures")[0], dt(2117, 9, 4, 3))
 
 
 class TestUnaccentedAMarker(unittest.TestCase):
@@ -340,7 +347,8 @@ class TestUnaccentedAMarker(unittest.TestCase):
         self.assertEqual(extract("a 19 h 30")[0], dt(2117, 9, 3, 19, 30))
 
     def test_a_before_spelled_hour(self):
-        self.assertEqual(extract("a 7 heures")[0], dt(2117, 9, 3, 19))
+        # Whole hour + heures reads on the 24-hour clock (chronologia clock_word_24h; OQLF BDL 21516).
+        self.assertEqual(extract("a 7 heures")[0], dt(2117, 9, 4, 7))
 
     def test_a_after_a_day(self):
         self.assertEqual(extract("demain a 7h")[0], dt(2117, 9, 4, 7))

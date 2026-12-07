@@ -11,8 +11,7 @@ see: how-it-works.md, writers.md, adding-a-language.md
 Portuguese, Italian, Spanish, German, Dutch and French write through
 `chronologia.spoken` where its text equals the legacy text, or where a cited
 rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
-holds the mapping. The legacy writers (`dates_it.py` and the
-others) stay as the answer for every shape that chronologia does not write the
+holds the mapping. The legacy writers of the other languages stay as the answer for every shape that chronologia does not write the
 same way, or that no source rules. This page explains the mapping and the
 steps to delegate another language.
 
@@ -47,7 +46,7 @@ delegated shape is the same as the legacy text, character for character.
 | `nice_year(dt, lang)` | `spoken_year(tag, dt.year)` | `year` |
 | `nice_year(dt, lang, bc=True)`, or a year outside 1 to 9999 | none | not delegated |
 | `nice_date(dt, lang)` | `spoken_date(tag, weekday=w)`, then `", "`, then `spoken_date(tag, day=d, month=m, year=y)` | `date` |
-| `nice_date_time(dt, lang, <reference date>, ...)` for a language that has no own branch (Italian) | the date part as `nice_date`; the time part stays the legacy `nice_time`; the language template joins them ("alle") | `date`, then the time shapes |
+| `nice_date_time(dt, lang, <reference date>, ...)` for a language that has no own branch (Italian) | the date part as `nice_date`, the time part as `nice_time`; the language template joins them ("alle") | `date`, then the time shapes |
 | `nice_date(dt, lang, <reference date>)` | the same call with the fields of the date that differ from the reference date: always the day, the month when the month or year differs, the year when the year differs. A language in `_PAST_NAMES_MONTH` (Italian, German, French) also names the month for a day on or before the reference day in the same month. A language in `_ALWAYS_NAMES_MONTH` (Dutch) names the month of every day | `date` |
 | `nice_date(dt, lang)` for a region in `_STANDALONE_DATES` (German, French) | one call `spoken_date(tag, day=d, month=m, year=y, weekday=w, standalone=True)`: the German day takes the strong ordinal, and the French weekday takes no comma after it | `date` |
 | `nice_date(..., include_weekday=False)` | the date part only | `date` |
@@ -66,11 +65,11 @@ turned into it.
 
 | Shape | Portuguese | Italian | Spanish | German | Dutch | French |
 |---|---|---|---|---|---|---|
-| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
-| `time_24h_hour` | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_24h_hour` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy |
-| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
-| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) |
 | `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) |
 
@@ -78,10 +77,8 @@ For Spanish, German and French, `ovos_date_parser.spoken` stays on the
 legacy path. It refuses them. For Dutch, `ovos_date_parser.spoken` routes the
 date, the time and the year to chronologia.
 
-For Italian, `ovos_date_parser.spoken`, `nice_date`, `nice_year` and the date
-part of `nice_date_time` route to chronologia. `nice_time` and the time part of
-`nice_date_time` stay on the legacy writer. A tag that chronologia does not write (`it-SM`) takes the language
-reading.
+For Italian, every shape routes to chronologia. A tag that chronologia does
+not write (`it-SM`) takes the language reading.
 
 ## Portuguese
 
@@ -127,21 +124,43 @@ duemilatré". The chronologia reading ("millenovecentottantotto",
 that stood before the year in a date does not remain: "giovedì, ventotto
 marzo duemilaventiquattro". The day 1 stays "primo".
 
-## Shapes that stay legacy for Italian
+## The Italian clock
 
-- `nice_time` and the time part of `nice_date_time`. The legacy text differs
-  from chronologia in the minutes ("zero cinque" and "cinque"), in the whole
-  hour ("diciassette e zerozero" and "diciassette"), and in the day period
-  ("della mattina" and "di mattina"). The reading of these shapes is open for a
-  native reviewer (TigreGotico/chronologia#1735).
-- The 12-hour phrase without a day period. Legacy says "dodici e un quarto" at
-  00:15. chronologia says "mezzanotte e un quarto".
+`nice_time` reads chronologia `it`. These rules set the text:
+
+- The 24-hour clock reads the cardinal hour: "zero e trenta" (Crusca 48, "le
+  ore zero e trenta minuti"), "tre e trenta", and a whole hour alone,
+  "diciassette" (Treccani "mezzogiorno", "delle ore dodici").
+- The 12-hour whole hour has no "in punto": "una". Treccani "mezzanotte" puts
+  the bare form first: "è m., m. in punto".
+- The minutes 1 to 9 keep "zero": "una e zero cinque", "nove e zero cinque".
+  No source reads these minutes either way (`_ZERO_MINUTES`).
+- The 12-hour phrase keeps "e trenta" and "e tre quarti" (`_MINUTE_TEXT`).
+  Crusca 24272 quotes Zingarelli, "sono le nove e tre quarti, o le dieci meno
+  un quarto", with "e tre quarti" first. For the half hour, Crusca 48 has
+  both "le tre e mezza" and "alle tre e trenta", and no source ranks them.
+- The hour 12 after noon without a day period keeps "dodici" ("dodici e un
+  quarto", `_HOUR_TWELVE_TEXT`): Crusca 2968, "alle dodici e mezza (12.30)".
+  With a day period it reads "mezzogiorno e un quarto" (Treccani
+  "mezzogiorno", "è m. e un quarto").
+- The day periods follow the CLDR `it` bands: "di notte" before 06:00, then
+  "della mattina", "del pomeriggio" from 12:00 and "di sera" from 18:00. The
+  word "della mattina" stays (`_PERIOD_TEXT`): Treccani "mattina", "alle
+  dieci della (o di) m.". Treccani "notte" gives "le due di (letter. della)
+  n." and Treccani "ora" "alle nove di sera".
+- In `ovos_date_parser.spoken`, the 12-hour phrase without a day period reads
+  "dodici" for the hours 0 and 12, and a phrase with "meno un quarto" keeps
+  the period of the moment ("sei meno un quarto di notte" at 05:45).
+
+These shapes keep the legacy text:
+
 - The years 1001 to 1099, in `nice_year` and in a date. Legacy says "mille e
   sessantasei", chronologia "millesessantasei". No source rules the dropped
   "e", so these years wait for a source and the legacy text stays, with the
   spaces and the comma.
-- A BC year, a year outside 1 to 9999, `speech=False`, and the words "oggi",
-  "domani" and "ieri".
+- A BC year, a year outside 1 to 9999, and the words "oggi", "domani" and
+  "ieri".
+- `speech=False` reads `res/display_time.json`.
 
 ## Spanish
 

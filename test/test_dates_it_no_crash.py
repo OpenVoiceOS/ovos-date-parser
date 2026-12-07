@@ -6,7 +6,7 @@ hand-derived from the fixed anchor, Saturday 17 October 2026 12:00. A lone
 spoken hour takes the next twelve-hour reading after the anchor (ruling 17),
 so "alle tre" is 15:00 that day.
 """
-import inspect
+from importlib.resources import files
 import json
 import re
 import unittest
@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 import ovos_date_parser
-from ovos_date_parser import dates_it, extract_datetime
+from ovos_date_parser import extract_datetime
 
 ANCHOR = datetime(2026, 10, 17, 12, 0, tzinfo=ZoneInfo("Europe/Lisbon"))
 
@@ -89,8 +89,12 @@ def _vocabulary():
     for path in res.glob("*.json"):
         text = path.read_text(encoding="utf8")
         words.update(re.findall(r"[^\W\d_]+", text.lower()))
-    source = inspect.getsource(dates_it)
-    words.update(re.findall(r"['\"]([^\W\d_]+)['\"]", source.lower()))
+    # the clock words that nice_time writes
+    data = json.loads(files("chronologia").joinpath(
+        "locale", "it", "spoken.json").read_text(encoding="utf8"))
+    data.pop("source")
+    words.update(re.findall(r"[^\W\d_]+", json.dumps(data, ensure_ascii=False).lower()))
+    words.update(("zero", "trenta", "tre", "quarti", "della"))
     return sorted(words)
 
 

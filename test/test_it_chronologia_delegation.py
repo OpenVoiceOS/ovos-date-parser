@@ -4,8 +4,8 @@ phrase, which chronologia reads differently on the hours 0 and 12.
 The date and the year of nice_date, nice_date_time and nice_year answer from
 chronologia too. An Italian year is one word, and no comma stands before it
 (Accademia della Crusca, consulenza 86, Serianni: "l'undici ottobre
-millenovecentoottantanove", "il primo febbraio duemilatré"). nice_time stays
-legacy."""
+millenovecentoottantanove", "il primo febbraio duemilatré"). nice_time answers
+from chronologia too."""
 from datetime import datetime
 
 import pytest
@@ -64,11 +64,12 @@ def test_12h_phrase_stays_legacy():
                               period=True) == "mezzanotte e un quarto"
 
 
-def test_nice_time_stays_legacy():
+def test_nice_time_24h():
+    # Treccani "mezzogiorno": "delle ore dodici"; the minutes 1 to 9 keep "zero"
     assert nice_time(datetime(2024, 5, 6, 17, 0), "it-IT",
-                     use_24hour=True) == "diciassette e zerozero"
+                     use_24hour=True) == "diciassette"
     assert nice_time(datetime(2024, 5, 6, 9, 5), "it-IT",
-                     use_24hour=True) == "zero nove e zero cinque"
+                     use_24hour=True) == "nove e zero cinque"
 
 
 @pytest.mark.parametrize("lang", ["it", "it-IT", "it-CH"])
@@ -167,13 +168,13 @@ def test_nice_writers_call_chronologia(monkeypatch, lang):
         _delegate.chronologia_tag.cache_clear()
 
 
-def test_tag_without_chronologia_writer_takes_legacy_path(monkeypatch):
+def test_tag_without_chronologia_writer_has_no_writer(monkeypatch):
     monkeypatch.setattr(_delegate.spoken, "writes", lambda tag: False)
     _delegate.chronologia_tag.cache_clear()
     try:
         assert _delegate.chronologia_tag("time_clock", "it-IT") is None
-        assert nice_time(datetime(2024, 5, 6, 14, 30), "it-IT",
-                         use_ampm=True) == "due e trenta del pomeriggio"
+        with pytest.raises(NotImplementedError):
+            nice_time(datetime(2024, 5, 6, 14, 30), "it-IT", use_ampm=True)
     finally:
         monkeypatch.undo()
         _delegate.chronologia_tag.cache_clear()
@@ -185,8 +186,13 @@ def test_unsupported_form_is_the_package_error(monkeypatch):
 
     monkeypatch.setattr(spoken._chronologia_spoken, "spoken_time",
                         unsupported)
-    with pytest.raises(spoken.UnsupportedForm):
-        spoken.spoken_time("it-IT", 14, 30)
+    try:
+        with pytest.raises(spoken.UnsupportedForm):
+            spoken.spoken_time("it-IT", 14, 30)
+    finally:
+        # writes() calls the stub, so the cached tags are wrong
+        monkeypatch.undo()
+        _delegate.chronologia_tag.cache_clear()
 
 
 @pytest.mark.parametrize("lang", ["it-SM", "it-VA", "pt-AO", "pt-MZ"])

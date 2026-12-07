@@ -1,6 +1,6 @@
 """The spoken form of an Italian date, clock time and year.
 
-Expected values follow the rules quoted in the dates_it module docstring:
+Expected values follow these cited rules:
 day 1 is "primo" and the other days are cardinals, with no "di" between the
 fields (Crusca 86, quoting Serianni: "il primo febbraio duemilatré"); the
 year is one cardinal word (Crusca 20176); the 24-hour clock reads "le diciotto

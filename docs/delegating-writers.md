@@ -613,10 +613,9 @@ set the text:
   12:57. Arabic Without Walls, chapter 9, Chart 2: "6:35 ... السابعة إلا خمس
   وعشرين دقيقة", "6:50 ... السابعة إلا عشر دقائق", "10:57 ... الحادية عشرة إلا
   ثلاث دقائق", "11:56 ... الثانية عشرة إلا أربع دقائق".
-- The day period: "ليلاً" from 01:00 to 02:59, "ظهرًا" from 12:01 to 12:59
-  and "بعد الظهر" from 13:00 to 17:59. Unicode CLDR ar dayPeriods: night2
-  01:00 to 03:00 "ليلاً", afternoon1 12:00 to 13:00 "ظهرًا", afternoon2 13:00
-  to 18:00 "بعد الظهر".
+- The day period: "ظهرًا" from 12:01 to 12:59 and "بعد الظهر" from 13:00
+  to 17:59. Unicode CLDR ar dayPeriods: afternoon1 12:00 to 13:00 "ظهرًا",
+  afternoon2 13:00 to 18:00 "بعد الظهر".
 
 These shapes keep the legacy text:
 
@@ -626,9 +625,10 @@ These shapes keep the legacy text:
 - "إلا ثلثاً" and "إلا ربعاً" (the alif before the tanween).
 - "منتصف الليل" at 00:00, "الظهر" at 12:00 and "الساعة الثانية عشرة ظهراً"
   at 12:00 with a day period.
-- "صباحاً" from 00:01 to 00:59 and from 03:00 to 11:59, "مساءً" from 18:00.
-  Arabic Without Walls, Chart 1: "In the morning (approx. 3am until 11:59 am)
-  في الصَّباح/صَباحاً". No source names the period of 00:01 to 00:59.
+- "صباحاً" from 00:01 to 11:59, "مساءً" from 18:00. Arabic Without Walls,
+  Chart 1: "In the morning (approx. 3am until 11:59 am) في الصَّباح/صَباحاً".
+  Before 03:00 the sources disagree: CLDR night2 has "ليلاً" from 01:00, and
+  Arabic Without Walls has "مساءً" until 2am.
 - The 24-hour clock: "ثمانية واثنتان وثلاثون دقيقة". No source gives the
   24-hour reading.
 - The date, the year and the names: `res/ar/date_time.json`.

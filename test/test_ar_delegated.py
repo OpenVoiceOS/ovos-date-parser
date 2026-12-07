@@ -4,12 +4,11 @@ The oracle shares no code with chronologia or ovos-number-parser. The cited
 rules: Arabic Without Walls, chapter 9, Chart 2: "6:35 ... السابعة إلا خمس
 وعشرين دقيقة", "6:50 ... السابعة إلا عشر دقائق", "6:55 ... السابعة إلا خمس
 دقائق", "10:57 ... الحادية عشرة إلا ثلاث دقائق", "11:56 ... الثانية عشرة إلا
-أربع دقائق"; Unicode CLDR ar dayPeriods: night2 01:00 to 03:00 "ليلاً",
-afternoon1 12:00 to 13:00 "ظهرًا", afternoon2 13:00 to 18:00 "بعد الظهر".
+أربع دقائق"; Unicode CLDR ar dayPeriods: afternoon1 12:00 to 13:00 "ظهرًا", afternoon2 13:00 to 18:00 "بعد الظهر".
 
 The other shapes keep the legacy text, because no source rules them: the
 nominative minute count, midnight and noon, the 24-hour clock, the period
-of 00:01 to 00:59 and the duration forms.
+before 03:00 (the sources disagree) and the duration forms.
 """
 import importlib
 from datetime import datetime
@@ -59,7 +58,7 @@ def _minutes(n):
 
 def _period(hour):
     for start, word in ((18, "مساءً"), (13, "بعد الظهر"), (12, "ظهرًا"),
-                        (3, "صباحاً"), (1, "ليلاً"), (0, "صباحاً")):
+                        (0, "صباحاً")):
         if hour >= start:
             return word
 
@@ -107,7 +106,8 @@ def test_cited_rows(hour, minute, text):
 
 
 @pytest.mark.parametrize("hour,minute,text", [
-    (1, 30, "الساعة الواحدة والنصف ليلاً"),
+    (1, 30, "الساعة الواحدة والنصف صباحاً"),
+    (12, 50, "الساعة الواحدة إلا عشر دقائق ظهرًا"),
     (12, 5, "الساعة الثانية عشرة وخمس دقائق ظهرًا"),
     (15, 0, "الساعة الثالثة بعد الظهر"),
     (0, 30, "الساعة الثانية عشرة والنصف صباحاً"),

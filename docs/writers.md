@@ -24,7 +24,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 
 | Code | Language | Module | Data in `res/` | Functions of the module |
 |---|---|---|---|---|
-| `an` | Aragonese | `dates_an.py` | none | `nice_date_an`, `nice_date_time_an`, `nice_day_an`, `nice_month_an`, `nice_time_an`, `nice_weekday_an`, `nice_year_an` |
+| `an` | Aragonese | none | none | none |
 | `ar` | Arabic | `dates_ar.py` | `date_time.json`, `date_words.json` | `nice_duration_ar`, `nice_time_ar` |
 | `ast` | Asturian | `dates_ast.py` | `date_words.json` | `nice_date_ast`, `nice_date_time_ast`, `nice_day_ast`, `nice_month_ast`, `nice_time_ast`, `nice_weekday_ast`, `nice_year_ast` |
 | `az` | Azerbaijani | `dates_az.py` | `date_time.json`, `date_words.json` | `nice_duration_az`, `nice_time_az` |
@@ -91,8 +91,8 @@ optional reference datetime and `include_weekday=True`. `nice_date_time_<code>`
 takes `dt`, the reference datetime, `use_24hour=False` and `use_ampm=False`. The
 others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
 `nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
-bc=False)`. The seven languages with the full family are an, ast, el, fy, he,
-oc and ro.
+bc=False)`. The six languages with the full family are ast, el, fy, he, oc
+and ro.
 
 ```python
 >>> from ovos_date_parser import nice_date_ro, nice_day_ro, nice_weekday_ro, nice_month_ro, nice_date_time_ro

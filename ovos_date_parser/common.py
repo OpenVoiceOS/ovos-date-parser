@@ -22,7 +22,9 @@ _PACKAGE = Path(__file__).parent
 _WRITER_LANGS = frozenset(
     {path.stem.removeprefix("dates_") for path in _PACKAGE.glob("dates_*.py")}
     | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_time.json")}
-    | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_words.json")})
+    | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_words.json")}
+    # chronologia writes these, and no file of the package names them
+    | {"an"})
 
 
 @lru_cache(maxsize=4096)

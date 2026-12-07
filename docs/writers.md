@@ -62,7 +62,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `sk` | Slovak | `dates_sk.py` | `date_time.json`, `date_words.json` | `nice_time_sk` |
 | `sl` | Slovenian | `dates_sl.py` | `date_time.json`, `date_words.json` | `nice_time_sl` |
 | `sv` | Swedish | `dates_sv.py` | `date_time.json`, `date_words.json` | `nice_year_sv` |
-| `tr` | Turkish | `dates_tr.py` | `date_time.json`, `date_words.json` | `nice_time_tr` |
+| `tr` | Turkish | none | `date_time.json`, `date_words.json` | none |
 | `uk` | Ukrainian | `dates_uk.py` | `date_time.json`, `date_words.json` | `nice_duration_uk`, `nice_time_uk` |
 
 [how-it-works.md](how-it-works.md#which-code-writes-each-language) has a plot of

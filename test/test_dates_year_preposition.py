@@ -43,7 +43,7 @@ class TestYearPreposition(unittest.TestCase):
     def test_asturian(self):
         self.assertTrue(
             nice_date(DT, "ast-ES").lower().endswith(
-                ", doce de marzu de dos mil y venticuatro"))
+                ", doce de marzu de dos mil venticuatro"))
 
     def test_year_kept_against_a_reference_date(self):
         self.assertEqual(
@@ -62,7 +62,7 @@ class TestYearPreposition(unittest.TestCase):
         self.assertEqual(
             nice_date(DT, "ast-ES", now=same_month_next_year,
                       include_weekday=False).lower(),
-            "doce de marzu de dos mil y venticuatro")
+            "doce de marzu de dos mil venticuatro")
 
     def test_date_time(self):
         self.assertEqual(

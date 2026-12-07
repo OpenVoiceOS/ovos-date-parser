@@ -65,10 +65,6 @@ from chronologia import extract_duration as _chronologia_extract_duration
 from ovos_date_parser.duration import (
     DurationResolution, convert_duration
 )
-from ovos_date_parser.dates_ast import (
-    nice_year_ast, nice_weekday_ast, nice_month_ast,
-    nice_day_ast, nice_date_time_ast, nice_date_ast, nice_time_ast,
-)
 from ovos_date_parser.dates_an import (
     nice_year_an, nice_weekday_an, nice_month_an, nice_day_an, nice_date_an,
     nice_time_an, nice_date_time_an,
@@ -193,8 +189,6 @@ def nice_time(
     code = writer_lang(lang)
     if code == "ar":
         return nice_time_ar(dt, speech, use_24hour, use_ampm)
-    if code == "ast":
-        return nice_time_ast(dt, speech, use_24hour, use_ampm)
     if code == "an":
         return nice_time_an(dt, speech, use_24hour, use_ampm)
     if code == "az":
@@ -1392,7 +1386,15 @@ def nice_date(dt, lang, now=None, include_weekday=True):
     if code == "ro":
         return nice_date_ro(dt, now, include_weekday)
     if code == "ast":
-        return nice_date_ast(dt, now, include_weekday)
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = pronounce_number(dt.day, lang="ast")
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += _ast_de_month(dt, tag)
+        if now is None or dt.year != now.year:
+            date += " de " + nice_year(dt, tag)
+        if include_weekday:
+            date = nice_weekday(dt, tag) + ", " + date
+        return date
     if code == "an":
         return nice_date_an(dt, now, include_weekday)
     if code == "fy":
@@ -1455,7 +1457,7 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         now = now or now_local()
         time = nice_time(dt, tag, True, use_24hour, use_ampm)
         return f"{nice_date(dt, tag, now)} {_at_pt(time)} {time}"
-    if code == "es":
+    if code in ("ast", "es"):
         now = now or now_local()
         time = nice_time(dt, tag, True, use_24hour, use_ampm)
         return f"{nice_date(dt, tag, now)} a {time}"
@@ -1474,8 +1476,6 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         return nice_date_time_oc(dt, now, use_24hour, use_ampm)
     if code == "ro":
         return nice_date_time_ro(dt, now, use_24hour, use_ampm)
-    if code == "ast":
-        return nice_date_time_ast(dt, now, use_24hour, use_ampm)
     if code == "an":
         return nice_date_time_an(dt, now, use_24hour, use_ampm)
     if code == "fy":
@@ -1502,6 +1502,13 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     return date_time_format.date_time_format(dt, tag, now, use_24hour, use_ampm)
 
 
+def _ast_de_month(dt, lang: str) -> str:
+    """The month after "de", elided to "d'" before a, e, i and o: Unicode
+    CLDR ast format months "d’abril", "d’agostu"; MMMMd "d MMMM"."""
+    month = nice_month(dt, lang)
+    return (" d'" if month[0] in "aeio" else " de ") + month
+
+
 #: Day and month patterns by language. Unicode CLDR es and pt,
 #: availableFormats MMMMd: "d 'de' MMMM", with the day unpadded. gl:
 #: Universidade de Vigo, "En galego sen dúbida" 2013, "do 15 de xaneiro".
@@ -1517,6 +1524,12 @@ def nice_day(dt, lang, date_format='DMY', include_month=True):
         return pattern.format(day=dt.day, month=nice_month(dt, lang))
     if code == "gl":
         return str(dt.day)
+    if code == "ast":
+        if not include_month:
+            return str(dt.day)
+        if date_format == 'MDY':
+            return f"{nice_month(dt, lang)} {dt.day}"
+        return f"{dt.day}{_ast_de_month(dt, lang)}"
     if code == "el":
         return nice_day_el(dt, date_format, include_month)
     if code == "he":
@@ -1525,8 +1538,6 @@ def nice_day(dt, lang, date_format='DMY', include_month=True):
         return nice_day_oc(dt, date_format, include_month)
     if code == "ro":
         return nice_day_ro(dt, date_format, include_month)
-    if code == "ast":
-        return nice_day_ast(dt, date_format, include_month)
     if code == "an":
         return nice_day_an(dt, date_format, include_month)
     if code == "fy":
@@ -1560,8 +1571,6 @@ def nice_weekday(dt, lang):
         return nice_weekday_oc(dt)
     if code == "ro":
         return nice_weekday_ro(dt)
-    if code == "ast":
-        return nice_weekday_ast(dt)
     if code == "an":
         return nice_weekday_an(dt)
     if code == "fy":
@@ -1591,8 +1600,6 @@ def nice_month(dt, lang, date_format='MDY'):
         return nice_month_oc(dt)
     if code == "ro":
         return nice_month_ro(dt)
-    if code == "ast":
-        return nice_month_ast(dt)
     if code == "an":
         return nice_month_an(dt)
     if code == "fy":
@@ -1662,7 +1669,11 @@ def nice_year(dt, lang, bc=False, ad=False):
     if code == "ro":
         return nice_year_ro(dt, bc)
     if code == "ast":
-        return nice_year_ast(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the number reading of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="ast"))
+        return f"{year} a.C." if bc else year
     if code == "an":
         return nice_year_an(dt, bc)
     if code == "fi":

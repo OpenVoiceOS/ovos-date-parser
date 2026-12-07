@@ -118,7 +118,7 @@ Asturian follows the feminine-article convention, and `use_ampm=True` adds "de l
 >>> from datetime import datetime
 >>> from ovos_date_parser import nice_time
 >>> nice_time(datetime(2024, 1, 5, 1, 0), "ast"), nice_time(datetime(2024, 1, 5, 7, 45), "ast")
-('la una en puntu', 'les ocho menos cuartu')
+('la una', 'les ocho menos cuartu')
 ```
 
 Norwegian Bokmål uses the tens-first number forms, so a year reads "to tusen og tjueen".

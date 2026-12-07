@@ -1,10 +1,36 @@
 import unittest
 from datetime import datetime
 
-from ovos_date_parser.dates_ro import (nice_year_ro, nice_weekday_ro,
-                                       nice_month_ro, nice_day_ro,
-                                       nice_date_ro, nice_date_time_ro,
-                                       nice_time_ro)
+from ovos_date_parser import (nice_date, nice_date_time, nice_day,
+                              nice_month, nice_time, nice_weekday, nice_year)
+
+
+def nice_year_ro(dt, bc=False):
+    return nice_year(dt, "ro", bc=bc)
+
+
+def nice_weekday_ro(dt):
+    return nice_weekday(dt, "ro")
+
+
+def nice_month_ro(dt):
+    return nice_month(dt, "ro")
+
+
+def nice_day_ro(dt, date_format="DMY", include_month=True):
+    return nice_day(dt, "ro", date_format, include_month)
+
+
+def nice_date_ro(dt, now=None):
+    return nice_date(dt, "ro", now)
+
+
+def nice_date_time_ro(dt, now=None):
+    return nice_date_time(dt, "ro", now)
+
+
+def nice_time_ro(dt, speech=True, use_24hour=False, use_ampm=False):
+    return nice_time(dt, "ro", speech, use_24hour, use_ampm)
 
 
 class TestNiceDateTimeRO(unittest.TestCase):
@@ -23,21 +49,21 @@ class TestNiceDateTimeRO(unittest.TestCase):
                          "două mii douăzeci și trei î.Hr.")
 
     def test_nice_weekday_ro(self):
-        self.assertEqual(nice_weekday_ro(self.test_date), "Luni")
-        self.assertEqual(nice_weekday_ro(datetime(2023, 6, 6)), "Marți")
-        self.assertEqual(nice_weekday_ro(datetime(2023, 6, 10)), "Sâmbătă")
-        self.assertEqual(nice_weekday_ro(datetime(2023, 6, 11)), "Duminică")
+        self.assertEqual(nice_weekday_ro(self.test_date), "luni")
+        self.assertEqual(nice_weekday_ro(datetime(2023, 6, 6)), "marți")
+        self.assertEqual(nice_weekday_ro(datetime(2023, 6, 10)), "sâmbătă")
+        self.assertEqual(nice_weekday_ro(datetime(2023, 6, 11)), "duminică")
 
     def test_nice_month_ro(self):
-        self.assertEqual(nice_month_ro(self.test_date), "Iunie")
-        self.assertEqual(nice_month_ro(datetime(2023, 1, 1)), "Ianuarie")
-        self.assertEqual(nice_month_ro(datetime(2023, 11, 1)), "Noiembrie")
+        self.assertEqual(nice_month_ro(self.test_date), "iunie")
+        self.assertEqual(nice_month_ro(datetime(2023, 1, 1)), "ianuarie")
+        self.assertEqual(nice_month_ro(datetime(2023, 11, 1)), "noiembrie")
 
     def test_nice_day_ro(self):
         self.assertEqual(nice_day_ro(self.test_date, date_format='DMY'),
-                         "5 Iunie")
+                         "5 iunie")
         self.assertEqual(nice_day_ro(self.test_date, date_format='MDY'),
-                         "Iunie 5")
+                         "iunie 5")
         self.assertEqual(nice_day_ro(self.test_date, include_month=False),
                          "5")
 
@@ -48,15 +74,15 @@ class TestNiceDateTimeRO(unittest.TestCase):
         self.assertEqual(nice_date_ro(datetime(2023, 6, 4), self.test_now),
                          "ieri")
         self.assertEqual(nice_date_ro(datetime(2018, 6, 5)),
-                         "Marți, cinci iunie, două mii optsprezece")
+                         "marți, cinci iunie două mii optsprezece")
         # the first of the month is "întâi"
         self.assertEqual(nice_date_ro(datetime(2018, 5, 1)),
-                         "Marți, întâi mai, două mii optsprezece")
+                         "marți, întâi mai două mii optsprezece")
 
     def test_nice_date_time_ro(self):
         self.assertEqual(
             nice_date_time_ro(datetime(2018, 6, 5, 17, 30), now=self.test_now),
-            "Marți, cinci iunie, două mii optsprezece la ora "
+            "marți, cinci iunie două mii optsprezece la ora "
             "cinci și jumătate")
 
 
@@ -86,6 +112,12 @@ class TestNiceTimeRO(unittest.TestCase):
                          "opt și zece")
         self.assertEqual(nice_time_ro(datetime(2023, 6, 5, 8, 22)),
                          "opt și douăzeci și două")
+        # Krieb-Stoian 2026 p. 292: "Este ora trei fără douăzeci şi trei de
+        # minute" (2:37), "Este ora şase fără două minute" (17:58)
+        self.assertEqual(nice_time_ro(datetime(2023, 6, 5, 2, 37)),
+                         "trei fără douăzeci și trei")
+        self.assertEqual(nice_time_ro(datetime(2023, 6, 5, 17, 58)),
+                         "șase fără două")
 
     def test_ampm(self):
         self.assertEqual(nice_time_ro(datetime(2023, 6, 5, 8, 0),

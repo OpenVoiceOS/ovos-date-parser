@@ -32,19 +32,21 @@ _MS = frozenset({"ms-MY"})
 _TR = frozenset({"tr-TR"})
 _GL = frozenset({"gl-ES"})
 _AST = frozenset({"ast-ES"})
+_RO = frozenset({"ro-RO", "ro-MD"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB | _GL | _AST,
-    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST,
+    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _RO,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _RO,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST,
-    "time_period": _PT | _TIMES | _KAB | _GL | _AST,
-    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST,
-    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST,
+    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _RO,
+    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _RO,
+    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _RO,
+    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
+            | _RO,
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
@@ -133,13 +135,16 @@ _RELATIVE_DAYS = dict.fromkeys(_ES, {-1: "ayer", 0: "hoy", 1: "mañana"})
 _RELATIVE_DAYS.update(dict.fromkeys(_PT, {-1: "ontem", 0: "hoje", 1: "amanhã"}))
 _RELATIVE_DAYS.update(dict.fromkeys(_GL, {-1: "onte", 0: "hoxe", 1: "mañá"}))
 _RELATIVE_DAYS.update(dict.fromkeys(_AST, {-1: "ayeri", 0: "güei", 1: "mañana"}))
+_RELATIVE_DAYS.update(dict.fromkeys(_RO, {-1: "ieri", 0: "azi", 1: "mâine"}))
 
 #: Languages whose weekday and month names come from chronologia (CLDR es:
 #: lowercase, as DPD 'fecha' 2.a writes them; pt: lowercase, Acordo
 #: Ortográfico de 1990, Base XIX 1.º b); ast: lowercase, ALLA Gramática I.3
 #: puts a capital only at the start, after a stop and on proper names, and
-#: writes "el seis de xineru", "los llunes").
-_NAME_LANGS = frozenset({"ast", "es", "gl", "pt"})
+#: writes "el seis de xineru", "los llunes"; ro: lowercase, Krieb-Stoian
+#: 2026 p. 19, "numele [...] zilelor săptămânii şi ale lunilor anului nu se
+#: scriu cu literă mare").
+_NAME_LANGS = frozenset({"ast", "es", "gl", "pt", "ro"})
 
 #: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
 #: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
@@ -361,6 +366,23 @@ def _asturian_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
     return _asturian_article(text)
 
 
+#: The Romanian day period of the phrases on the 5-minute grid that name the
+#: next hour ("șase fără un sfert dimineața" at 05:45): the period of that
+#: hour, the legacy text. chronologia names the period of the moment. No
+#: saved source sets the bounds of the periods.
+_RO_NEXT_HOUR_MINUTES = frozenset({35, 40, 45, 50, 55})
+_RO_PERIODS = ((22, "noaptea"), (18, "seara"), (12, "după-amiaza"),
+               (6, "dimineața"), (0, "noaptea"))
+
+
+def _romanian_next_hour_period(lang: str, dt: datetime) -> str:
+    hour = (dt.hour + 1) % 24
+    text = spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+                              style="phrase")
+    return text + " " + next(word for start, word in _RO_PERIODS
+                             if hour >= start)
+
+
 _ALIAS_WRITERS = frozenset({"id", "ms"})
 
 
@@ -432,6 +454,9 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                     return _asturian_clock(lang, dt, use_ampm)
                 return _asturian_article(spoken.spoken_time(lang, dt.hour,
                                                             dt.minute))
+            if (region in _RO and use_ampm and not use_24hour
+                    and dt.minute in _RO_NEXT_HOUR_MINUTES):
+                return _romanian_next_hour_period(lang, dt)
             if use_24hour:
                 if region in _TR and dt.hour == 0:
                     return _turkish_hour_zero(lang, dt.minute)

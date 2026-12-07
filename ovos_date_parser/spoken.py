@@ -13,11 +13,10 @@ from typing import Optional
 
 from chronologia import spoken as _chronologia_spoken
 
-from ovos_date_parser._delegate import chronologia_tag
+from ovos_date_parser._delegate import chronologia_tag, delegated_writer
 from ovos_date_parser.common import primary_language
 
 from ovos_date_parser.dates_it import spoken_time_it
-from ovos_date_parser.dates_pt import nice_time_pt, portuguese_variant
 
 
 class UnsupportedForm(NotImplementedError):
@@ -31,23 +30,18 @@ class UnsupportedForm(NotImplementedError):
 
 
 def _time_pt(lang, hour, minute, second, clock, style, period):
-    """The pt reading of a clock time, or None for a form with no reading.
-    The 12-hour phrase is chronologia's where it equals the legacy text."""
-    try:
-        if style != "phrase":
-            return _chronologia_spoken.spoken_time(
-                chronologia_tag("time_clock", lang), hour, minute, second,
-                clock=clock, style=style, period=period)
+    """The pt reading of a clock time, or None for a form with no reading."""
+    if style == "phrase":
         if clock != "12h" or second is not None:
             return None
-        tag = chronologia_tag("time_phrase", lang)
-        if tag is not None:
-            return _chronologia_spoken.spoken_time(
-                tag, hour, minute, clock=clock, style=style, period=period)
+        return delegated_writer("time", lang, datetime(2000, 1, 1, hour, minute),
+                                use_ampm=period)
+    try:
+        return _chronologia_spoken.spoken_time(
+            chronologia_tag("time_clock", lang), hour, minute, second,
+            clock=clock, style=style, period=period)
     except _chronologia_spoken.UnsupportedForm:
         return None
-    return nice_time_pt(datetime(2000, 1, 1, hour, minute), use_24hour=False,
-                        use_ampm=period, variant=portuguese_variant(lang))
 
 
 def _time_it(lang, hour, minute, second, clock, style, period):

@@ -36,12 +36,11 @@ _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR
 DELEGATED = {
     "time_24h": _PT | _TIMES | _KAB,
-    # legacy says "treze"; chronologia says "treze horas"
-    "time_24h_hour": _TIMES | _KAB,
+    "time_24h_hour": _PT | _TIMES | _KAB,
     "time_clock": _PT | _IT,
-    "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _DE | _ES | _DA | _NB
+    "time_phrase": (_PT | _FR | _NL | _DE | _ES | _DA | _NB
                     | _EN | _KAB | _ID | _MS | _SV | _TR),
-    "time_period": (frozenset({"pt-PT"}) | _FR | _NL | _DE | _ES | _DA | _NB
+    "time_period": (_PT | _FR | _NL | _DE | _ES | _DA | _NB
                     | _EN | _KAB | _ID | _MS | _SV | _TR),
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV,
@@ -70,6 +69,25 @@ _PERIOD_TEXT = dict.fromkeys(_ES, {"del mediodía": "de la mañana"})
 #: neither ranks its word first, so the legacy "nachts" stays.
 _HOUR_PERIOD_TEXT = dict.fromkeys(
     _DE, {22: ("abends", "nachts"), 23: ("abends", "nachts")})
+#: Brazilian hours 5 and 18 with a phrase that names the next hour keep the
+#: period of the moment ("seis menos um quarto da madrugada" at 05:45), the
+#: legacy text. chronologia names the period of the next hour, a design
+#: ruling for pt-PT with no source; no source rules pt-BR either way.
+_HOUR_PERIOD_TEXT["pt-BR"] = {5: ("da manhã", "da madrugada"),
+                              18: ("da noite", "da tarde")}
+
+#: The 12-hour minutes that take the reading of another region, by region:
+#: (that region, the minutes). chronologia pt-BR has no source for the
+#: quarter hours, the minutes before the hour or "em ponto" and writes digits
+#: ("meia-noite e quinze"). No source rules the legacy "meia-noite e um
+#: quarto" for Brazil either, so the legacy shape stays: the pt-PT reading,
+#: whose number words for these minutes are the same in pt-BR. At :30 the
+#: sources disagree: Cunha & Cintra 2017 p. 385 "No Brasil, em lugar de
+#: meio-dia e meia (hora), diz-se normalmente meio-dia e meio" (chronologia),
+#: Senado Federal, "Manual de Comunicação", "Hora": "Use meio-dia e meia (e
+#: não meio-dia e meio)" (legacy), so the legacy "meio-dia e meia" stays.
+_PHRASE_REGION = {
+    "pt-BR": ("pt-PT", frozenset({0, 15, 30, 35, 40, 45, 50, 55}))}
 
 #: German quarter hours that keep the legacy word before the next hour, by
 #: region and minute: the word replaces "halb" in the half-hour phrase
@@ -88,10 +106,12 @@ _HOUR_ZERO_TEXT = dict.fromkeys(_DE, ("zwölf Uhr", "null Uhr"))
 #: Spanish "ayer", "hoy" and "mañana", by region and day offset. They are the
 #: legacy words, and chronologia has no form for them.
 _RELATIVE_DAYS = dict.fromkeys(_ES, {-1: "ayer", 0: "hoy", 1: "mañana"})
+_RELATIVE_DAYS.update(dict.fromkeys(_PT, {-1: "ontem", 0: "hoje", 1: "amanhã"}))
 
 #: Languages whose weekday and month names come from chronologia (CLDR es:
-#: lowercase, as DPD 'fecha' 2.a writes them).
-_NAME_LANGS = frozenset({"es"})
+#: lowercase, as DPD 'fecha' 2.a writes them; pt: lowercase, Acordo
+#: Ortográfico de 1990, Base XIX 1.º b)).
+_NAME_LANGS = frozenset({"es", "pt"})
 
 #: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
 #: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
@@ -307,7 +327,9 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 minute = 30
             marks = _AMPM_MARKS.get(region)
             # a mark of the caller replaces the period words of chronologia
-            text = spoken.spoken_time(lang, dt.hour, minute, clock="12h",
+            other, minutes = _PHRASE_REGION.get(region, (lang, ()))
+            text = spoken.spoken_time(other if dt.minute in minutes else lang,
+                                      dt.hour, minute, clock="12h",
                                       style=style,
                                       period=use_ampm and marks is None,
                                       standalone=standalone)
@@ -363,8 +385,9 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
 
 
 def delegated_name(kind: str, lang: str, value: int) -> Optional[str]:
-    """The name of a weekday (0 is Monday) or month (1 is January), with
-    ``kind`` "weekday" or "month", or None when the legacy path answers."""
+    """The name of a weekday (0 is Monday), a month (1 is January) or a day
+    of the month, with ``kind`` "weekday", "month" or "day", or None when the
+    legacy path answers."""
     if primary_language(lang) not in _NAME_LANGS:
         return None
     tag = chronologia_tag("date", lang)

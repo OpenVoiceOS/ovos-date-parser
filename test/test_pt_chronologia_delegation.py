@@ -1,5 +1,4 @@
-"""The pt writers answer from chronologia.spoken where its text equals the
-legacy text, and from dates_pt everywhere else."""
+"""The pt writers answer from chronologia.spoken."""
 from datetime import datetime
 
 import pytest
@@ -80,34 +79,10 @@ def test_relative_day_words_stay_legacy():
     assert nice_date(datetime(2024, 5, 7), "pt-PT", now) == "amanhã"
 
 
-def test_whole_hour_in_24h_stays_legacy():
+def test_whole_hour_in_24h_takes_the_noun():
+    # Cunha & Cintra via Ciberdúvidas 32700: "às seis horas"
     assert nice_time(datetime(2024, 5, 6, 13, 0), "pt-PT",
-                     use_24hour=True) == "treze"
-
-
-def test_tag_without_chronologia_writer_takes_legacy_path(monkeypatch):
-    monkeypatch.setattr(_delegate.spoken, "writes", lambda tag: False)
-    _delegate.chronologia_tag.cache_clear()
-
-    def refuse(*args, **kwargs):
-        raise AssertionError("chronologia was called")
-
-    monkeypatch.setattr(_delegate.spoken, "spoken_time", refuse)
-    try:
-        assert nice_time(datetime(2024, 5, 6, 14, 30), "pt-PT",
-                         use_ampm=True) == "duas e meia da tarde"
-    finally:
-        monkeypatch.undo()
-        _delegate.chronologia_tag.cache_clear()
-
-
-def test_unsupported_form_takes_legacy_path(monkeypatch):
-    def unsupported(tag, *args, **kwargs):
-        raise chronologia_spoken.UnsupportedForm(tag, "time", "test")
-
-    monkeypatch.setattr(_delegate.spoken, "spoken_time", unsupported)
-    assert nice_time(datetime(2024, 5, 6, 14, 30), "pt-PT",
-                     use_ampm=True) == "duas e meia da tarde"
+                     use_24hour=True) == "treze horas"
 
 
 def test_unlisted_region_writes_the_language_text():

@@ -14,6 +14,7 @@ import dateparser # fallback parser
 from dateutil.relativedelta import relativedelta
 from dateparser.search import search_dates
 from ovos_number_parser import pronounce_number
+from ovos_number_parser.util import GrammaticalGender
 from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
@@ -31,7 +32,7 @@ from ovos_date_parser.ranges import (
     date_to_season, season_to_date, next_season_date, last_season_date,
 )
 from ovos_date_parser.eras_scan import extract_era_date, load_era_patterns
-from linguatag import closest_lang, standardize_lang
+from linguatag import closest_lang, default_region, standardize_lang
 from ovos_date_parser.version import VERSION_MAJOR
 from ovos_date_parser.scoped_scan import (ScopedVocabulary, extract_scoped_date,
                                           load_scoped_vocabulary)
@@ -114,10 +115,6 @@ from ovos_date_parser.dates_hu import nice_time_hu
 from ovos_date_parser.dates_it import nice_time_it
 from ovos_date_parser.dates_pl import (
     nice_time_pl, nice_duration_pl, nice_year_pl,
-)
-from ovos_date_parser.dates_pt import (
-    nice_time_pt, nice_date_pt, nice_year_pt, nice_date_time_pt, nice_month_pt,
-    nice_weekday_pt, nice_day_pt, portuguese_variant, at_pt,
 )
 from ovos_date_parser.dates_ru import nice_time_ru, nice_duration_ru
 from ovos_date_parser.dates_sl import nice_time_sl
@@ -245,9 +242,6 @@ def nice_time(
         return nice_time_nn(dt, speech, use_24hour, use_ampm)
     if code == "pl":
         return nice_time_pl(dt, speech, use_24hour, use_ampm)
-    if code == "pt":
-        return nice_time_pt(dt, speech, use_24hour, use_ampm,
-                            variant=portuguese_variant(lang))
     if code == "ru":
         return nice_time_ru(dt, speech, use_24hour, use_ampm)
     if code == "sv":
@@ -1379,8 +1373,15 @@ def nice_date(dt, lang, now=None, include_weekday=True):
         return spoken
     code = writer_lang(tag)
     if code == "pt":
-        return nice_date_pt(dt, now, include_weekday,
-                            variant=portuguese_variant(tag))
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = delegated_name("day", tag, dt.day)
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += " de " + delegated_name("month", tag, dt.month)
+        if now is None or dt.year != now.year:
+            date += " de " + nice_year(dt, tag)
+        if include_weekday:
+            date = delegated_name("weekday", tag, dt.weekday()) + ", " + date
+        return date
     if code == "gl":
         return nice_date_gl(dt, now, include_weekday)
     if code == "el":
@@ -1416,6 +1417,16 @@ def nice_date(dt, lang, now=None, include_weekday=True):
     return date_time_format.date_format(dt, tag, now, include_weekday)
 
 
+def _at_pt(time: str) -> str:
+    """a + the article of the hour: à uma, às duas, à meia-noite, ao
+    meio-dia. pt-BR 00:00 is "à zero hora" (FLiP DID 1881)."""
+    if time.startswith("meio-dia"):
+        return "ao"
+    if time.startswith(("uma", "meia-noite")) or time == "zero hora":
+        return "à"
+    return "às"
+
+
 def nice_date_time(dt, lang, now=None, use_24hour=False,
                    use_ampm=False):
     """
@@ -1444,7 +1455,7 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     if code == "pt":
         now = now or now_local()
         time = nice_time(dt, tag, True, use_24hour, use_ampm)
-        return f"{nice_date(dt, tag, now)} {at_pt(time)} {time}"
+        return f"{nice_date(dt, tag, now)} {_at_pt(time)} {time}"
     if code == "es":
         now = now or now_local()
         time = nice_time(dt, tag, True, use_24hour, use_ampm)
@@ -1487,9 +1498,10 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     return date_time_format.date_time_format(dt, tag, now, use_24hour, use_ampm)
 
 
-#: Day and month patterns by language. Unicode CLDR es, availableFormats
-#: MMMMd: "d 'de' MMMM", with the day unpadded.
-_DAY_MONTH = {"es": {"DMY": "{day} de {month}", "MDY": "{month} {day}"}}
+#: Day and month patterns by language. Unicode CLDR es and pt,
+#: availableFormats MMMMd: "d 'de' MMMM", with the day unpadded.
+_DAY_MONTH = dict.fromkeys(
+    ("es", "pt"), {"DMY": "{day} de {month}", "MDY": "{month} {day}"})
 
 
 def nice_day(dt, lang, date_format='DMY', include_month=True):
@@ -1498,8 +1510,6 @@ def nice_day(dt, lang, date_format='DMY', include_month=True):
     if include_month and code in _DAY_MONTH:
         pattern = _DAY_MONTH[code]["MDY" if date_format == 'MDY' else "DMY"]
         return pattern.format(day=dt.day, month=nice_month(dt, lang))
-    if code == "pt":
-        return nice_day_pt(dt, date_format, include_month)
     if code == "gl":
         return nice_day_gl(dt, date_format, include_month)
     if code == "el":
@@ -1534,8 +1544,6 @@ def nice_day(dt, lang, date_format='DMY', include_month=True):
 def nice_weekday(dt, lang):
     dt = _as_datetime(dt)
     code = writer_lang(lang)
-    if code == "pt":
-        return nice_weekday_pt(dt)
     name = delegated_name("weekday", lang, dt.weekday())
     if name:
         return name
@@ -1569,8 +1577,6 @@ def nice_weekday(dt, lang):
 def nice_month(dt, lang, date_format='MDY'):
     dt = _as_datetime(dt)
     code = writer_lang(lang)
-    if code == "pt":
-        return nice_month_pt(dt)
     name = delegated_name("month", lang, dt.month)
     if name:
         return name
@@ -1629,7 +1635,13 @@ def nice_year(dt, lang, bc=False, ad=False):
         return spoken
     code = writer_lang(tag)
     if code == "pt":
-        return nice_year_pt(dt, bc, variant=portuguese_variant(tag))
+        # BC years and years outside 1 to 9999: chronologia has no writer.
+        # Priberam "dezesseis": "Grafia no Brasil: dezesseis. Grafia em
+        # Portugal: dezasseis."
+        year = pronounce_number(
+            dt.year, lang="pt-BR" if default_region(tag) == "BR" else "pt-PT",
+            gender=GrammaticalGender.MASCULINE)
+        return f"{year} a.C." if bc else year
     if code == "es":
         # BC years and years outside 1 to 9999: chronologia has no writer
         year = pronounce_number(dt.year, lang="es")

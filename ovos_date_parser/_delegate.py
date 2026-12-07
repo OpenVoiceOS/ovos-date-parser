@@ -682,8 +682,9 @@ _EU_24H_HOURS = {0: "zero ordua", 2: "ordu biak"}
 
 #: The part of the day by the first hour said that it covers. Araua 35 and
 #: the EBE entry "orduak nola esan": "00:00, gaueko nahiz gauerdiko
-#: hamabiak", "goiz(ald)eko ordu bata" (01:00), "goizeko 11,30etan", "Eguardiko amabiak laurden
-#: gutxitan", "arratsaldeko 5etan", "iluntzeko 8etatik 11k arte".
+#: hamabiak", "goiz(ald)eko ordu bata" (01:00), "goizeko 11,30etan",
+#: "Eguardiko amabiak laurden gutxitan", "arratsaldeko 5etan", "iluntzeko
+#: 8etatik 11k arte".
 _EU_PERIODS = ((20, "iluntzeko"), (13, "arratsaldeko"), (12, "eguerdiko"),
                (1, "goizeko"), (0, "gaueko"))
 

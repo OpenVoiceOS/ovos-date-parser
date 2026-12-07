@@ -6,5 +6,19 @@
   "day": "день",
   "minutes": "минут",
   "hours": "часов",
-  "second": "секунда"
+  "second": "секунда",
+  "duration_rounding": "truncate",
+  "duration_plural_rule": {
+    "one": {"integer": {"last_digit": [1], "not_last_two": [11]}},
+    "few": {"integer": {"last_digit": [2, 3, 4], "not_last_two": [12, 13, 14]}}
+  },
+  "duration_plural_forms": {
+    "day": {"one": "день", "few": "дня", "other": "дней"},
+    "hour": {"one": "час", "few": "часа", "other": "часов"},
+    "minute": {"one": "минута", "few": "минуты", "other": "минут"},
+    "second": {"one": "секунда", "few": "секунды", "other": "секунд"}
+  },
+  "duration_feminine_units": ["minute", "second"],
+  "feminine_numerals": {"один": "одна", "два": "две"},
+  "source": "duration_*: the forms of the Russian duration writer that ovos-date-parser had before, kept byte for byte. ruslanguage.ru, 'How to tell the time in Russian': 'минута (for 1 and 21), минуты (for 2, 3, 4, 22, 23, 24) or минут for the other numbers'; the cardinal before a feminine noun is 'одна', 'две'. duration_rounding: the old writer dropped the fraction of a second. nice_relative_time does not read the duration keys."
 }

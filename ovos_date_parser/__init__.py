@@ -19,7 +19,7 @@ from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
 from ovos_date_parser._delegate import (delegated_name, delegated_writer,
-                                        genitive_year_pl)
+                                        genitive_year_pl, legacy_time_ru)
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
                                      primary_language, writer_lang)
 from ovos_date_parser.dates_ar import (
@@ -93,7 +93,6 @@ from ovos_date_parser.dates_he import (
     nice_date_time_he, nice_date_he, nice_time_he,
 )
 from ovos_date_parser.dates_hu import nice_time_hu
-from ovos_date_parser.dates_ru import nice_time_ru, nice_duration_ru
 from ovos_date_parser.dates_sl import nice_time_sl
 from ovos_date_parser.dates_sv import (
     nice_time_sv,
@@ -205,8 +204,6 @@ def nice_time(
         return nice_time_fy(dt, speech, use_24hour, use_ampm)
     if code == "nn":
         return nice_time_nn(dt, speech, use_24hour, use_ampm)
-    if code == "ru":
-        return nice_time_ru(dt, speech, use_24hour, use_ampm)
     if code == "sv":
         return nice_time_sv(dt, speech, use_24hour, use_ampm)
     if code == "sl":
@@ -255,8 +252,6 @@ def nice_duration(
         return nice_duration_ar(duration, speech)
     if code == "az":
         return nice_duration_az(duration, speech)
-    if code == "ru":
-        return nice_duration_ru(duration, speech)
     if code == "uk":
         return nice_duration_uk(duration, speech)
     return nice_duration_generic(lang, duration, speech)
@@ -1498,6 +1493,10 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
             formatted_year=genitive_year_pl(dt))
+    if code == "ru":
+        return date_time_format.date_time_format(
+            dt, tag, now, use_24hour, use_ampm,
+            formatted_time=legacy_time_ru(dt, use_24hour, use_ampm))
     if code == "cs":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,

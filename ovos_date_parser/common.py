@@ -84,8 +84,10 @@ def display_time(dt: datetime.datetime, lang: str, use_24hour: bool,
     if "periods" in entry:
         # the day period follows the clock on both clocks: "03:15 uhr morgens"
         hour = dt.hour if use_24hour else dt.hour % 12 or 12
-        text = f"{hour:02d}:{dt.minute:02d}{entry['suffix']}"
-        if use_ampm:
+        pad = use_24hour or entry.get("pad_hour", True)
+        text = f"{hour:02d}" if pad else str(hour)
+        text += f":{dt.minute:02d}{entry['suffix']}"
+        if use_ampm and (not use_24hour or entry.get("periods_on_24h", True)):
             text += " " + [word for start, word in entry["periods"]
                            if start <= dt.hour][-1]
         return text
@@ -149,12 +151,16 @@ def _unit_word(unit: str, count, lang: str, prefix: str = "") -> str:
     return words[unit if count == 1 else unit + "s"]
 
 
-def _agree(number_words: str, unit: str, count, lang: str) -> str:
+def _agree(number_words: str, unit: str, count, lang: str,
+           prefix: str = "") -> str:
     """Give the last word of a spelled whole ``count`` the gender of ``unit``,
     from the "feminine_units" and "feminine_numerals" of date_words.json. A
-    count with a fraction keeps the words ``pronounce_number`` gives."""
+    count with a fraction keeps the words ``pronounce_number`` gives. With
+    ``prefix`` "duration_", the "duration_feminine_units" of the language
+    come first."""
     words = _words(lang)
-    if unit not in words.get("feminine_units", ()) or _operands(count)[1] is not None:
+    units = words.get(prefix + "feminine_units", words.get("feminine_units", ()))
+    if unit not in units or _operands(count)[1] is not None:
         return number_words
     head, _, last = number_words.rpartition(" ")
     last = words["feminine_numerals"].get(last, last)
@@ -282,7 +288,8 @@ def nice_duration_generic(lang, duration, speech=True):
         for count, unit in ((days, "day"), (hours, "hour"),
                             (minutes, "minute"), (seconds, "second")):
             if count > 0:
-                number = _agree(_count(count, unit, lang), unit, count, lang)
+                number = _agree(_count(count, unit, lang), unit, count, lang,
+                                "duration_")
                 word = _unit_word(unit, count, lang, "duration_")
                 # an elided "un'" joins its noun with no space
                 parts.append(number + word if number.endswith("'")

@@ -421,4 +421,4 @@ def test_nice_time_out_of_range_astrodate_fails_loudly():
     # A legacy writer projects the point to a datetime, which has no BC
     # year, so it raises rather than invent a value.
     with pytest.raises((ValueError, OverflowError, AttributeError)):
-        nice_time(AstroDate(-200, 1, 1, 3, 0), "ru")
+        nice_time(AstroDate(-200, 1, 1, 3, 0), "uk")

@@ -18,7 +18,7 @@ FROZEN = json.loads(gzip.open(
     Path(__file__).parent / "data" / "nice_time_display.json.gz", "rt").read())
 COMBOS = [(False, False), (False, True), (True, False), (True, True)]
 #: day-period words and the like: no generic format
-KEEP_LEGACY = {"az", "ru", "uk"}
+KEEP_LEGACY = {"az", "uk"}
 
 
 def test_moved_languages_are_the_generic_ones():

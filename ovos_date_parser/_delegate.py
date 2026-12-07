@@ -12,6 +12,7 @@ from typing import Optional
 from chronologia import spoken
 from linguatag import default_region, standardize_lang
 from ovos_number_parser import pronounce_number
+from ovos_number_parser.util import GrammaticalGender
 
 from ovos_date_parser.common import primary_language, writer_lang
 
@@ -33,6 +34,7 @@ _MS = frozenset({"ms-MY"})
 _TR = frozenset({"tr-TR"})
 _GL = frozenset({"gl-ES"})
 _AN = frozenset({"an-ES"})
+_RO = frozenset({"ro-RO", "ro-MD"})
 _AST = frozenset({"ast-ES"})
 _OC = frozenset({"oc-FR"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
@@ -41,15 +43,15 @@ _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC,
-    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC,
+    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC,
-    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC,
+    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO,
+    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO,
     "date": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN
-             | _OC),
+             | _OC | _RO),
     "year": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
-             | _AN | _OC),
+             | _AN | _OC | _RO),
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
@@ -141,6 +143,7 @@ _RELATIVE_DAYS.update(dict.fromkeys(_AST, {-1: "ayeri", 0: "güei", 1: "mañana"
 #: Carrera 2010, "Elements bàsics de llengua occitana", p. 17, 15.3: "ièr",
 #: "uèi", "deman".
 _RELATIVE_DAYS.update(dict.fromkeys(_OC, {-1: "ièr", 0: "uèi", 1: "deman"}))
+_RELATIVE_DAYS.update(dict.fromkeys(_RO, {-1: "ieri", 0: "azi", 1: "mâine"}))
 
 #: Languages whose weekday and month names come from chronologia (CLDR es:
 #: lowercase, as DPD 'fecha' 2.a writes them; pt: lowercase, Acordo
@@ -149,8 +152,9 @@ _RELATIVE_DAYS.update(dict.fromkeys(_OC, {-1: "ièr", 0: "uèi", 1: "deman"}))
 #: writes "el seis de xineru", "los llunes"; an: lowercase, Academia
 #: Aragonesa de la Lengua, Ortografía de l'aragonés 9.6 a), "Los nombres
 #: d'os días d'a semana, meses y estacions de l'anyo: mierques, abril,
-#: hibierno").
-_NAME_LANGS = frozenset({"an", "ast", "es", "gl", "oc", "pt"})
+#: hibierno"; ro: lowercase, Krieb-Stoian 2026 p. 19, "numele [...]
+#: zilelor săptămânii şi ale lunilor anului nu se scriu cu literă mare").
+_NAME_LANGS = frozenset({"an", "ast", "es", "gl", "oc", "pt", "ro"})
 
 #: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
 #: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
@@ -480,6 +484,38 @@ def _occitan_24h(lang: str, dt: datetime) -> str:
     return text if dt.minute or dt.hour % 12 == 0 else text + " zèro zèro"
 
 
+#: The Romanian 12-hour minutes that keep the legacy "și" and the same hour.
+#: Krieb-Stoian 2026 p. 292 prints "fără" up to 25 minutes ("patru fără
+#: douăzeci şi cinci") and with "două minute", but no source prints "fără"
+#: with 26 to 29 minutes, "fără una" or "fără douăzeci și una".
+_RO_LEGACY_MINUTES = frozenset({31, 32, 33, 34, 39, 59})
+#: The day period of a phrase with "fără" is that of the hour it names
+#: ("șase fără un sfert dimineața" at 05:45), the legacy text. chronologia
+#: names the period of the moment. No saved source sets the bounds.
+_RO_PERIODS = ((22, "noaptea"), (18, "seara"), (12, "după-amiaza"),
+               (6, "dimineața"), (0, "noaptea"))
+
+
+def _romanian_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
+    hour, minute = dt.hour, dt.minute
+    if minute in _RO_LEGACY_MINUTES:
+        text = spoken.spoken_time(lang, hour, 15, clock="12h",
+                                  style="phrase").removesuffix(" și un sfert")
+        text += " și " + pronounce_number(minute, lang="ro",
+                                          gender=GrammaticalGender.FEMININE)
+    else:
+        if not use_ampm or minute <= 30:
+            return spoken.spoken_time(lang, hour, minute, clock="12h",
+                                      style="phrase", period=use_ampm)
+        text = spoken.spoken_time(lang, hour, minute, clock="12h",
+                                  style="phrase")
+        hour = (hour + 1) % 24
+    if use_ampm:
+        text += " " + next(word for start, word in _RO_PERIODS
+                           if hour >= start)
+    return text
+
+
 _ALIAS_WRITERS = frozenset({"id", "ms"})
 
 
@@ -559,6 +595,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                     return _asturian_clock(lang, dt, use_ampm)
                 return _asturian_article(spoken.spoken_time(lang, dt.hour,
                                                             dt.minute))
+            if region in _RO and not use_24hour:
+                return _romanian_clock(lang, dt, use_ampm)
             if use_24hour:
                 if region in _TR and dt.hour == 0:
                     return _turkish_hour_zero(lang, dt.minute)

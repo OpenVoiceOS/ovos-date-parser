@@ -1,7 +1,7 @@
 """The Romanian clock, year and date, against a hand-written oracle.
 
 The oracle shares no code with chronologia or ovos-number-parser. The rules
-it encodes: "fără" and the next hour for the minutes 31 to 59 (Krieb-Stoian
+it encodes: "fără" and the next hour for the minutes 35 to 58 except 39 (Krieb-Stoian
 2026, Limba română pentru străini. Gramatica de bază, p. 292, "Este ora trei
 fără douăzeci şi trei de minute", "Este ora şase fără două minute"); "și un
 sfert", "și jumătate", "fără un sfert" and "fix" (the same page; Ankara
@@ -9,8 +9,8 @@ University, Exprimarea timpului, p. 2, "Este trei fix"); lowercase weekdays
 and months (Krieb-Stoian p. 19, "zilelor săptămânii şi ale lunilor anului nu
 se scriu cu literă mare"); no comma before the year (Dafinoiu et al. 2020 p.
 33, "Azi este sâmbătă, 3 octombrie 2020"). The 24-hour reading, the day
-periods and the day period of the hour that a "fără" phrase on the 5-minute
-grid names keep the legacy text.
+periods, the day period of the hour that a "fără" phrase names and the
+minutes 31 to 34, 39 and 59 ("și" and the same hour) keep the legacy text.
 """
 from datetime import datetime, timedelta
 
@@ -78,6 +78,11 @@ def _period(hour):
     return "după-amiaza" if hour < 18 else "seara"
 
 
+#: No source prints "fără" with 26 to 29 minutes, "fără una" or "fără
+#: douăzeci și una": these minutes keep "și" and the same hour.
+_LEGACY_MINUTES = frozenset({31, 32, 33, 34, 39, 59})
+
+
 def clock(h, m, mode):
     if mode == "24h":
         text = _hour(h) if h else "zero"
@@ -91,15 +96,15 @@ def clock(h, m, mode):
         minutes = " și un sfert"
     elif m == 30:
         minutes = " și jumătate"
-    elif m > 30:
+    elif m > 30 and m not in _LEGACY_MINUTES:
         hour = h + 1
         minutes = " fără " + ("un sfert" if m == 45 else _feminine(60 - m))
     else:
         minutes = " și " + _feminine(m)
     text = _hour(hour % 12 or 12) + minutes
     if mode == "ampm":
-        # a phrase on the 5-minute grid takes the period of the hour it names
-        text += " " + _period(hour if m % 5 == 0 else h)
+        # a phrase with "fără" takes the period of the hour it names
+        text += " " + _period(hour)
     return text
 
 
@@ -113,7 +118,11 @@ def test_oracle_sample():
     assert clock(2, 37, "12h") == "trei fără douăzeci și trei"
     assert clock(17, 58, "12h") == "șase fără două"
     assert clock(5, 45, "ampm") == "șase fără un sfert dimineața"
-    assert clock(5, 44, "ampm") == "șase fără șaisprezece noaptea"
+    assert clock(5, 44, "ampm") == "șase fără șaisprezece dimineața"
+    assert clock(5, 56, "ampm") == "șase fără patru dimineața"
+    assert clock(5, 59, "ampm") == "cinci și cincizeci și nouă noaptea"
+    assert clock(5, 31, "12h") == "cinci și treizeci și una"
+    assert clock(5, 39, "12h") == "cinci și treizeci și nouă"
     assert clock(21, 0, "24h") == "douăzeci și unu fix"
     assert _cardinal(1984) == "o mie nouă sute optzeci și patru"
     assert date(datetime(2024, 5, 1)) == \

@@ -460,8 +460,8 @@ These shapes keep the legacy text:
 A tag of the language `ro` reads as `ro-RO`; `ro-MD` writes the same text.
 These rules set the text.
 
-- The minutes 31 to 59 say "fără" and the next hour on the 12-hour clock, also
-  off the 5-minute grid: "trei fără douăzeci și trei" at 2:37, "șase fără
+- The minutes 35 to 58, except 39, say "fără" and the next hour on the 12-hour
+  clock, also off the 5-minute grid: "trei fără douăzeci și trei" at 2:37, "șase fără
   două" at 5:58. Krieb-Stoian 2026, Limba română pentru străini. Gramatica de
   bază, p. 292: "Este ora trei fără douăzeci şi trei de minute", "Este ora
   şase fără două minute"; Dafinoiu et al. 2020 p. 42: "Este zece fără douăzeci
@@ -478,10 +478,13 @@ These rules set the text.
 
 These shapes keep the legacy text:
 
-- The day period of a phrase on the 5-minute grid that names the next hour:
-  "șase fără un sfert dimineața" at 05:45, "douăsprezece fără un sfert
-  după-amiaza" at 11:45 (`_romanian_next_hour_period`). No source sets the
-  bounds of the periods.
+- The minutes 31 to 34, 39 and 59 say "și" and the same hour: "cinci și
+  treizeci și una", "cinci și cincizeci și nouă" (`_RO_LEGACY_MINUTES`). The
+  sources print "fără" only up to 25 minutes, and no source prints "fără
+  una" or "fără douăzeci și una".
+- The day period of a phrase with "fără" is that of the hour it names: "șase
+  fără un sfert dimineața" at 05:45, "douăsprezece fără două după-amiaza" at
+  11:58 (`_romanian_clock`). No source sets the bounds of the periods.
 - The words "ieri", "azi" and "mâine" (`_RELATIVE_DAYS`), "î.Hr." after a BC
   year, and a year outside 1 to 9999.
 - `nice_date_time` joins the date and the time with "la ora".

@@ -12,6 +12,7 @@ from typing import Optional
 from chronologia import spoken
 from linguatag import default_region, standardize_lang
 from ovos_number_parser import pronounce_number
+from ovos_number_parser.util import GrammaticalGender
 
 from ovos_date_parser.common import primary_language, writer_lang
 
@@ -444,21 +445,36 @@ def _asturian_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
     return _asturian_article(text)
 
 
-#: The Romanian day period of the phrases on the 5-minute grid that name the
-#: next hour ("șase fără un sfert dimineața" at 05:45): the period of that
-#: hour, the legacy text. chronologia names the period of the moment. No
-#: saved source sets the bounds of the periods.
-_RO_NEXT_HOUR_MINUTES = frozenset({35, 40, 45, 50, 55})
+#: The Romanian 12-hour minutes that keep the legacy "și" and the same hour.
+#: Krieb-Stoian 2026 p. 292 prints "fără" up to 25 minutes ("patru fără
+#: douăzeci şi cinci") and with "două minute", but no source prints "fără"
+#: with 26 to 29 minutes, "fără una" or "fără douăzeci și una".
+_RO_LEGACY_MINUTES = frozenset({31, 32, 33, 34, 39, 59})
+#: The day period of a phrase with "fără" is that of the hour it names
+#: ("șase fără un sfert dimineața" at 05:45), the legacy text. chronologia
+#: names the period of the moment. No saved source sets the bounds.
 _RO_PERIODS = ((22, "noaptea"), (18, "seara"), (12, "după-amiaza"),
                (6, "dimineața"), (0, "noaptea"))
 
 
-def _romanian_next_hour_period(lang: str, dt: datetime) -> str:
-    hour = (dt.hour + 1) % 24
-    text = spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
-                              style="phrase")
-    return text + " " + next(word for start, word in _RO_PERIODS
-                             if hour >= start)
+def _romanian_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
+    hour, minute = dt.hour, dt.minute
+    if minute in _RO_LEGACY_MINUTES:
+        text = spoken.spoken_time(lang, hour, 15, clock="12h",
+                                  style="phrase").removesuffix(" și un sfert")
+        text += " și " + pronounce_number(minute, lang="ro",
+                                          gender=GrammaticalGender.FEMININE)
+    else:
+        if not use_ampm or minute <= 30:
+            return spoken.spoken_time(lang, hour, minute, clock="12h",
+                                      style="phrase", period=use_ampm)
+        text = spoken.spoken_time(lang, hour, minute, clock="12h",
+                                  style="phrase")
+        hour = (hour + 1) % 24
+    if use_ampm:
+        text += " " + next(word for start, word in _RO_PERIODS
+                           if hour >= start)
+    return text
 
 
 _ALIAS_WRITERS = frozenset({"id", "ms"})
@@ -536,9 +552,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                     return _asturian_clock(lang, dt, use_ampm)
                 return _asturian_article(spoken.spoken_time(lang, dt.hour,
                                                             dt.minute))
-            if (region in _RO and use_ampm and not use_24hour
-                    and dt.minute in _RO_NEXT_HOUR_MINUTES):
-                return _romanian_next_hour_period(lang, dt)
+            if region in _RO and not use_24hour:
+                return _romanian_clock(lang, dt, use_ampm)
             if use_24hour:
                 if region in _TR and dt.hour == 0:
                     return _turkish_hour_zero(lang, dt.minute)

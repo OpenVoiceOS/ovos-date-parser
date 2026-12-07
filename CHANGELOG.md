@@ -1,5 +1,13 @@
 # Changelog
 
+## [11.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/11.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/10.0.0a2...11.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: German clock times come from chronologia; drop dates\_de.py [\#773](https://github.com/OpenVoiceOS/ovos-date-parser/pull/773) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [10.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/10.0.0a2) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/10.0.0a1...10.0.0a2)
@@ -388,10 +396,6 @@
 ## [0.41.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a1) (2026-11-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.0a2...0.41.1a1)
-
-**Merged pull requests:**
-
-- fix: read a language tag by its short code, and no as nb [\#665](https://github.com/OpenVoiceOS/ovos-date-parser/pull/665) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.0a2) (2026-11-18)
 

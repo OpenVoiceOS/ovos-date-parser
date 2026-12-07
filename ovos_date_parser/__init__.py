@@ -94,7 +94,6 @@ from ovos_date_parser.dates_eu import (
 from ovos_date_parser.dates_et import nice_time_et, nice_year_et
 from ovos_date_parser.dates_fa import nice_time_fa
 from ovos_date_parser.dates_fi import nice_time_fi, nice_year_fi
-from ovos_date_parser.dates_fr import nice_time_fr
 from ovos_date_parser.dates_gl import (
     nice_year_gl, nice_weekday_gl, nice_month_gl, nice_day_gl,
     nice_date_time_gl, nice_date_gl, nice_time_gl,
@@ -245,8 +244,6 @@ def nice_time(
         return nice_time_fa(dt, speech, use_24hour, use_ampm)
     if code == "fi":
         return nice_time_fi(dt, speech, use_24hour, use_ampm)
-    if code == "fr":
-        return nice_time_fr(dt, speech, use_24hour, use_ampm)
     if code == "hu":
         return nice_time_hu(dt, speech, use_24hour, use_ampm)
     if code == "it":

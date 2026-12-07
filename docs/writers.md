@@ -41,7 +41,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `eu` | Basque | `dates_eu.py` | `date_time.json`, `date_words.json` | `nice_date_day_eu`, `nice_date_year_eu`, `nice_relative_time_eu`, `nice_time_eu`, `nice_time_inessive_eu`, `nice_year_eu` |
 | `fa` | Persian | `dates_fa.py` | `date_time.json`, `date_words.json` | `nice_time_fa` |
 | `fi` | Finnish | `dates_fi.py` | `date_time.json`, `date_words.json` | `nice_time_fi`, `nice_year_fi` |
-| `fr` | French | `dates_fr.py` | `date_time.json`, `date_words.json` | `nice_time_fr` |
+| `fr` | French | none | `date_time.json`, `date_words.json` | none |
 | `fy` | Western Frisian | `dates_fy.py` | none | `nice_date_fy`, `nice_date_time_fy`, `nice_day_fy`, `nice_month_fy`, `nice_part_of_day_fy`, `nice_time_fy`, `nice_weekday_fy`, `nice_year_fy` |
 | `gl` | Galician | `dates_gl.py` | `date_words.json` | `nice_date_gl`, `nice_date_time_gl`, `nice_day_gl`, `nice_month_gl`, `nice_time_gl`, `nice_weekday_gl`, `nice_year_gl` |
 | `he` | Hebrew | `dates_he.py` | `date_words.json` | `nice_date_he`, `nice_date_time_he`, `nice_day_he`, `nice_month_he`, `nice_time_he`, `nice_weekday_he`, `nice_year_he` |

@@ -1,5 +1,13 @@
 # Changelog
 
+## [17.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/17.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/16.0.0a1...17.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Romanian dates, years and clock come from chronologia; drop dates\_ro.py [\#786](https://github.com/OpenVoiceOS/ovos-date-parser/pull/786) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [16.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/16.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/15.0.0a1...16.0.0a1)
@@ -400,10 +408,6 @@
 ## [0.41.1a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a4) (2026-11-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a3...0.41.1a4)
-
-**Merged pull requests:**
-
-- refactor: read every duration through chronologia [\#676](https://github.com/OpenVoiceOS/ovos-date-parser/pull/676) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.1a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a3) (2026-11-21)
 

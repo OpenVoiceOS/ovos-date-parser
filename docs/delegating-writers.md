@@ -2,14 +2,14 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_oc_delegated.py
 generated: no
-verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE', 'sv-SE', 'sv-FI', 'gl-ES', 'ast-ES', 'an-ES'}; assert 'de-DE' in _STANDALONE_DATES"
+verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE', 'sv-SE', 'sv-FI', 'gl-ES', 'ast-ES', 'an-ES', 'oc-FR'}; assert 'de-DE' in _STANDALONE_DATES"
 see: how-it-works.md, writers.md, adding-a-language.md
 -->
 
-Portuguese, Italian, Spanish, German, Dutch, French, Galician, Asturian and
-Aragonese write through
+Portuguese, Italian, Spanish, German, Dutch, French, Galician, Asturian,
+Aragonese and Occitan write through
 `chronologia.spoken` where its text equals the legacy text, or where a cited
 rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
 holds the mapping. The legacy writers of the other languages stay as the answer for every shape that chronologia does not write the
@@ -64,17 +64,17 @@ turned into it.
 
 ## Delegated shapes by language
 
-| Shape | Portuguese | Italian | Spanish | German | Dutch | French | Galician | Asturian | Aragonese |
-|---|---|---|---|---|---|---|---|---|---|
-| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` |
-| `time_24h_hour` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` ("en punto" stays) |
-| `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy | legacy | legacy | legacy |
-| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (minutes 0, 10, 15, 30, 40, 45) |
-| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (as `time_phrase`, no day period) |
-| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) | `gl-ES` | `ast-ES` | `an-ES` |
-| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) | `gl-ES` | `ast-ES` | `an-ES` |
+| Shape | Portuguese | Italian | Spanish | German | Dutch | French | Galician | Asturian | Aragonese | Occitan |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` | `oc-FR` (minutes of the hours 0 and 12 stay) |
+| `time_24h_hour` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` ("en punto" stays) | `oc-FR` ("zèro zèro" stays) |
+| `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy |
+| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (minutes 0, 10, 15, 30, 40, 45) | `oc-FR` (00:15 and 12:15 stay) |
+| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (as `time_phrase`, no day period) | `oc-FR` (period of the moment) |
+| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) | `gl-ES` | `ast-ES` | `an-ES` | `oc-FR` |
+| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) | `gl-ES` | `ast-ES` | `an-ES` | `oc-FR` |
 
-For Spanish, German, French, Galician, Asturian and Aragonese,
+For Spanish, German, French, Galician, Asturian, Aragonese and Occitan,
 `ovos_date_parser.spoken`
 stays on the
 legacy path. It refuses them. For Dutch, `ovos_date_parser.spoken` routes the
@@ -453,6 +453,38 @@ These shapes keep the legacy text:
   cinco"), with no word for today. `nice_date_time` joins the date and the
   12-hour time with a comma and the 24-hour time with "a las". A year outside
   1 to 9999 takes the number words of ovos-number-parser.
+- `speech=False` reads `res/display_time.json`.
+
+## Occitan
+
+A tag of the language `oc` reads as `oc-FR`. These rules set the text:
+
+- The 12-hour clock follows oc.wikipedia "Lengadocian" (oldid 2493718),
+  "Expression de l'ora": "Xh15: es/son X ora(s) (passada(s) d'/e) un quart",
+  "entre Xh31 e Xh59: es/son X+1 oras mens/manca + nombre de minutas [ex:
+  10h50: Son onze oras mens/manca dètz]". The text is "una ora e un quart"
+  and "onze oras manca dètz"; the minutes 31 to 59 name the next hour.
+- The afternoon is "de l'après-miègjorn", from the same page.
+- The year has no "e" after the hundreds: Alibèrt (IEAA 2019, "Principis
+  gramaticals de l'occitan", p. 36), "cent, cent un, etc.". The text is
+  "mila cent un".
+- The weekday and month names are lowercase (Unicode CLDR oc).
+- "ièr", "uèi" and "deman" name the day before, the same day and the day
+  after the reference date (Carrera 2010, "Elements bàsics de llengua
+  occitana", p. 17).
+
+These shapes keep the legacy text:
+
+- "e quart" at 00:15 and 12:15 ("mièjanuèch e quart"). No source reads the
+  quarter after midnight or noon.
+- The day period of the moment, with none in the hours 0 and 12, and the
+  bounds 12, 19 and 22: "miègjorn manca un quart del matin" at 11:45, "una
+  ora manca un quart" at 12:45. No source sets the bounds.
+- The 24-hour reading of the hours 0 and 12 ("mièjanuèch e onze",
+  "miègjorn e mièg") and of a whole hour ("cinc oras zèro zèro").
+- `nice_date_time` joins the date and the time with "a las". A BC year takes
+  "a.C.", and a year outside 1 to 9999 takes the number words of
+  ovos-number-parser.
 - `speech=False` reads `res/display_time.json`.
 
 ## To delegate language X

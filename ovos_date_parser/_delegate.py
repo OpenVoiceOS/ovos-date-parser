@@ -34,20 +34,22 @@ _TR = frozenset({"tr-TR"})
 _GL = frozenset({"gl-ES"})
 _AN = frozenset({"an-ES"})
 _AST = frozenset({"ast-ES"})
+_OC = frozenset({"oc-FR"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN,
-    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN,
+    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN,
-    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN,
-    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN,
+    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC,
+    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC,
+    "date": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN
+             | _OC),
     "year": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
-             | _AN),
+             | _AN | _OC),
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
@@ -136,6 +138,9 @@ _RELATIVE_DAYS = dict.fromkeys(_ES, {-1: "ayer", 0: "hoy", 1: "mañana"})
 _RELATIVE_DAYS.update(dict.fromkeys(_PT, {-1: "ontem", 0: "hoje", 1: "amanhã"}))
 _RELATIVE_DAYS.update(dict.fromkeys(_GL, {-1: "onte", 0: "hoxe", 1: "mañá"}))
 _RELATIVE_DAYS.update(dict.fromkeys(_AST, {-1: "ayeri", 0: "güei", 1: "mañana"}))
+#: Carrera 2010, "Elements bàsics de llengua occitana", p. 17, 15.3: "ièr",
+#: "uèi", "deman".
+_RELATIVE_DAYS.update(dict.fromkeys(_OC, {-1: "ièr", 0: "uèi", 1: "deman"}))
 
 #: Languages whose weekday and month names come from chronologia (CLDR es:
 #: lowercase, as DPD 'fecha' 2.a writes them; pt: lowercase, Acordo
@@ -145,7 +150,7 @@ _RELATIVE_DAYS.update(dict.fromkeys(_AST, {-1: "ayeri", 0: "güei", 1: "mañana"
 #: Aragonesa de la Lengua, Ortografía de l'aragonés 9.6 a), "Los nombres
 #: d'os días d'a semana, meses y estacions de l'anyo: mierques, abril,
 #: hibierno").
-_NAME_LANGS = frozenset({"an", "ast", "es", "gl", "pt"})
+_NAME_LANGS = frozenset({"an", "ast", "es", "gl", "oc", "pt"})
 
 #: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
 #: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
@@ -440,6 +445,41 @@ def _asturian_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
     return _asturian_article(text)
 
 
+#: The Occitan 12-hour clock is chronologia's, after oc.wikipedia
+#: "Lengadocian" (oldid 2493718): "Xh15: es/son X ora(s) (passada(s) d'/e)
+#: un quart", "entre Xh31 e Xh59: es/son X+1 oras mens/manca + nombre de
+#: minutas". No source reads the quarter after midnight and noon, so 00:15
+#: and 12:15 keep the legacy "e quart". The day period is that of the moment,
+#: with none in the hours 0 and 12 (the legacy rule; no source sets the
+#: bounds). The word "de l'après-miègjorn" is that of the same page.
+_OC_PERIODS = ((22, "de la nuèch"), (19, "del ser"),
+               (12, "de l'après-miègjorn"), (0, "del matin"))
+
+
+def _occitan_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
+    if dt.minute == 15 and dt.hour % 12 == 0:
+        text = spoken.spoken_time(lang, dt.hour, 0, clock="12h") + " e quart"
+    else:
+        text = spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+                                  style="phrase")
+    if use_ampm and dt.hour % 12:
+        text += " " + next(word for start, word in _OC_PERIODS
+                           if dt.hour >= start)
+    return text
+
+
+def _occitan_24h(lang: str, dt: datetime) -> str:
+    """The 24-hour reading. No source reads it; the legacy text stays where
+    chronologia differs: "mièjanuèch e onze", "miègjorn e mièg" and "cinc
+    oras zèro zèro"."""
+    if dt.hour % 12 == 0 and dt.minute:
+        minutes = ("mièg" if dt.minute == 30
+                   else spoken.spoken_year(lang, dt.minute))
+        return spoken.spoken_time(lang, dt.hour, 0) + " e " + minutes
+    text = spoken.spoken_time(lang, dt.hour, dt.minute)
+    return text if dt.minute or dt.hour % 12 == 0 else text + " zèro zèro"
+
+
 _ALIAS_WRITERS = frozenset({"id", "ms"})
 
 
@@ -510,6 +550,10 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 if use_24hour:
                     return _aragonese_24h(lang, dt)
                 return _aragonese_clock(lang, dt)
+            if region in _OC:
+                if use_24hour:
+                    return _occitan_24h(lang, dt)
+                return _occitan_clock(lang, dt, use_ampm)
             if region in _AST:
                 if not use_24hour:
                     return _asturian_clock(lang, dt, use_ampm)

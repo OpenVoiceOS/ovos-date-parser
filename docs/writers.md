@@ -61,7 +61,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `ru` | Russian | `dates_ru.py` | `date_time.json`, `date_words.json` | `nice_duration_ru`, `nice_time_ru` |
 | `sk` | Slovak | `dates_sk.py` | `date_time.json`, `date_words.json` | `nice_time_sk` |
 | `sl` | Slovenian | `dates_sl.py` | `date_time.json`, `date_words.json` | `nice_time_sl` |
-| `sv` | Swedish | `dates_sv.py` | `date_time.json`, `date_words.json` | `nice_time_sv`, `nice_year_sv` |
+| `sv` | Swedish | `dates_sv.py` | `date_time.json`, `date_words.json` | `nice_year_sv` |
 | `tr` | Turkish | none | `date_time.json`, `date_words.json` | none |
 | `uk` | Ukrainian | `dates_uk.py` | `date_time.json`, `date_words.json` | `nice_duration_uk`, `nice_time_uk` |
 

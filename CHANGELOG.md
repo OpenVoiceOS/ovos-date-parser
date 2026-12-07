@@ -1,5 +1,13 @@
 # Changelog
 
+## [20.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/20.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/19.0.0a1...20.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Russian clock comes from chronologia; drop dates\_ru.py [\#793](https://github.com/OpenVoiceOS/ovos-date-parser/pull/793) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [19.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/19.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/18.0.0a1...19.0.0a1)
@@ -380,10 +388,6 @@
 ## [0.41.2a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.2a3) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.2a2...0.41.2a3)
-
-**Merged pull requests:**
-
-- docs: align docs with the code, STE pass [\#683](https://github.com/OpenVoiceOS/ovos-date-parser/pull/683) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.2a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.2a2) (2026-11-24)
 

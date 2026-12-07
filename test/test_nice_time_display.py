@@ -17,8 +17,8 @@ from ovos_date_parser.common import _display_data
 FROZEN = json.loads(gzip.open(
     Path(__file__).parent / "data" / "nice_time_display.json.gz", "rt").read())
 COMBOS = [(False, False), (False, True), (True, False), (True, True)]
-#: day-period words, "uhr" and the like: no generic format
-KEEP_LEGACY = {"az", "de", "ru", "uk"}
+#: day-period words and the like: no generic format
+KEEP_LEGACY = {"az", "ru", "uk"}
 
 
 def test_moved_languages_are_the_generic_ones():

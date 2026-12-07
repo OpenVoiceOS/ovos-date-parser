@@ -39,11 +39,10 @@ DELEGATED = {
     # legacy says "treze"; chronologia says "treze horas"
     "time_24h_hour": _TIMES | _KAB,
     "time_clock": _PT | _IT,
-    # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
-    "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
-                    | _KAB | _ID | _MS | _SV | _TR),
-    "time_period": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
-                    | _KAB | _ID | _MS | _SV | _TR),
+    "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _DE | _ES | _DA | _NB
+                    | _EN | _KAB | _ID | _MS | _SV | _TR),
+    "time_period": (frozenset({"pt-PT"}) | _FR | _NL | _DE | _ES | _DA | _NB
+                    | _EN | _KAB | _ID | _MS | _SV | _TR),
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV,
 }
@@ -64,6 +63,27 @@ _LEGACY_MINUTES = dict.fromkeys(
 #: for 12:01 to 12:59 or for a phrase that names the hour 12 ("doce menos
 #: cuarto"). chronologia writes "del mediodía" for the whole hour.
 _PERIOD_TEXT = dict.fromkeys(_ES, {"del mediodía": "de la mañana"})
+
+#: German hours whose day period keeps the legacy word, by region and hour.
+#: Gottschewski, Uhrzeiten: "nachts: ... 22:00〜6:00 位"; CLDR de evening1
+#: 18:00-24:00 ("abends"). Both sources name the hours 22 and 23, and
+#: neither ranks its word first, so the legacy "nachts" stays.
+_HOUR_PERIOD_TEXT = dict.fromkeys(
+    _DE, {22: ("abends", "nachts"), 23: ("abends", "nachts")})
+
+#: German quarter hours that keep the legacy word before the next hour, by
+#: region and minute: the word replaces "halb" in the half-hour phrase
+#: ("viertel eins", "dreiviertel eins"). openthesaurus marks both "viertel
+#: nach (zwölf)" and "viertel (eins)" as regional, so the legacy form stays
+#: at :15. At :45 it marks "dreiviertel (eins)" "österr., süddt.", so de-AT
+#: keeps it; the other regions read "Viertel vor (eins)", unmarked.
+_QUARTER_WORDS = dict.fromkeys(_DE, {15: "viertel"})
+_QUARTER_WORDS["de-AT"] = {15: "viertel", 45: "dreiviertel"}
+
+#: German hour 0 on the 12-hour clock keeps the legacy "null Uhr": Duden
+#: "Mitternacht" lists "null Uhr, vierundzwanzig Uhr, zwölf Uhr nachts", the
+#: legacy form first. chronologia writes "zwölf Uhr".
+_HOUR_ZERO_TEXT = dict.fromkeys(_DE, ("zwölf Uhr", "null Uhr"))
 
 #: Spanish "ayer", "hoy" and "mañana", by region and day offset. They are the
 #: legacy words, and chronologia has no form for them.
@@ -106,6 +126,11 @@ for _region in _SV:
 # number 0 only and does not rank the period.
 _LEGACY_TEXT.update({(region, 0, 0, "time_period"): "las doce de la madrugada"
                      for region in _ES})
+#: German midnight without a day period: Duden and CLDR de name 00:00
+#: "Mitternacht", as chronologia writes it with a period; without one it
+#: writes "zwölf Uhr".
+for _region in _DE:
+    _LEGACY_TEXT[(_region, 0, 0, "time_phrase")] = "Mitternacht"
 _LEGACY_TEXT.update({
     ("nb-NO", 0, 0, "time_phrase"): "midnatt",
     ("nb-NO", 12, 0, "time_phrase"): "middag",
@@ -144,6 +169,11 @@ _LEGACY_TEXT[("tr-TR", 12, 0, "time_phrase")] = "öğle"
 _TIME_STYLES = dict.fromkeys(_EN, ("digits", {15: "phrase", 30: "phrase",
                                               45: "phrase"}))
 _TIME_STYLES.update(dict.fromkeys(_ID | _MS | _TR, ("digits", {})))
+#: German reads the clock as digits ("zehn Uhr fünf": Duden "Uhr", "elf Uhr
+#: sieben"), the legacy shape, and the quarter and the half hour as phrases
+#: (DWDS "Viertel": "Viertel ... nach, vor zehn"; DWDS "halb": "halb zwölf").
+_TIME_STYLES.update(dict.fromkeys(_DE, ("digits", {15: "phrase", 30: "phrase",
+                                                   45: "phrase"})))
 _DEFAULT_TIME_STYLE = ("phrase", {})
 
 #: The marks of the 12-hour clock that chronologia leaves to the caller (its
@@ -271,15 +301,27 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 prefix = ""
             default, by_minute = _TIME_STYLES.get(region, _DEFAULT_TIME_STYLE)
             style = by_minute.get(dt.minute, default)
+            minute = dt.minute
+            quarter = _QUARTER_WORDS.get(region, {}).get(minute)
+            if quarter:
+                minute = 30
             marks = _AMPM_MARKS.get(region)
             # a mark of the caller replaces the period words of chronologia
-            text = spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+            text = spoken.spoken_time(lang, dt.hour, minute, clock="12h",
                                       style=style,
                                       period=use_ampm and marks is None,
                                       standalone=standalone)
+            if quarter:
+                text = quarter + text.removeprefix("halb")
             if use_ampm:
                 for old, new in _PERIOD_TEXT.get(region, {}).items():
                     text = text.replace(old, new)
+                old, new = _HOUR_PERIOD_TEXT.get(region, {}).get(
+                    dt.hour, ("", ""))
+                if old and text.endswith(old):
+                    text = text.removesuffix(old) + new
+            if dt.hour == 0 and region in _HOUR_ZERO_TEXT:
+                text = text.replace(*_HOUR_ZERO_TEXT[region], 1)
             if use_ampm and marks:
                 text = text.removesuffix(_WHOLE_HOUR_WORDS.get(region, ""))
                 return prefix + text + marks[dt.hour >= 12]

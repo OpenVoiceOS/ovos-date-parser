@@ -33,7 +33,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `ca` | Catalan | `dates_ca.py` | `date_time.json`, `date_words.json` | `nice_time_ca` |
 | `cs` | Czech | `dates_cs.py` | `date_time.json`, `date_words.json` | `nice_time_cs`, `nice_year_cs` |
 | `da` | Danish | none | `date_time.json`, `date_words.json` | none |
-| `de` | German | `dates_de.py` | `date_time.json`, `date_words.json` | `nice_time_de` |
+| `de` | German | none | `date_time.json`, `date_words.json` | none |
 | `el` | Greek | `dates_el.py` | `date_words.json` | `nice_date_el`, `nice_date_time_el`, `nice_day_el`, `nice_month_el`, `nice_time_el`, `nice_weekday_el`, `nice_year_el` |
 | `en` | English | none | `date_time.json`, `date_words.json` | none |
 | `es` | Spanish | none | `date_words.json` | none |
@@ -79,9 +79,9 @@ pl, ru, sk and uk.
 
 ```python
 >>> from datetime import datetime
->>> from ovos_date_parser import nice_time, nice_time_de, nice_year_cs, nice_year_pl
+>>> from ovos_date_parser import nice_time, nice_year_cs, nice_year_pl
 >>> dt = datetime(2024, 1, 5, 15, 30)
->>> nice_time(dt, "en"), nice_time(dt, "en", speech=False, use_24hour=True), nice_time_de(dt)
+>>> nice_time(dt, "en"), nice_time(dt, "en", speech=False, use_24hour=True), nice_time(dt, "de")
 ('half past three', '15:30', 'halb vier')
 >>> nice_year_cs(dt), nice_year_pl(dt), nice_year_pl(dt, genitive=True)
 ('dva tisíce dvacet čtyři', 'dwa tysiące dwudziesty czwarty', 'dwa tysiące dwudziestego czwartego')

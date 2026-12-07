@@ -31,9 +31,9 @@ class TestNiceTime_de(unittest.TestCase):
                                13, 22, 3, tzinfo=default_timezone())
 
         self.assertEqual(nice_time(dt, "de", "de"),
-                         "ein uhr zweiundzwanzig")
+                         "ein Uhr zweiundzwanzig")
         self.assertEqual(nice_time(dt, "de", "de", use_ampm=True),
-                         "ein uhr zweiundzwanzig nachmittags")
+                         "ein Uhr zweiundzwanzig nachmittags")
         self.assertEqual(nice_time(dt, "de", speech=False),
                          "01:22 uhr")
         self.assertEqual(nice_time(dt, "de", speech=False,
@@ -55,9 +55,9 @@ class TestNiceTime_de(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                13, 0, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "ein uhr")
+                         "ein Uhr")
         self.assertEqual(nice_time(dt, "de", use_ampm=True),
-                         "ein uhr nachmittags")
+                         "ein Uhr nachmittags")
         self.assertEqual(nice_time(dt, "de", speech=False),
                          "01:00 uhr")
         self.assertEqual(nice_time(dt, "de", speech=False,
@@ -79,9 +79,9 @@ class TestNiceTime_de(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                13, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "ein uhr zwei")
+                         "ein Uhr zwei")
         self.assertEqual(nice_time(dt, "de", use_ampm=True),
-                         "ein uhr zwei nachmittags")
+                         "ein Uhr zwei nachmittags")
         self.assertEqual(nice_time(dt, "de", speech=False),
                          "01:02 uhr")
         self.assertEqual(nice_time(dt, "de", speech=False,
@@ -103,9 +103,9 @@ class TestNiceTime_de(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                0, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "null uhr zwei")
+                         "null Uhr zwei")
         self.assertEqual(nice_time(dt, "de", use_ampm=True),
-                         "null uhr zwei nachts")
+                         "null Uhr zwei nachts")
         self.assertEqual(nice_time(dt, "de", speech=False),
                          "12:02 uhr")
         self.assertEqual(nice_time(dt, "de", speech=False,
@@ -129,7 +129,7 @@ class TestNiceTime_de(unittest.TestCase):
         self.assertEqual(nice_time(dt, "de"),
                          "viertel eins")
         self.assertEqual(nice_time(dt, "de", use_ampm=True),
-                         "viertel eins nachmittags")
+                         "viertel eins mittags")
         self.assertEqual(nice_time(dt, "de", speech=False),
                          "12:15 uhr")
         self.assertEqual(nice_time(dt, "de", speech=False,
@@ -151,9 +151,9 @@ class TestNiceTime_de(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                19, 40, 49, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "sieben uhr vierzig")
+                         "sieben Uhr vierzig")
         self.assertEqual(nice_time(dt, "de", use_ampm=True),
-                         "sieben uhr vierzig abends")
+                         "sieben Uhr vierzig abends")
         self.assertEqual(nice_time(dt, "de", speech=False),
                          "07:40 uhr")
         self.assertEqual(nice_time(dt, "de", speech=False,
@@ -180,22 +180,22 @@ class TestNiceTime_de(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                1, 35, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "ein uhr fünfunddreißig")
+                         "ein Uhr fünfunddreißig")
 
         dt = datetime.datetime(2017, 1, 31,
                                1, 45, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "dreiviertel zwei")
+                         "Viertel vor zwei")
 
         dt = datetime.datetime(2017, 1, 31,
                                4, 50, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "vier uhr fünfzig")
+                         "vier Uhr fünfzig")
 
         dt = datetime.datetime(2017, 1, 31,
                                5, 55, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "de"),
-                         "fünf uhr fünfundfünfzig")
+                         "fünf Uhr fünfundfünfzig")
 
         dt = datetime.datetime(2017, 1, 31,
                                5, 30, 00, tzinfo=default_timezone())

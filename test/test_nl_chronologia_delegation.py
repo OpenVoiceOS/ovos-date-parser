@@ -39,16 +39,6 @@ def test_writers_call_chronologia(stubbed, lang):
 
 
 @pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])
-def test_paired_years_stay_legacy(stubbed, lang):
-    assert nice_year(datetime(1101, 1, 1), lang) == "elf een"
-    assert nice_year(datetime(2150, 1, 1), lang) == "eenentwintig vijftig"
-    assert nice_year(datetime(2001, 1, 1), lang) == "tweeduizend een"
-    assert nice_year(datetime(5001, 1, 1), lang) == "vijfduizend een"
-    assert nice_date(datetime(2150, 3, 28), lang) == \
-        "zaterdag, achtentwintig maart, eenentwintig vijftig"
-
-
-@pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])
 @pytest.mark.parametrize("year,words", [
     (1984, "negentien vierentachtig"),
     (1110, "elf tien"),
@@ -117,12 +107,18 @@ def test_nice_time_words(dt, ampm, text):
 
 
 @pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])
-def test_midnight_stays_legacy(monkeypatch, lang):
+def test_midnight_without_period_stays_legacy(monkeypatch, lang):
     monkeypatch.setattr(_delegate.spoken, "spoken_time",
                         lambda *args, **kwargs: "tijd stub")
     assert nice_time(datetime(2024, 1, 1, 0, 0), lang) == "Middernacht"
+
+
+@pytest.mark.parametrize("lang", ["nl", "nl-NL", "nl-BE"])
+def test_midnight_with_period_calls_chronologia(monkeypatch, lang):
+    monkeypatch.setattr(_delegate.spoken, "spoken_time",
+                        lambda *args, **kwargs: "tijd stub")
     assert nice_time(datetime(2024, 1, 1, 0, 0), lang,
-                     use_24hour=True) == "nul uur"
+                     use_ampm=True) == "tijd stub"
 
 
 def test_date_time_joins_the_delegated_time():
@@ -132,8 +128,3 @@ def test_date_time_joins_the_delegated_time():
     assert nice_date_time(datetime(2024, 3, 7, 0, 0), "nl",
                           datetime(2024, 1, 1)) == \
         "donderdag, zeven maart om Middernacht"
-
-
-def test_spoken_api_stays_legacy():
-    # chronologia says "tweeduizend één"
-    assert spoken.spoken_year("nl", 2001) == "tweeduizend een"

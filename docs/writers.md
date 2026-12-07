@@ -1,0 +1,219 @@
+# Language writers
+
+<!-- agent-hint
+covers: the writer of each of the 40 languages, the function families, the shared writers, the res/ data formats and the writer helpers
+source: ovos_date_parser/__init__.py (dispatchers, DateTimeFormat), ovos_date_parser/common.py, ovos_date_parser/dates_<code>.py, ovos_date_parser/res/<code>/
+generated: no
+verify: .venv/bin/python -I -c "import re, ovos_date_parser as p; t = open('docs/writers.md').read(); rows = re.findall(r'^\| \x60[a-z]+\x60 \| [^|]+\| [^|]+\| [^|]+\| (.*) \|$', t, re.M); assert len(rows) == 40; [getattr(p, n) for row in rows for n in re.findall(r'\x60(nice_\w+)\x60', row)]" && sed '/^\x60\x60\x60/d' docs/writers.md | .venv/bin/python -I -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE /dev/stdin
+see: how-it-works.md, api.md, languages.md, adding-a-language.md
+-->
+
+This page names the code and the data that write each language. Read it when
+you need the writer of one language, a helper that the top-level functions do
+not expose, or the format of a `res/` data file.
+
+The top-level `nice_*` functions call these writers for you. Call a writer
+directly to skip the language dispatch.
+
+## The writer of each language
+
+A language has a module `dates_<code>.py`, a folder `res/<code>/` of data, or
+both. The module holds the functions that need code.
+The data drives the shared writers for everything else.
+Bosnian has data only, and its clock follows the Croatian writer.
+
+| Code | Language | Module | Data in `res/` | Functions of the module |
+|---|---|---|---|---|
+| `an` | Aragonese | none | none | none |
+| `ar` | Arabic | none | `date_time.json`, `date_words.json` | none |
+| `ast` | Asturian | none | `date_words.json` | none |
+| `az` | Azerbaijani | `dates_az.py` | `date_time.json`, `date_words.json` | `nice_duration_az`, `nice_time_az` |
+| `bg` | Bulgarian | `dates_bg.py` | `date_time.json`, `date_words.json` | `nice_time_bg` |
+| `bs` | Bosnian | none | `date_time.json`, `date_words.json` | none |
+| `ca` | Catalan | none | `date_time.json`, `date_words.json` | none |
+| `cs` | Czech | none | `date_time.json`, `date_words.json` | none |
+| `da` | Danish | none | `date_time.json`, `date_words.json` | none |
+| `de` | German | none | `date_time.json`, `date_words.json` | none |
+| `el` | Greek | `dates_el.py` | `date_words.json` | `nice_date_el`, `nice_date_time_el`, `nice_day_el`, `nice_month_el`, `nice_time_el`, `nice_weekday_el`, `nice_year_el` |
+| `en` | English | none | `date_time.json`, `date_words.json` | none |
+| `es` | Spanish | none | `date_words.json` | none |
+| `et` | Estonian | `dates_et.py` | `date_time.json`, `date_words.json` | `nice_time_et`, `nice_year_et` |
+| `eu` | Basque | none | `date_time.json`, `date_words.json` | none |
+| `fa` | Persian | `dates_fa.py` | `date_time.json`, `date_words.json` | `nice_time_fa` |
+| `fi` | Finnish | `dates_fi.py` | `date_time.json`, `date_words.json` | `nice_time_fi`, `nice_year_fi` |
+| `fr` | French | none | `date_time.json`, `date_words.json` | none |
+| `fy` | Western Frisian | `dates_fy.py` | none | `nice_date_fy`, `nice_date_time_fy`, `nice_day_fy`, `nice_month_fy`, `nice_part_of_day_fy`, `nice_time_fy`, `nice_weekday_fy`, `nice_year_fy` |
+| `gl` | Galician | none | `date_words.json` | none |
+| `he` | Hebrew | `dates_he.py` | `date_words.json` | `nice_date_he`, `nice_date_time_he`, `nice_day_he`, `nice_month_he`, `nice_time_he`, `nice_weekday_he`, `nice_year_he` |
+| `hr` | Croatian | `dates_hr.py` | `date_time.json`, `date_words.json` | `nice_time_hr` |
+| `hu` | Hungarian | `dates_hu.py` | `date_time.json`, `date_words.json` | `nice_time_hu` |
+| `id` | Indonesian | none | `date_words.json` | none |
+| `it` | Italian | none | `date_time.json`, `date_words.json` | none |
+| `kab` | Kabyle | none | `date_time.json`, `date_words.json` | none |
+| `ms` | Malay | none | `date_words.json` | none |
+| `nb` | Norwegian Bokmål | none | `date_time.json`, `date_words.json` | none |
+| `nl` | Dutch | none | `date_time.json`, `date_words.json` | none |
+| `nn` | Norwegian Nynorsk | none | `date_time.json`, `date_words.json` | none |
+| `oc` | Occitan | none | `date_words.json` | none |
+| `pl` | Polish | none | `date_time.json`, `date_words.json` | none |
+| `pt` | Portuguese | none | `date_words.json` | none |
+| `ro` | Romanian | none | `date_time.json`, `date_words.json` | none |
+| `ru` | Russian | none | `date_time.json`, `date_words.json` | none |
+| `sk` | Slovak | `dates_sk.py` | `date_time.json`, `date_words.json` | `nice_time_sk` |
+| `sl` | Slovenian | `dates_sl.py` | `date_time.json`, `date_words.json` | `nice_time_sl` |
+| `sv` | Swedish | none | `date_time.json`, `date_words.json` | none |
+| `tr` | Turkish | none | `date_time.json`, `date_words.json` | none |
+| `uk` | Ukrainian | `dates_uk.py` | `date_time.json`, `date_words.json` | `nice_duration_uk`, `nice_time_uk` |
+
+[how-it-works.md](how-it-works.md#which-code-writes-each-language) has a plot of
+which language implements which function.
+
+## Writer functions
+
+A function of a language module takes no language code. `nice_time_<code>(dt,
+speech=True, use_24hour=False, use_ampm=False)` writes a time. The writers for
+bg, hr and sk add `variant`. The defaults of `use_24hour` are `True` for bg,
+sk and uk.
+
+```python
+>>> from datetime import datetime
+>>> from ovos_date_parser import nice_time, nice_year
+>>> dt = datetime(2024, 1, 5, 15, 30)
+>>> nice_time(dt, "en"), nice_time(dt, "en", speech=False, use_24hour=True), nice_time(dt, "de")
+('half past three', '15:30', 'halb vier')
+>>> nice_year(dt, "cs")
+'dva tisíce dvacet čtyři'
+```
+
+The date family has one function per output. `nice_date_<code>` takes `dt`, an
+optional reference datetime and `include_weekday=True`. `nice_date_time_<code>`
+takes `dt`, the reference datetime, `use_24hour=False` and `use_ampm=False`. The
+others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
+`nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
+bc=False)`. The three languages with the full family are el, fy and he.
+
+The year writers of et and fi take the place of the shared year
+writer. The duration writers `nice_duration_<code>(duration, speech=True)` exist
+for az and uk, because their numerals decline.
+
+```python
+>>> from ovos_date_parser import nice_duration
+>>> nice_duration(3690, "ru")
+'один час одна минута тридцать секунд'
+```
+
+Basque takes the year, and the date with a year from 1 to 9999, from
+chronologia. The clock is in `_delegate.py`, because chronologia raises
+`UnsupportedForm` for the phrase style, the day periods and the inessive case.
+`nice_date_time` gives the time in the inessive case. The relative time uses
+the shared writer with the `relative_units` and `relative_one` keys of
+`res/eu/date_words.json`.
+
+```python
+>>> from datetime import datetime
+>>> from ovos_date_parser import nice_date_time, nice_relative_time
+>>> nice_date_time(datetime(2024, 3, 5, 3, 30), "eu", datetime(2020, 1, 1))
+'asteartea, bi mila eta hogeita lauko martxoaren bosta hiru eta erdietan'
+>>> nice_relative_time(datetime(2024, 3, 5, 0, 0, 1), datetime(2024, 3, 5), "eu")
+'segundo bat'
+```
+
+The Catalan clock is in `_delegate.py`. `nice_time` with `"ca"` takes
+`variant`, a `TimeVariantCA` member or a name. The default register takes
+chronologia for the 12-hour minutes 1 to 14, where the article before the
+chronologia phrase gives the same text. With the day period, the hours 13, 14,
+21 and 22 keep their own period words. The other cells, and the registers
+`BELL`, `FULL_BELL` and `SPANISH_LIKE`, keep their own rules, because the
+chronologia phrase style has no article and counts the quarters in one
+register only.
+
+```python
+>>> from datetime import datetime
+>>> from ovos_date_parser import TimeVariantCA, nice_time
+>>> nice_time(datetime(2024, 3, 5, 9, 15), "ca", variant=TimeVariantCA.BELL)
+'un quart de deu del matí'
+```
+
+Western Frisian adds a part-of-day writer, `nice_part_of_day_fy(dt,
+speech=True)`. It gives the adverb for the part of the day, with a leading
+space.
+
+## The shared writers
+
+The shared writers serve every language whose module has no function of its own.
+
+- `nice_duration_generic(lang, duration, speech=True)` writes a duration from the
+  number words of ovos-number-parser and the unit words in
+  `res/<code>/date_words.json`.
+- `nice_relative_time_generic(lang, when, relative_to)` writes a relative time in
+  the same way.
+- The object `date_time_format`, an instance of `DateTimeFormat`, writes the
+  date, the date and time, the day and the year from `res/<code>/date_time.json`.
+  Call `date_time_format.cache(lang)` once per language before you use its
+  methods.
+
+```python
+>>> from datetime import datetime
+>>> from ovos_date_parser import nice_duration_generic, nice_relative_time_generic, date_time_format
+>>> nice_duration_generic("en", 3690), nice_duration_generic("de", 3690, speech=False)
+('one hour one minute thirty seconds', '1:01:30')
+>>> nice_relative_time_generic("en", datetime(2024, 1, 10), datetime(2024, 1, 5))
+'five days'
+>>> date_time_format.cache("en")
+'en'
+>>> date_time_format.year_format(datetime(1984, 1, 1), "en", False)
+'nineteen eighty four'
+>>> date_time_format.year_format(datetime(44, 1, 1), "en", True)
+'forty four b.c.'
+```
+
+## The data of the shared writers
+
+`res/<code>/date_time.json` holds ten sections.
+
+| Section | Holds |
+|---|---|
+| `number` | Number words for 0 to 20, the tens and the hundreds, keyed by the number as a string |
+| `weekday` | The weekday names, keyed `"0"` for Monday to `"6"` |
+| `month` | The month names, keyed `"1"` to `"12"` |
+| `date` | The day-of-month words, keyed `"1"` to `"31"` |
+| `decade_format`, `hundreds_format`, `thousand_format` | Numbered rules `"1"`, `"2"` and so on, each with a `match` regular expression and a `format` template, and a `default` template |
+| `year_format` | The same rules for a whole year, with the extra key `ad` in some languages |
+| `date_format` | The templates `date_full`, `date_full_no_year`, `date_full_no_year_month`, `today`, `tomorrow` and `yesterday` |
+| `date_time_format` | The template `date_time` that joins a date and a time |
+
+The first rule of a section whose `match` fits the number wins. The templates
+use the placeholders `{weekday}`, `{month}`, `{day}`, `{formatted_year}`,
+`{formatted_date}`, `{formatted_time}` and `{bc}`, and the number
+placeholders `{x}`, `{xx}`, `{x0}`, `{x_in_x0}`, `{xxx}`, `{x00}`, `{x_in_x00}`,
+`{xx00}`, `{xx_in_xx00}`, `{x000}`, `{x_in_x000}`, `{x0_in_x000}` and
+`{x_in_0x00}`. The `NUMBER_TUPLE` named tuple holds those number placeholders
+for one year. Two languages also carry `month_format`, and one carries
+`time_format`.
+
+`res/<code>/date_words.json` holds the unit words of the shared duration and
+relative-time writers: `second`, `seconds`, `minute`, `minutes`, `hour`,
+`hours`, `day` and `days`. Some languages add a key for the present moment.
+
+`res/<code>/date_time_test.json` holds the cases of the format tests, in the
+sections `test_nice_year`, `test_nice_date` and `test_nice_date_time`. A case
+gives `datetime_param`, the arguments to build the `datetime`, and `assertEqual`,
+the expected text. It adds `bc`, a reference datetime, `use_24hour` and `use_ampm` where the
+call needs them. The tests in `test/format_tests/` read these files.
+
+## Helpers
+
+`writer_lang(lang)` gives the writer language of a tag, or `None`.
+`primary_language(lang)` gives the language subtag in canonical form.
+`TimeVariantCA` selects the Catalan clock register.
+
+```python
+>>> from ovos_date_parser import writer_lang, primary_language
+>>> writer_lang("PT_br"), writer_lang("bs-BA"), writer_lang("no"), writer_lang("fil")
+('pt', 'bs', 'nb', None)
+>>> primary_language("PT_br")
+'pt'
+```
+
+---
+[Index](index.md) · [← API reference](api.md) · [Language notes →](languages.md)

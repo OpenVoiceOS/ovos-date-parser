@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py
 generated: no
 verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE'}; assert 'de-DE' in _STANDALONE_DATES"
 see: how-it-works.md, writers.md, adding-a-language.md
@@ -69,8 +69,8 @@ turned into it.
 | `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `time_24h_hour` | legacy | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy |
-| `time_phrase` (12-hour clock, no day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
-| `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_phrase` (12-hour clock, no day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
+| `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) |
 | `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) |
 
@@ -165,8 +165,8 @@ These shapes stay legacy:
 
 ## German
 
-The date and the year of `de-DE`, `de-AT` and `de-CH`, and `nice_time` on the
-24-hour clock, answer from chronologia. These rules set the text:
+The date, the year and the spoken `nice_time` of `de-DE`, `de-AT` and
+`de-CH` answer from chronologia. These rules set the text:
 
 - No article stands before the ordinal day, so the day takes the strong
   declension: "Dienstag, einundzwanzigster Mai". The table `_STANDALONE_DATES`
@@ -187,12 +187,29 @@ The date and the year of `de-DE`, `de-AT` and `de-CH`, and `nice_time` on the
 - With a reference date, the date drops the year in the same year and the
   month in the same month. As in Italian, it names the month of a day on or
   before the reference day in the same month.
+- The 12-hour time reads the hour, "Uhr" and the minutes, as the legacy
+  writer did ("zehn Uhr fünf"; Duden, "Uhr": "elf Uhr sieben"). The quarter
+  and the half hour read as phrases: "Viertel nach zehn", "halb elf",
+  "Viertel vor elf" (DWDS, "Viertel" and "halb"). The table `_TIME_STYLES`
+  sets these styles. The legacy "viertel elf" and "dreiviertel elf" are
+  regional forms (DWDS, "dreiviertel": "dreiviertel (eins) österr.,
+  süddt.").
+- 00:00 is "Mitternacht" (Duden, "Mitternacht"), and the other minutes of
+  the hour 0 read "null Uhr" ("null Uhr elf"; Duden, "Mitternacht": "null
+  Uhr, vierundzwanzig Uhr, zwölf Uhr nachts"). The table `_HOUR_ZERO_TEXT`
+  holds the hour word. 12:00 is "zwölf Uhr", and 12:01 to 12:59 read
+  "zwölf Uhr" (DWDS, "Uhr": "Punkt zwölf Uhr mittags").
+- The day period takes the bands of Unicode CLDR de: "nachts" to 04:59,
+  "morgens" to 09:59, "vormittags" to 11:59, "mittags" to 12:59,
+  "nachmittags" to 17:59, "abends" from 18:00. The hours 22 and 23 keep
+  "nachts" (Gottschewski, "Uhrzeiten": "nachts" from 22:00 to 6:00). The
+  table `_HOUR_PERIOD_TEXT` holds them.
+- The display form (`speech=False`) is "HH:MM uhr", with the day period
+  after it when `use_ampm` is set. `res/display_time.json` holds the suffix
+  and the period bands of the display.
 
 These shapes stay legacy:
 
-- `nice_time` on the 12-hour clock, with or without a day period. chronologia
-  says "fünf nach zehn" and "zehn vor halb drei", legacy "zehn uhr fünf" and
-  "zwei uhr zwanzig". No source rules these minute phrases.
 - `ovos_date_parser.spoken`, a BC year and the words "heute", "morgen" and
   "gestern".
 

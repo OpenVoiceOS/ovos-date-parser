@@ -7,6 +7,7 @@
   "ca": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "cs": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "da": {"pad_hour": true, "am": "AM", "pm": "PM"},
+  "de": {"suffix": " uhr", "periods": [[0, "nachts"], [3, "morgens"], [12, "nachmittags"], [18, "abends"], [22, "nachts"]]},
   "el": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "en": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "es": {"pad_hour": false, "am": "AM", "pm": "PM"},

@@ -179,10 +179,12 @@ def test_swiss_time_ss():
 
 
 @pytest.mark.parametrize("dt,ampm,text", [
-    (datetime(2024, 1, 1, 14, 45), False, "dreiviertel drei"),
-    (datetime(2024, 1, 1, 0, 0), False, "mitternacht"),
-    (datetime(2024, 1, 1, 10, 5), True, "zehn uhr fünf morgens"),
+    # DWDS "Viertel": "Viertel ... nach, vor zehn"
+    (datetime(2024, 1, 1, 14, 45), False, "Viertel vor drei"),
+    # Duden "Mitternacht"
+    (datetime(2024, 1, 1, 0, 0), False, "Mitternacht"),
+    # CLDR de morning2 10:00-12:00 "vormittags"
+    (datetime(2024, 1, 1, 10, 5), True, "zehn Uhr fünf vormittags"),
 ])
-def test_12_hour_time_stays_legacy(dt, ampm, text):
-    # no source rules "fünf nach zehn" and "zehn vor halb drei"
+def test_12_hour_time(dt, ampm, text):
     assert nice_time(dt, "de-DE", use_ampm=ampm) == text

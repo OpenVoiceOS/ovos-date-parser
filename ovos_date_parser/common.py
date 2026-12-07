@@ -79,6 +79,14 @@ def display_time(dt: datetime.datetime, lang: str, use_24hour: bool,
     entry = data[code]
     if entry is None:
         return _display_time(dt, use_24hour, use_ampm, None)
+    if "periods" in entry:
+        # the day period follows the clock on both clocks: "03:15 uhr morgens"
+        hour = dt.hour if use_24hour else dt.hour % 12 or 12
+        text = f"{hour:02d}:{dt.minute:02d}{entry['suffix']}"
+        if use_ampm:
+            text += " " + [word for start, word in entry["periods"]
+                           if start <= dt.hour][-1]
+        return text
     return _display_time(dt, use_24hour, use_ampm,
                          (entry["am"], entry["pm"]), entry["pad_hour"])
 

@@ -37,21 +37,22 @@ _AN = frozenset({"an-ES"})
 _RO = frozenset({"ro-RO", "ro-MD"})
 _AST = frozenset({"ast-ES"})
 _OC = frozenset({"oc-FR"})
+_PL = frozenset({"pl-PL"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO,
-    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO,
+    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO,
-    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO,
+    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL,
+    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL,
     "date": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN
              | _OC | _RO),
     "year": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
-             | _AN | _OC | _RO),
+             | _AN | _OC | _RO | _PL),
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
@@ -516,6 +517,52 @@ def _romanian_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
     return text
 
 
+#: The Polish clock. en.wikipedia "Date and time notation in Poland": "In a
+#: speech hours are usually divided in quarters", "Quarters, halves and
+#: "to"/"past" notation are used exclusively in speech and exclusively with
+#: 12-hour times, such that 13:16 might be read as [...] kwadrans po pierwszej
+#: [...] it may only be pronounced trzynasta szesnaście", "midnight is
+#: expressed as dwunasta w nocy". So the 12-hour clock reads the quarter
+#: hours as phrases (chronologia, after the same page and elon.io: "wpół do
+#: ósmej", "kwadrans po trzeciej", "za kwadrans piąta"), and the other minutes
+#: as the 24-hour digits, the legacy text. A whole hour is the bare ordinal:
+#: PWN Poradnia 19038 reads "o 8.00" as "o ósmej". No source reads the hour 0
+#: or a day period bound, so the hour 0 keeps the legacy "po północy", the
+#: phrases that name midnight (23:30, 23:45) keep the digits, and the clock
+#: has no day period.
+_PL_QUARTERS = frozenset({15, 30, 45})
+
+
+def _polish_clock(lang: str, dt: datetime, use_24hour: bool) -> str:
+    hour, minute = dt.hour, dt.minute
+    if not hour:
+        if not minute:
+            return spoken.spoken_time(lang, 0, 0, clock="12h", style="phrase",
+                                      period=True)
+        return pronounce_number(minute, lang="pl") + " po północy"
+    if not use_24hour and (not minute or minute in _PL_QUARTERS
+                           and (hour, minute) not in ((23, 30), (23, 45))):
+        return spoken.spoken_time(lang, hour, minute, clock="12h",
+                                  style="phrase")
+    return spoken.spoken_time(lang, hour, minute)
+
+
+def genitive_year_pl(dt: datetime) -> str:
+    """The year of a Polish date: the genitive ordinal of chronologia
+    without "roku". PWN Poradnia 22882: "trzydziesty czerwca dwa tysiące
+    dwudziestego trzeciego roku"; "Jeśli tego określenia nie ma, także należy
+    to przy głośnym odczytywaniu uszanować"."""
+    year = abs(dt.year)
+    # PWN 22882: the thousands stay cardinal before a remainder
+    thousands, rest = divmod(year, 1000) if year > 9999 else (0, year)
+    if not rest:
+        return pronounce_number(dt.year, lang="pl", ordinals=True)
+    words = spoken.spoken_date("pl", year=rest).removesuffix(" roku")
+    if thousands:
+        words = pronounce_number(thousands * 1000, lang="pl") + " " + words
+    return "minus " + words if dt.year < 0 else words
+
+
 _ALIAS_WRITERS = frozenset({"id", "ms"})
 
 
@@ -595,6 +642,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                     return _asturian_clock(lang, dt, use_ampm)
                 return _asturian_article(spoken.spoken_time(lang, dt.hour,
                                                             dt.minute))
+            if region in _PL:
+                return _polish_clock(lang, dt, use_24hour)
             if region in _RO and not use_24hour:
                 return _romanian_clock(lang, dt, use_ampm)
             if use_24hour:

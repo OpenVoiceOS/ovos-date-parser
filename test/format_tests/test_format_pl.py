@@ -38,12 +38,10 @@ class TestNiceDateFormat(unittest.TestCase):
 
         dt = datetime.datetime(2017, 1, 31,
                                13, 0, 3, tzinfo=default_timezone())
-        self.assertEqual(nice_time(dt, "pl"),
-                         "trzynasta zero zero")
+        self.assertEqual(nice_time(dt, "pl"), "pierwsza")
         self.assertEqual(nice_time(dt, "pl", speech=False, use_24hour=True),
                          "13:00")
-        self.assertEqual(nice_time(dt, "pl", use_24hour=True),
-                         "trzynasta zero zero")
+        self.assertEqual(nice_time(dt, "pl", use_24hour=True), "trzynasta")
 
         dt = datetime.datetime(2017, 1, 31,
                                13, 2, 3, tzinfo=default_timezone())
@@ -75,12 +73,12 @@ class TestNiceDateFormat(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                12, 15, 9, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "pl"),
-                         "dwunasta piętnaście")
+                         "kwadrans po dwunastej")
 
         dt = datetime.datetime(2017, 1, 31,
                                1, 45, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "pl"),
-                         "pierwsza czterdzieści pięć")
+                         "za kwadrans druga")
 
     def test_nice_duration(self):
         self.assertEqual(nice_duration(1, "pl"), "jedna sekunda")

@@ -6,5 +6,18 @@
   "day": "dzień",
   "minutes": "minut",
   "hours": "godzin",
-  "second": "sekunda"
+  "second": "sekunda",
+  "duration_plural_rule": {
+    "one": {"integer": {"equals": [1]}},
+    "few": {"integer": {"last_digit": [2, 3, 4], "not_last_two": [12, 13, 14]}},
+    "one_tail": {"integer": {"last_digit": [1], "not_last_two": [11]}},
+    "tens": {"integer": {"last_digit": [0], "not_last_two": [10]}}
+  },
+  "duration_plural_forms": {
+    "day": {"one": "dzień", "few": "dni", "one_tail": "dni", "tens": "dni", "other": "dni"},
+    "hour": {"one": "godzina", "few": "godziny", "one_tail": "godziny", "tens": "godziny", "other": "godzin"},
+    "minute": {"one": "minuta", "few": "minuty", "one_tail": "minuty", "tens": "minuty", "other": "minut"},
+    "second": {"one": "sekunda", "few": "sekundy", "one_tail": "sekundy", "tens": "sekund", "other": "sekund"}
+  },
+  "source": "duration_plural_rule and duration_plural_forms: the forms of the Polish duration writer that ovos-date-parser had before, kept byte for byte. 2 to 4 (not 12 to 14) take the nominative plural (zpe.gov.pl, 'Odmiana liczebnika i zaimka'). The writer also gave the nominative plural after 21, 31 ... and the round tens of hours and minutes ('dwadzieścia minuty'); no saved source rules these forms."
 }

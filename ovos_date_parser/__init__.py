@@ -18,7 +18,8 @@ from ovos_number_parser.util import GrammaticalGender
 from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
-from ovos_date_parser._delegate import delegated_name, delegated_writer
+from ovos_date_parser._delegate import (delegated_name, delegated_writer,
+                                        genitive_year_pl)
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
                                      primary_language, writer_lang)
 from ovos_date_parser.dates_ar import (
@@ -92,9 +93,6 @@ from ovos_date_parser.dates_he import (
     nice_date_time_he, nice_date_he, nice_time_he,
 )
 from ovos_date_parser.dates_hu import nice_time_hu
-from ovos_date_parser.dates_pl import (
-    nice_time_pl, nice_duration_pl, nice_year_pl,
-)
 from ovos_date_parser.dates_ru import nice_time_ru, nice_duration_ru
 from ovos_date_parser.dates_sl import nice_time_sl
 from ovos_date_parser.dates_sv import (
@@ -207,8 +205,6 @@ def nice_time(
         return nice_time_fy(dt, speech, use_24hour, use_ampm)
     if code == "nn":
         return nice_time_nn(dt, speech, use_24hour, use_ampm)
-    if code == "pl":
-        return nice_time_pl(dt, speech, use_24hour, use_ampm)
     if code == "ru":
         return nice_time_ru(dt, speech, use_24hour, use_ampm)
     if code == "sv":
@@ -259,8 +255,6 @@ def nice_duration(
         return nice_duration_ar(duration, speech)
     if code == "az":
         return nice_duration_az(duration, speech)
-    if code == "pl":
-        return nice_duration_pl(duration, speech)
     if code == "ru":
         return nice_duration_ru(duration, speech)
     if code == "uk":
@@ -1415,7 +1409,7 @@ def nice_date(dt, lang, now=None, include_weekday=True):
     if code == "pl":
         return date_time_format.date_format(
             dt, tag, now, include_weekday,
-            formatted_year=nice_year_pl(dt, genitive=True))
+            formatted_year=genitive_year_pl(dt))
     if code == "cs":
         return date_time_format.date_format(
             dt, tag, now, include_weekday, formatted_year=nice_year_cs(dt))
@@ -1503,7 +1497,7 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     if code == "pl":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
-            formatted_year=nice_year_pl(dt, genitive=True))
+            formatted_year=genitive_year_pl(dt))
     if code == "cs":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
@@ -1718,7 +1712,11 @@ def nice_year(dt, lang, bc=False, ad=False):
     if code == "eu":
         return nice_year_eu(dt, bc)
     if code == "pl":
-        return nice_year_pl(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the ordinal of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="pl", ordinals=True))
+        return f"{year} p.n.e." if bc else year
     if code == "cs":
         return nice_year_cs(dt, bc)
     if code == "sv":

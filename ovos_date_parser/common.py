@@ -121,27 +121,31 @@ def _plural_category(number, rule: dict) -> str:
     ("integer") and one on the visible fraction digits ("fraction"). A
     condition lists the last digits and the last two digits that put the
     operand in the category, as in the CLDR plural rules of hr and bs:
-    ``{"one": {"integer": {"last_digit": [1], "not_last_two": [11]}}}``.
+    ``{"one": {"integer": {"last_digit": [1], "not_last_two": [11]}}}``,
+    or the operands it holds exactly: ``{"integer": {"equals": [1]}}``.
     A number with a spoken fraction takes the fraction condition."""
     whole, fraction = _operands(number)
     part, operand = ("integer", whole) if fraction is None else ("fraction", fraction)
     for category, conditions in rule.items():
         cond = conditions.get(part)
-        if cond and operand % 10 in cond["last_digit"] \
-                and operand % 100 not in cond["not_last_two"]:
+        if cond and (operand in cond.get("equals", ())
+                     or operand % 10 in cond.get("last_digit", ())
+                     and operand % 100 not in cond.get("not_last_two", ())):
             return category
     return "other"
 
 
-def _unit_word(unit: str, count, lang: str) -> str:
+def _unit_word(unit: str, count, lang: str, prefix: str = "") -> str:
     """The noun of ``unit`` for ``count``. A language whose date_words.json
     has a "plural_rule" and "plural_forms" takes the form of the count's
     plural category; the others take the singular for 1 and the plural
-    otherwise."""
+    otherwise. With ``prefix`` "duration_", the "duration_plural_rule" and
+    "duration_plural_forms" of the language come first."""
     words = _words(lang)
-    if "plural_rule" in words:
-        category = _plural_category(count, words["plural_rule"])
-        return words["plural_forms"][unit][category]
+    for key in (prefix, ""):
+        if key + "plural_rule" in words:
+            category = _plural_category(count, words[key + "plural_rule"])
+            return words[key + "plural_forms"][unit][category]
     return words[unit if count == 1 else unit + "s"]
 
 
@@ -222,6 +226,7 @@ _ONE_BEFORE_UNIT = {
     "gl": {"day": "un", "hour": "unha", "minute": "un", "second": "un"},
     "it": {"day": "un", "hour": "un'", "minute": "un", "second": "un"},
     "nb": {"minute": "ett", "second": "ett"},
+    "pl": {"hour": "jedna", "minute": "jedna", "second": "jedna"},
     "pt": {"day": "um", "hour": "uma", "minute": "um", "second": "um"},
     "sk": {"day": "jeden", "hour": "jedna", "minute": "jedna", "second": "jedna"},
     "sl": {"day": "en", "hour": "ena", "minute": "ena", "second": "ena"},
@@ -272,7 +277,7 @@ def nice_duration_generic(lang, duration, speech=True):
                             (minutes, "minute"), (seconds, "second")):
             if count > 0:
                 number = _agree(_count(count, unit, lang), unit, count, lang)
-                word = _unit_word(unit, count, lang)
+                word = _unit_word(unit, count, lang, "duration_")
                 # an elided "un'" joins its noun with no space
                 parts.append(number + word if number.endswith("'")
                              else f"{number} {word}")

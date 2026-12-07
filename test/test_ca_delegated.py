@@ -139,6 +139,29 @@ class TestCatalanClockTable(unittest.TestCase):
         self.assertEqual(nice_time(dt, "ca", False, True), "14:01")
 
 
+HOURS = ("les dotze", "la una", "les dues", "les tres", "les quatre",
+         "les cinc", "les sis", "les set", "les vuit", "les nou", "les deu",
+         "les onze")
+PERIODS = ("de la nit",) + ("de la matinada",) * 5 + ("del matí",) * 6 + (
+    "del migdia",) + ("de la tarda",) * 6 + ("del vespre",) * 2 + (
+    "de la nit",) * 3
+
+
+class TestCatalanEveryHour(unittest.TestCase):
+
+    def test_minutes_1_to_14_every_hour(self):
+        self.assertEqual(len(PERIODS), 24)
+        for lang in LANGS:
+            for hour in range(24):
+                for minute, word in enumerate(MINUTES, 1):
+                    text = f"{HOURS[hour % 12]} i {word}"
+                    dt = datetime(2024, 3, 5, hour, minute)
+                    with self.subTest(lang=lang, hour=hour, minute=minute):
+                        self.assertEqual(nice_time(dt, lang), text)
+                        self.assertEqual(nice_time(dt, lang, use_ampm=True),
+                                         f"{text} {PERIODS[hour]}")
+
+
 class TestCatalanModuleGone(unittest.TestCase):
 
     def test_module_is_gone(self):

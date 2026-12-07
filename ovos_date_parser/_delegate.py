@@ -174,7 +174,12 @@ _ALWAYS_NAMES_MONTH = _NL
 #: rule explains. Italian: legacy "mille e sessantasei", chronologia
 #: "millesessantasei".
 _IT_YEARS = (range(1001, 1100),)
-_LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS}
+#: Dutch: e-ANS 7.1.1.1.2 writes the hundreds of 2100 to 9100 as compounds
+#: on "-honderd" ("éénentwintighonderd" and not "tweeduizend honderd"), so
+#: the legacy text stays for these eight years.
+_NL_YEARS = (range(2100, 9101, 1000),)
+_LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
+                 "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
 
 
 _ALIAS_WRITERS = frozenset({"id", "ms"})

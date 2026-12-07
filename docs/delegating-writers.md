@@ -191,6 +191,12 @@ chronologia. These rules set the text:
 - No comma stands before the year in a date, as in Italian: "donderdag,
   achtentwintig maart tweeduizend vierentwintig". The date names the month of
   every day, as the legacy date does.
+- `ovos_date_parser.spoken` reads the years 1110 to 1999 with "honderd" in one
+  word, "negentienhonderdveertien" (Taaladvies, "Uitspraak 2020"). `nice_year`
+  and `nice_date` read them as two words, "negentien veertien".
+- `nice_year` and `nice_date` keep the legacy text for 2100, 3100 up to 9100:
+  "eenentwintighonderd" (e-ANS, 7.1.1.1.2). The spoken functions write "tweeduizend
+  honderd".
 - The minutes 16 to 44 count from the half hour (e-ANS, 7.1.3.1; Taaladvies,
   "Kloktijden", gives both readings): "tien voor halfvier" at 15:20, "tien over
   halfvier" at 15:40.

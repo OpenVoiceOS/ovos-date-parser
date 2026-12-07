@@ -38,15 +38,15 @@ class TestSpokenYearNl(unittest.TestCase):
             (1000, "duizend"), (1066, "duizend zesenzestig"),
             (1099, "duizend negenennegentig"),
             (1100, "elfhonderd"), (1204, "twaalfhonderdvier"),
-            (1250, "twaalf vijftig"),
-            (1492, "veertien tweeënnegentig"),
-            (1694, "zestien vierennegentig"),
+            (1250, "twaalfhonderdvijftig"),
+            (1492, "veertienhonderdtweeënnegentig"),
+            (1694, "zestienhonderdvierennegentig"),
             (1900, "negentienhonderd"), (1901, "negentienhonderdeen"),
-            (1914, "negentien veertien"),
-            (1940, "negentien veertig"),
-            (1993, "negentien drieënnegentig"),
-            (1998, "negentien achtennegentig"),
-            (1999, "negentien negenennegentig"),
+            (1914, "negentienhonderdveertien"),
+            (1940, "negentienhonderdveertig"),
+            (1993, "negentienhonderddrieënnegentig"),
+            (1998, "negentienhonderdachtennegentig"),
+            (1999, "negentienhonderdnegenennegentig"),
             (2000, "tweeduizend"), (2001, "tweeduizend één"),
             (2006, "tweeduizend zes"), (2012, "tweeduizend twaalf"),
             (2020, "tweeduizend twintig"),
@@ -87,11 +87,11 @@ class TestSpokenDateNl(unittest.TestCase):
             (dict(day=1, month=5), "één mei"),
             (dict(day=1, month=5, year=2025), "één mei tweeduizend vijfentwintig"),
             (dict(day=9, month=11, year=1989),
-             "negen november negentien negenentachtig"),
+             "negen november negentienhonderdnegenentachtig"),
             (dict(day=14, month=4, year=2011),
              "veertien april tweeduizend elf"),
             (dict(day=28, month=10, year=1975),
-             "achtentwintig oktober negentien vijfenzeventig"),
+             "achtentwintig oktober negentienhonderdvijfenzeventig"),
             (dict(day=22, month=2, year=2022, weekday=1),
              "dinsdag tweeëntwintig februari tweeduizend tweeëntwintig"),
             (dict(day=31, month=1), "eenendertig januari"),
@@ -99,7 +99,7 @@ class TestSpokenDateNl(unittest.TestCase):
             (dict(day=3), "drie"),
             (dict(month=3), "maart"),
             (dict(month=3, year=2024), "maart tweeduizend vierentwintig"),
-            (dict(year=1999), "negentien negenennegentig")]
+            (dict(year=1999), "negentienhonderdnegenennegentig")]
 
     def test_dates(self):
         for fields, expected in self.ROWS:
@@ -332,8 +332,6 @@ def year_oracle(year):
                             if year > 1000 else "")
     if year < 2000:
         rest = year % 100
-        if rest >= 10:
-            return number_below_100(year // 100) + " " + number_below_100(rest)
         return number_below_100(year // 100) + "honderd" + (
             "" if rest == 0 else "een" if rest == 1 else number_below_100(rest))
     thousands = number_below_100(year // 1000) + "duizend"

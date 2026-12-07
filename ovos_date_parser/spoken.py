@@ -79,6 +79,27 @@ def _time_nl(lang, hour, minute, second, clock, style, period):
         return None
 
 
+def _year_nl(tag, year):
+    """A year as a cardinal. Taaladvies, "Uitspraak 2020": the years 1110 to
+    1999 "worden vrijwel altijd uitgesproken als een honderdtal", so the
+    hundreds word stays: "negentienhonderdveertien"."""
+    if 1110 <= year <= 1999 and year % 100 >= 10:
+        return (_chronologia_spoken.spoken_year(tag, year // 100) + "honderd"
+                + _chronologia_spoken.spoken_year(tag, year % 100))
+    return _chronologia_spoken.spoken_year(tag, year)
+
+
+def _date_nl(lang, day, month, year, weekday):
+    words = []
+    if (day, month, weekday) != (None, None, None):
+        words.append(_chronologia_spoken.spoken_date(
+            chronologia_tag("date", lang), day=day, month=month,
+            weekday=weekday))
+    if year is not None:
+        words.append(_year_nl(chronologia_tag("year", lang), year))
+    return " ".join(words)
+
+
 def _refuse_unmarked(lang: str, form: str, case: Optional[str] = None,
                      declension: Optional[str] = None):
     """Italian and Dutch mark no case and no declension."""
@@ -150,9 +171,7 @@ def spoken_date(lang: str, *, day: Optional[int] = None,
             weekday=weekday)
     if primary_language(lang) == "nl":
         _refuse_unmarked(lang, "date", case=case, declension=declension)
-        return _chronologia_spoken.spoken_date(
-            chronologia_tag("date", lang), day=day, month=month, year=year,
-            weekday=weekday)
+        return _date_nl(lang, day, month, year, weekday)
     raise UnsupportedForm(lang, "date", "this language")
 
 
@@ -233,6 +252,5 @@ def spoken_year(lang: str, year: int, *, ordinal: bool = False,
         if ordinal:
             raise UnsupportedForm(lang, "year", "an ordinal year")
         _refuse_unmarked(lang, "year", case=case, declension=declension)
-        return _chronologia_spoken.spoken_year(chronologia_tag("year", lang),
-                                               year)
+        return _year_nl(chronologia_tag("year", lang), year)
     raise UnsupportedForm(lang, "year", "this language")

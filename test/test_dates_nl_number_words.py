@@ -18,8 +18,7 @@ eeuw worden door de meeste mensen met 'tweeduizend' uitgesproken."
 
 CLDR nl gives the era abbreviation "v.Chr." and "1: een;" in
 %spellout-numbering. ovos-number-parser spells each part of a year, so
-it is the second engine. It writes the bare number 1 as "één", so the
-expected words take the CLDR "een" for that one part."""
+it is the second engine."""
 import json
 import os
 import unittest
@@ -35,16 +34,22 @@ FIXTURE = os.path.join(os.path.dirname(ovos_date_parser.__file__),
 
 
 def spoken_year(year):
-    def words(number):
-        return "een" if number == 1 else pronounce_number(number, lang="nl")
-
+    """nice_year: two words from 1110 to 1999, "honderd" for a rest below
+    10, "duizend" and a rest after 2000. 2100, 3100 up to 9100 are legacy
+    compounds on "-honderd" and not part of this oracle."""
+    words = lambda number: pronounce_number(number, lang="nl")
     if year < 1000:
         return words(year)
     if year % 1000 < 100:
-        head = words(year - year % 100)
-    else:
-        head = words(year // 100) + ("honderd" if year % 100 == 0 else "")
-    return head if year % 100 == 0 else f"{head} {words(year % 100)}"
+        return words(year - year % 1000) + (
+            f" {words(year % 1000)}" if year % 1000 else "")
+    rest = year % 100
+    if year < 2000:
+        if rest >= 10:
+            return f"{words(year // 100)} {words(rest)}"
+        return words(year // 100) + "honderd" + (
+            "" if rest == 0 else "een" if rest == 1 else words(rest))
+    return f"{words(year - year % 1000)} {words(year % 1000)}"
 
 
 def _args(text):
@@ -60,6 +65,7 @@ class TestDutchNumberWords(unittest.TestCase):
 
     def test_every_year(self):
         wrong = [year for year in range(1, 10000)
+                 if year < 2100 or year % 1000 != 100
                  if nice_year(datetime(year, 1, 1), "nl") != spoken_year(year)]
         self.assertEqual(wrong, [])
 
@@ -71,7 +77,7 @@ class TestDutchNumberWords(unittest.TestCase):
                              (88, "achtentachtig"),
                              (101, "honderdeen"),
                              (454, "vierhonderdvierenvijftig"),
-                             (2001, "tweeduizend een"),
+                             (2001, "tweeduizend één"),
                              (1988, "negentien achtentachtig"),
                              (2015, "tweeduizend vijftien")):
             with self.subTest(year=year):

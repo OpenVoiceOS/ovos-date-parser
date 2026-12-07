@@ -371,8 +371,6 @@ def _aragonese_clock(lang: str, dt: datetime) -> str:
             return text if minute else "as " + text
     hour = dt.hour % 12 or 12
     next_hour = hour % 12 + 1
-    if minute == 15:
-        return f"Ye lo cuarto pa las {_aragonese_hour(next_hour)}"
     if minute == 30:
         return f"Ye la meya pa las {_aragonese_hour(next_hour)}"
     if minute == 45:

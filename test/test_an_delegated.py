@@ -67,8 +67,6 @@ def _cardinal(n):
 
 def _legacy_clock(h12, m):
     after = h12 % 12 + 1
-    if m == 15:
-        return f"Ye lo cuarto pa las {_HOURS[after]}"
     if m == 30:
         return f"Ye la meya pa las {_HOURS[after]}"
     if m == 45:
@@ -179,3 +177,12 @@ def test_shortened_dates_and_date_time():
         f"{date} a las deciséis diez"
     assert nice_date_time(dt.replace(minute=5), "an") == \
         f"{date}, son las cuatro y cinco"
+
+
+def test_one_fifteen_is_not_a_quarter_to():
+    # Textbook p. 67 reads «O cuarto ta las zinco» as 4:45: «pa/ta» counts
+    # towards the hour, so 1:15 must not read «cuarto pa las dos».
+    for hour in (1, 13):
+        assert nice_time(datetime(2025, 1, 1, hour, 15), "an") == \
+            "Ye la una y quince"
+

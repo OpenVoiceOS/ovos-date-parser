@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.0a2...22.0.1a1)
+
+**Merged pull requests:**
+
+- fix\(ar\): write the noon period with the alif before the tanween [\#801](https://github.com/OpenVoiceOS/ovos-date-parser/pull/801) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.0a2) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.0a1...22.0.0a2)
@@ -388,10 +396,6 @@
 ## [0.41.4a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a3) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.4a2...0.41.4a3)
-
-**Merged pull requests:**
-
-- refactor: read language tags through linguatag [\#692](https://github.com/OpenVoiceOS/ovos-date-parser/pull/692) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.4a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a2) (2026-11-25)
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/7.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/6.0.0a1...7.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Swedish clock times come from chronologia where a source rules [\#759](https://github.com/OpenVoiceOS/ovos-date-parser/pull/759) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [6.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/6.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/5.0.0a2...6.0.0a1)
@@ -385,17 +393,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.37.2a1...0.38.0a1)
 
-**Merged pull requests:**
-
-- feat\(nl\): spoken\_date, spoken\_year and spoken\_time for Dutch [\#654](https://github.com/OpenVoiceOS/ovos-date-parser/pull/654) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.37.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.37.2a1) (2026-11-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.37.1a1...0.37.2a1)
-
-**Merged pull requests:**
-
-- fix: pin the pt-PT holiday remainders chronologia now returns [\#653](https://github.com/OpenVoiceOS/ovos-date-parser/pull/653) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.37.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.37.1a1) (2026-11-16)
 

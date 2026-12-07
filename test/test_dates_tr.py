@@ -44,10 +44,10 @@ class TestNiceTimeTr(unittest.TestCase):
     def test_ampm_period(self):
         self.assertTrue(
             nice_time(datetime(2026, 7, 17, 15, 0), "tr",
-                      use_ampm=True).endswith("öğleden sonra"))
+                      use_ampm=True).startswith("öğleden sonra "))
         self.assertTrue(
             nice_time(datetime(2026, 7, 17, 8, 0), "tr",
-                      use_ampm=True).endswith("sabah"))
+                      use_ampm=True).startswith("sabah "))
 
 
 class TestDurationTr(unittest.TestCase):

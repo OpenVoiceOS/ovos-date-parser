@@ -91,10 +91,6 @@ from ovos_date_parser.dates_eu import (
 from ovos_date_parser.dates_et import nice_time_et, nice_year_et
 from ovos_date_parser.dates_fa import nice_time_fa
 from ovos_date_parser.dates_fi import nice_time_fi, nice_year_fi
-from ovos_date_parser.dates_gl import (
-    nice_year_gl, nice_weekday_gl, nice_month_gl, nice_day_gl,
-    nice_date_time_gl, nice_date_gl, nice_time_gl,
-)
 from ovos_date_parser.dates_el import (
     nice_year_el, nice_weekday_el, nice_month_el, nice_day_el,
     nice_date_time_el, nice_date_el, nice_time_el,
@@ -203,8 +199,6 @@ def nice_time(
         return nice_time_an(dt, speech, use_24hour, use_ampm)
     if code == "az":
         return nice_time_az(dt, speech, use_24hour, use_ampm)
-    if code == "gl":
-        return nice_time_gl(dt, speech, use_24hour, use_ampm)
     if code == "el":
         return nice_time_el(dt, speech, use_24hour, use_ampm)
     if code == "he":
@@ -1380,7 +1374,15 @@ def nice_date(dt, lang, now=None, include_weekday=True):
             date = delegated_name("weekday", tag, dt.weekday()) + ", " + date
         return date
     if code == "gl":
-        return nice_date_gl(dt, now, include_weekday)
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = pronounce_number(dt.day, lang="gl")
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += " de " + nice_month(dt, tag)
+        if now is None or dt.year != now.year:
+            date += " de " + nice_year(dt, tag)
+        if include_weekday:
+            date = nice_weekday(dt, tag) + ", " + date
+        return date
     if code == "el":
         return nice_date_el(dt, now, include_weekday)
     if code == "he":
@@ -1458,7 +1460,12 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         time = nice_time(dt, tag, True, use_24hour, use_ampm)
         return f"{nice_date(dt, tag, now)} a {time}"
     if code == "gl":
-        return nice_date_time_gl(dt, now, use_24hour, use_ampm)
+        # "a" contracts with the article of the hour, RAG Normas 2.7.1:
+        # "á (a + a artigo; subst.)", "ás (a + as artigo; subst.)"
+        now = now or now_local()
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        article, _, hour = time.partition(" ")
+        return f"{nice_date(dt, tag, now)} á{article[1:]} {hour}"
     if code == "el":
         return nice_date_time_el(dt, now, use_24hour, use_ampm)
     if code == "he":
@@ -1496,9 +1503,10 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
 
 
 #: Day and month patterns by language. Unicode CLDR es and pt,
-#: availableFormats MMMMd: "d 'de' MMMM", with the day unpadded.
+#: availableFormats MMMMd: "d 'de' MMMM", with the day unpadded. gl:
+#: Universidade de Vigo, "En galego sen dúbida" 2013, "do 15 de xaneiro".
 _DAY_MONTH = dict.fromkeys(
-    ("es", "pt"), {"DMY": "{day} de {month}", "MDY": "{month} {day}"})
+    ("es", "gl", "pt"), {"DMY": "{day} de {month}", "MDY": "{month} {day}"})
 
 
 def nice_day(dt, lang, date_format='DMY', include_month=True):
@@ -1508,7 +1516,7 @@ def nice_day(dt, lang, date_format='DMY', include_month=True):
         pattern = _DAY_MONTH[code]["MDY" if date_format == 'MDY' else "DMY"]
         return pattern.format(day=dt.day, month=nice_month(dt, lang))
     if code == "gl":
-        return nice_day_gl(dt, date_format, include_month)
+        return str(dt.day)
     if code == "el":
         return nice_day_el(dt, date_format, include_month)
     if code == "he":
@@ -1544,8 +1552,6 @@ def nice_weekday(dt, lang):
     name = delegated_name("weekday", lang, dt.weekday())
     if name:
         return name
-    if code == "gl":
-        return nice_weekday_gl(dt)
     if code == "el":
         return nice_weekday_el(dt)
     if code == "he":
@@ -1577,8 +1583,6 @@ def nice_month(dt, lang, date_format='MDY'):
     name = delegated_name("month", lang, dt.month)
     if name:
         return name
-    if code == "gl":
-        return nice_month_gl(dt)
     if code == "el":
         return nice_month_el(dt)
     if code == "he":
@@ -1644,7 +1648,11 @@ def nice_year(dt, lang, bc=False, ad=False):
         year = pronounce_number(dt.year, lang="es")
         return f"{year} a.C." if bc else year
     if code == "gl":
-        return nice_year_gl(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the number reading of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="gl"))
+        return f"{year} a.C." if bc else year
     if code == "el":
         return nice_year_el(dt, bc)
     if code == "he":

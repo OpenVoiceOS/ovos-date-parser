@@ -681,8 +681,8 @@ _EU_HALF_HOURS = {1: "ordu bat", 2: "ordu bi"}
 _EU_24H_HOURS = {0: "zero ordua", 2: "ordu biak"}
 
 #: The part of the day by the first hour said that it covers. Araua 35 and
-#: the EBE entry "orduak nola esan": "gaueko hamabiak" (00:00), "goiz(ald)eko
-#: ordu bata" (01:00), "goizeko 11,30etan", "Eguardiko amabiak laurden
+#: the EBE entry "orduak nola esan": "00:00, gaueko nahiz gauerdiko
+#: hamabiak", "goiz(ald)eko ordu bata" (01:00), "goizeko 11,30etan", "Eguardiko amabiak laurden
 #: gutxitan", "arratsaldeko 5etan", "iluntzeko 8etatik 11k arte".
 _EU_PERIODS = ((20, "iluntzeko"), (13, "arratsaldeko"), (12, "eguerdiko"),
                (1, "goizeko"), (0, "gaueko"))
@@ -725,8 +725,8 @@ def time_inessive_eu(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:
     """The Basque time in the inessive case, the "at" form of a date and
     time. Araua 35, "Orduak nola esan": the hour takes the plural inessive
     ("ordu batean", "bietan", "hiruretan"), erdi and laurden take it after
-    "eta" ("bost eta erdietan", "hirurak eta laurdenetan"), "gutxi" takes
-    -tan ("bostak laurden gutxitan"), and a minute takes the singular
+    "eta" ("bost eta erdietan"; EBE: "hirurak eta laurdenetan"), "gutxi"
+    takes -tan ("Bostak laurden gutxitan"), and a minute takes the singular
     inessive ("seiak eta bostean", "laurak eta hogeian"). "puntuan" follows
     the inflected hour ("zazpietan puntuan", Elhuyar, "en punto")."""
     time = time_eu(dt, use_24hour, use_ampm)

@@ -1,5 +1,13 @@
 # Changelog
 
+## [13.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/13.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/12.0.0a1...13.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Italian clock times come from chronologia; drop dates\_it.py [\#777](https://github.com/OpenVoiceOS/ovos-date-parser/pull/777) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [12.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/12.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/11.0.0a1...12.0.0a1)
@@ -317,17 +325,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.3a1...0.41.4a1)
 
-**Merged pull requests:**
-
-- fix: the remainder keeps the case the user typed [\#669](https://github.com/OpenVoiceOS/ovos-date-parser/pull/669) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.3a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.3a1) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.2a3...0.41.3a1)
-
-**Merged pull requests:**
-
-- fix: a range that opens at the anchor answers the date it reaches [\#668](https://github.com/OpenVoiceOS/ovos-date-parser/pull/668) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.2a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.2a3) (2026-11-24)
 

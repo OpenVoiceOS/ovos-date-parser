@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/21.0.0a1...22.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Basque dates and years come from chronologia; drop dates\_eu.py [\#797](https://github.com/OpenVoiceOS/ovos-date-parser/pull/797) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [21.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/21.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/20.0.0a1...21.0.0a1)

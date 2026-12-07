@@ -12,6 +12,9 @@ _TAGS = ("kab", "kab-DZ")
 _HOURS = {1: "lweḥda", 2: "ssaɛtin", 3: "tlata", 4: "ṛṛebɛa", 5: "lxemsa",
           6: "ssetta", 7: "ssebɛa", 8: "ttmanya", 9: "ttesɛa", 10: "lɛecṛa",
           11: "leḥdac", 12: "ttnac"}
+# A plain minute count after "u" takes the noun "n ddqayeq": kab.wikipedia
+# "ɣef lxemsa u xemsin n ddqayeq" (Tafsut n Yimaziɣen, rev 116328).
+# "u ṛbeɛ", "d wezgen", "ɣir ..." and whole hours take no noun.
 # Feminine counts for the minutes: languagesandnumbers.com "Counting in
 # Kabyle" (11 to 19, tens) and fr.wiktionary "Cardinaux en kabyle" (13).
 _UNITS = {1: "waḥed", 2: "tnayn", 3: "tlata", 4: "ṛebɛa", 5: "xemsa",
@@ -41,7 +44,7 @@ def _oracle(h, m, ampm):
         text = f"{_HOURS[hour % 12 + 1]} ɣir {_minute(60 - m)}"
     else:
         text = _HOURS[hour] + {0: "", 15: " u ṛbeɛ", 30: " d wezgen"}.get(
-            m, f" u {_minute(m)}" if m else "")
+            m, f" u {_minute(m)} n ddqayeq" if m else "")
     text = "d " + text
     if not ampm:
         return text

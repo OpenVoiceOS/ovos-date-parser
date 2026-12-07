@@ -1,8 +1,20 @@
 # Changelog
 
+## [22.0.1a5](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a5) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a4...22.0.1a5)
+
+**Merged pull requests:**
+
+- refactor\(nn\): retire dates\_nn.py, keep its spoken clock byte for byte [\#809](https://github.com/OpenVoiceOS/ovos-date-parser/pull/809) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.1a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a4) (2026-12-07)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a2...22.0.1a4)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a3...22.0.1a4)
+
+## [22.0.1a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a3) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a2...22.0.1a3)
 
 **Merged pull requests:**
 
@@ -373,14 +385,6 @@
 ## [0.41.6a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a1) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.5a3...0.41.6a1)
-
-**Closed issues:**
-
-- Croatian and Bosnian durations use one noun form per unit: "pet sata", "dva minute" [\#698](https://github.com/OpenVoiceOS/ovos-date-parser/issues/698)
-
-**Merged pull requests:**
-
-- fix: Croatian and Bosnian durations use the CLDR plural forms [\#700](https://github.com/OpenVoiceOS/ovos-date-parser/pull/700) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.5a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.5a3) (2026-11-25)
 

@@ -315,10 +315,9 @@ class TestNiceDateFormat_sv(unittest.TestCase):
 
         # midnight and noon
         dt = datetime.datetime(2017, 1, 31, 0, 0, 0, tzinfo=default_timezone())
-        self.assertEqual(nice_time(dt, lang="sv-se", use_ampm=True),
-                         "midnatt")
+        self.assertEqual(nice_time(dt, lang="sv-se"), "midnatt")
         dt = datetime.datetime(2017, 1, 31, 12, 0, 0, tzinfo=default_timezone())
-        self.assertEqual(nice_time(dt, lang="sv-se"), "tolv")
+        self.assertEqual(nice_time(dt, lang="sv-se"), "middag")
 
 
 if __name__ == "__main__":

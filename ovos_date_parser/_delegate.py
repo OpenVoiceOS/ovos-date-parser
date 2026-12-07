@@ -55,6 +55,15 @@ DELEGATED = {
 #: Dutch: no source rules midnight ("Middernacht" and "twaalf uur").
 _LEGACY_TIMES = dict.fromkeys(_NL, frozenset({(0, 0)}))
 
+#: Swedish minutes of the 12-hour reading that keep the legacy text, by
+#: region. de.wikibooks "Schwedisch: Uhrzeit" oldid 721858 lists only the
+#: 5-minute grid; Språktidningen 2023-09-12 gives "21 minuter över" and "9
+#: minuter i halv" but no reading for the minutes 31 to 34, 36 to 39 and 59,
+#: no "en" form for 21 ("tjugoett": wikibooks) and none for 1. chronologia
+#: writes digits there, and "tjugoen".
+_LEGACY_MINUTES = dict.fromkeys(
+    _SV, frozenset({1, 21, 31, 32, 33, 34, 36, 37, 38, 39, 59}))
+
 #: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
 #: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
 #: (noon), "Noon is 12:00". chronologia writes "tolv" and "tolv om natten".
@@ -63,6 +72,14 @@ _LEGACY_TEXT = {
     ("da-DK", 0, 0, "time_period"): "midnat",
     ("da-DK", 12, 0, "time_phrase"): "middag",
 }
+
+#: Swedish midnight and noon: no saved source rules the 12-hour reading of
+#: 00:00 and 12:00 ("middag" is the meal, Wiktionary sv "middag"), so the
+#: legacy "midnatt" and "middag" stay.
+for _region in _SV:
+    for _shape in ("time_phrase", "time_period"):
+        _LEGACY_TEXT[(_region, 0, 0, _shape)] = "midnatt"
+        _LEGACY_TEXT[(_region, 12, 0, _shape)] = "middag"
 
 #: Norwegian Bokmål midnight and noon, by (region, hour, minute, shape).
 #: CLDR 49 nb dayPeriods midnight "midnatt" (chronologia writes "tolv" for the
@@ -222,6 +239,9 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             if fixed:
                 return fixed
             if (dt.hour, dt.minute) in _LEGACY_TIMES.get(_region_key(lang), ()):
+                return None
+            if (not use_24hour
+                    and dt.minute in _LEGACY_MINUTES.get(_region_key(lang), ())):
                 return None
             standalone = _region_key(lang) in _STANDALONE_TIMES
             region = _region_key(lang)

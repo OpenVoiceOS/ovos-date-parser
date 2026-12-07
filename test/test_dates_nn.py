@@ -403,5 +403,68 @@ class TestNynorskLegacyClock(unittest.TestCase):
         self.assertIsNone(importlib.util.find_spec("ovos_date_parser.dates_nn"))
 
 
+class TestNynorskClockTable(unittest.TestCase):
+    """Spoken nn clock cells, typed from the Nynorsk number words (tens
+    first: "tjueein"). Rows: (hour, minute, use_24hour, use_ampm, text)."""
+
+    ROWS = (
+        # minute classes, 12-hour
+        (3, 0, False, False, "tre"),
+        (3, 2, False, False, "tre null to"),
+        (3, 5, False, False, "tre null fem"),
+        (3, 9, False, False, "tre null ni"),
+        (3, 10, False, False, "tre ti"),
+        (3, 15, False, False, "tre femten"),
+        (3, 19, False, False, "tre nitten"),
+        (3, 20, False, False, "tre tjue"),
+        (3, 21, False, False, "tre tjueein"),
+        (3, 30, False, False, "tre tretti"),
+        (3, 37, False, False, "tre trettisju"),
+        (3, 40, False, False, "tre førti"),
+        (3, 45, False, False, "tre førtifem"),
+        (3, 50, False, False, "tre femti"),
+        (3, 59, False, False, "tre femtini"),
+        # hours 1/13 and 0/12
+        (1, 0, False, False, "eitt"),
+        (13, 0, False, False, "eitt"),
+        (1, 5, False, False, "eitt null fem"),
+        (13, 21, False, False, "eitt tjueein"),
+        (0, 5, False, False, "tolv null fem"),
+        (12, 5, False, False, "tolv null fem"),
+        (1, 0, True, False, "eitt"),
+        (13, 0, True, False, "tretten"),
+        (0, 0, True, False, "null"),
+        (12, 0, True, False, "tolv"),
+        (0, 5, True, False, "null null fem"),
+        (13, 21, True, False, "tretten tjueein"),
+        (12, 45, True, False, "tolv førtifem"),
+        (23, 59, True, False, "tjuetre femtini"),
+        (1, 30, False, True, "eitt tretti om natta"),
+        (13, 30, False, True, "eitt tretti om ettermiddagen"),
+        (0, 5, False, True, "tolv null fem om natta"),
+        (12, 5, False, True, "tolv null fem om ettermiddagen"),
+        (13, 30, True, True, "tretten tretti"),
+        # period boundaries
+        (2, 59, False, True, "to femtini om natta"),
+        (3, 0, False, True, "tre om morgonen"),
+        (5, 59, False, True, "fem femtini om morgonen"),
+        (6, 0, False, True, "seks om morgonen"),
+        (11, 59, False, True, "elleve femtini om morgonen"),
+        (12, 1, False, True, "tolv null ein om ettermiddagen"),
+        (17, 59, False, True, "fem femtini om ettermiddagen"),
+        (18, 0, False, True, "seks om kvelden"),
+        (21, 59, False, True, "ni femtini om kvelden"),
+        (22, 0, False, True, "ti om natta"),
+        (23, 59, False, True, "elleve femtini om natta"),
+    )
+
+    def test_table(self):
+        for hour, minute, h24, ampm, text in self.ROWS:
+            with self.subTest(hour=hour, minute=minute, h24=h24, ampm=ampm):
+                self.assertEqual(
+                    nice_time(datetime(2024, 3, 5, hour, minute), "nn",
+                              use_24hour=h24, use_ampm=ampm), text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.1a7](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a7) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a6...22.0.1a7)
+
+**Merged pull requests:**
+
+- refactor: Catalan clock comes from \_delegate.py; drop dates\_ca.py [\#814](https://github.com/OpenVoiceOS/ovos-date-parser/pull/814) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.1a6](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a6) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a5...22.0.1a6)

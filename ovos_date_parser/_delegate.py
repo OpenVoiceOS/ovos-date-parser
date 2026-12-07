@@ -526,7 +526,9 @@ def _romanian_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
 #: hours as phrases (chronologia, after the same page and elon.io: "wpół do
 #: ósmej", "kwadrans po trzeciej", "za kwadrans piąta"), and the other minutes
 #: as the 24-hour digits, the legacy text. A whole hour is the bare ordinal:
-#: PWN Poradnia 19038 reads "o 8.00" as "o ósmej". No source reads the hour 0
+#: PWN Poradnia 19038 reads "o 8.00" as "o ósmej". The whole hours 13 to 23
+#: keep the 24-hour ordinal ("trzynasta"): with no day period, "pierwsza"
+#: reads as 01:00, and the page says "24-hour interpretation prevails". No source reads the hour 0
 #: or a day period bound, so the hour 0 keeps the legacy "po północy", the
 #: phrases that name midnight (23:30, 23:45) keep the digits, and the clock
 #: has no day period.
@@ -540,7 +542,8 @@ def _polish_clock(lang: str, dt: datetime, use_24hour: bool) -> str:
             return spoken.spoken_time(lang, 0, 0, clock="12h", style="phrase",
                                       period=True)
         return pronounce_number(minute, lang="pl") + " po północy"
-    if not use_24hour and (not minute or minute in _PL_QUARTERS
+    if not use_24hour and (not minute and hour <= 12
+                           or minute in _PL_QUARTERS
                            and (hour, minute) not in ((23, 30), (23, 45))):
         return spoken.spoken_time(lang, hour, minute, clock="12h",
                                   style="phrase")

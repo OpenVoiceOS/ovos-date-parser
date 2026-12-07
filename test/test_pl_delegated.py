@@ -59,7 +59,7 @@ def clock(h, m, mode):
     if h == 0:
         return _cardinal(m) + " po północy"
     if mode != "24h" and (h, m) not in ((23, 30), (23, 45)):
-        if m == 0:
+        if m == 0 and h <= 12:
             return _hour(h, "nom")
         if m == 15:
             return "kwadrans po " + _hour(h, "loc")

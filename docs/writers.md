@@ -57,7 +57,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `oc` | Occitan | `dates_oc.py` | `date_words.json` | `nice_date_oc`, `nice_date_time_oc`, `nice_day_oc`, `nice_month_oc`, `nice_time_oc`, `nice_weekday_oc`, `nice_year_oc` |
 | `pl` | Polish | `dates_pl.py` | `date_time.json`, `date_words.json` | `nice_duration_pl`, `nice_time_pl`, `nice_year_pl` |
 | `pt` | Portuguese | none | `date_words.json` | none |
-| `ro` | Romanian | `dates_ro.py` | `date_time.json`, `date_words.json` | `nice_date_ro`, `nice_date_time_ro`, `nice_day_ro`, `nice_month_ro`, `nice_time_ro`, `nice_weekday_ro`, `nice_year_ro` |
+| `ro` | Romanian | none | `date_time.json`, `date_words.json` | none |
 | `ru` | Russian | `dates_ru.py` | `date_time.json`, `date_words.json` | `nice_duration_ru`, `nice_time_ru` |
 | `sk` | Slovak | `dates_sk.py` | `date_time.json`, `date_words.json` | `nice_time_sk` |
 | `sl` | Slovenian | `dates_sl.py` | `date_time.json`, `date_words.json` | `nice_time_sl` |
@@ -91,17 +91,7 @@ optional reference datetime and `include_weekday=True`. `nice_date_time_<code>`
 takes `dt`, the reference datetime, `use_24hour=False` and `use_ampm=False`. The
 others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
 `nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
-bc=False)`. The five languages with the full family are el, fy, he, oc and ro.
-
-```python
->>> from ovos_date_parser import nice_date_ro, nice_day_ro, nice_weekday_ro, nice_month_ro, nice_date_time_ro
->>> nice_date_ro(dt)
-'Vineri, cinci ianuarie, două mii douăzeci și patru'
->>> nice_day_ro(dt), nice_weekday_ro(dt), nice_month_ro(dt)
-('5 Ianuarie', 'Vineri', 'Ianuarie')
->>> nice_date_time_ro(dt)
-'Vineri, cinci ianuarie, două mii douăzeci și patru la ora trei și jumătate'
-```
+bc=False)`. The four languages with the full family are el, fy, he and oc.
 
 The year writers of cs, et, eu, fi, pl and sv take the place of the shared year
 writer. The duration writers `nice_duration_<code>(duration, speech=True)` exist

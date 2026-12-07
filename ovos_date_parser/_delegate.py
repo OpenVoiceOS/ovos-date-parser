@@ -27,11 +27,12 @@ _NB = frozenset({"nb-NO"})
 _KAB = frozenset({"kab-DZ"})
 _ID = frozenset({"id-ID"})
 _MS = frozenset({"ms-MY"})
+_TR = frozenset({"tr-TR"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
-_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS
+_TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _TR
 DELEGATED = {
     "time_24h": _PT | _TIMES | _KAB,
     # legacy says "treze"; chronologia says "treze horas"
@@ -39,12 +40,12 @@ DELEGATED = {
     "time_clock": _PT | _IT,
     # German: no source rules "fünf nach zehn" and "zehn vor halb drei"
     "time_phrase": (frozenset({"pt-PT"}) | _FR | _NL | _ES | _DA | _NB | _EN
-                    | _KAB | _ID | _MS),
+                    | _KAB | _ID | _MS | _TR),
     # French: no source rules the limits of the day periods. Spanish:
     # chronologia says "las doce de la noche" at 00:00, legacy "de la
     # madrugada", and es-MX "veinte para las nueve de la noche", legacy
     # "las nueve menos veinte de la noche"
-    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN | _KAB | _ID | _MS,
+    "time_period": frozenset({"pt-PT"}) | _NL | _DA | _NB | _EN | _KAB | _ID | _MS | _TR,
     "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
@@ -89,6 +90,12 @@ for _region in _ID | _MS:
         _LEGACY_TEXT[(_region, 0, 0, _shape)] = "tengah malam"
         _LEGACY_TEXT[(_region, 12, 0, _shape)] = "tengah hari"
 
+#: Turkish midnight and noon without a day period, by (region, hour, minute,
+#: shape): the legacy "gece yarısı" and "öğle" (CLDR tr dayPeriods name both;
+#: chronologia writes them only with a period and says "on iki" without).
+_LEGACY_TEXT[("tr-TR", 0, 0, "time_phrase")] = "gece yarısı"
+_LEGACY_TEXT[("tr-TR", 12, 0, "time_phrase")] = "öğle"
+
 #: The 12-hour reading by region: the style of chronologia.spoken_time, and
 #: the minutes that take the "phrase" style instead. English reads the clock
 #: as digits ("one twenty-two", "nine oh five": English Wikipedia "Date and
@@ -97,7 +104,7 @@ for _region in _ID | _MS:
 #: (OALD "quarter", "half past two"). Other regions read the phrase.
 _TIME_STYLES = dict.fromkeys(_EN, ("digits", {15: "phrase", 30: "phrase",
                                               45: "phrase"}))
-_TIME_STYLES.update(dict.fromkeys(_ID | _MS, ("digits", {})))
+_TIME_STYLES.update(dict.fromkeys(_ID | _MS | _TR, ("digits", {})))
 _DEFAULT_TIME_STYLE = ("phrase", {})
 
 #: The marks of the 12-hour clock that chronologia leaves to the caller (its
@@ -113,6 +120,19 @@ _WHOLE_HOUR_WORDS = dict.fromkeys(_EN, " o'clock")
 #: chronologia leaves it to the caller (athmanemokraoui, "d lɛecṛa u ṛbeɛ").
 _TWELVE_HOUR_ONLY = _KAB
 _CLOCK_PREFIX = dict.fromkeys(_KAB, "d ")
+_CLOCK_PREFIX.update(dict.fromkeys(_TR, "saat "))
+
+#: Regions whose prefix is dropped before a day period: Turkish "saat altı
+#: otuz", but "sabah altı otuz" (CLDR tr pattern B h:mm).
+_PREFIX_NOT_BEFORE_PERIOD = _TR
+
+
+def _turkish_hour_zero(lang: str, minute: int) -> str:
+    """The 24-hour reading of 0:MM: "saat sıfır" and the minute words of
+    chronologia. It follows the pattern of Balyemez 2008 p. 89; no source
+    prints an hour-0 reading, so chronologia refuses it."""
+    minutes = spoken.spoken_time(lang, 1, minute).removeprefix("bir").strip()
+    return ("saat sıfır " + minutes).strip()
 
 #: Regions whose time takes the standalone reading of chronologia, with the
 #: article of the hour: "las siete y cinco", "la una".
@@ -203,11 +223,15 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             if (dt.hour, dt.minute) in _LEGACY_TIMES.get(_region_key(lang), ()):
                 return None
             standalone = _region_key(lang) in _STANDALONE_TIMES
-            if use_24hour:
-                return spoken.spoken_time(lang, dt.hour, dt.minute,
-                                          standalone=standalone)
             region = _region_key(lang)
             prefix = _CLOCK_PREFIX.get(region, "")
+            if use_24hour:
+                if region in _TR and dt.hour == 0:
+                    return _turkish_hour_zero(lang, dt.minute)
+                return prefix + spoken.spoken_time(lang, dt.hour, dt.minute,
+                                                   standalone=standalone)
+            if use_ampm and region in _PREFIX_NOT_BEFORE_PERIOD:
+                prefix = ""
             default, by_minute = _TIME_STYLES.get(region, _DEFAULT_TIME_STYLE)
             style = by_minute.get(dt.minute, default)
             marks = _AMPM_MARKS.get(region)

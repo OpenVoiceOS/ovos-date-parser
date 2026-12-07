@@ -19,12 +19,10 @@ from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
 from ovos_date_parser._delegate import (delegated_name, delegated_writer,
-                                        genitive_year_pl, legacy_time_ru)
+                                        genitive_year_pl, legacy_time_ru,
+                                        time_ar)
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
                                      primary_language, writer_lang)
-from ovos_date_parser.dates_ar import (
-    nice_time_ar, nice_duration_ar,
-)
 from ovos_date_parser.ranges import (
     Hemisphere, Season, DateTimeResolution, BEFORE_PRESENT_EPOCH,
     get_week_range, get_weekend_range, get_month_range, get_year_range,
@@ -173,7 +171,7 @@ def nice_time(
             return shown
     code = writer_lang(lang)
     if code == "ar":
-        return nice_time_ar(dt, speech, use_24hour, use_ampm)
+        return time_ar(dt, use_24hour, use_ampm)
     if code == "az":
         return nice_time_az(dt, speech, use_24hour, use_ampm)
     if code == "el":
@@ -248,8 +246,8 @@ def nice_duration(
         Timespan as a string.
     """
     code = writer_lang(lang)
-    if code == "ar":
-        return nice_duration_ar(duration, speech)
+    if code == "ar":  # numbers in Modern Standard Arabic for every Arabic tag
+        lang = code
     if code == "az":
         return nice_duration_az(duration, speech)
     if code == "uk":

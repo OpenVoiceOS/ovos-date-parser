@@ -1,5 +1,5 @@
 """nice_time for Arabic against the telling-time conventions cited in
-``ovos_date_parser.dates_ar``: the hour as a feminine ordinal, والربع,
+``ovos_date_parser._delegate``: the hour as a feminine ordinal, والربع,
 والنصف, إلا ربعاً and إلا ثلثاً, minute agreement, the period words, and
 twelve o'clock as الثانية عشرة ظهراً or منتصف الليل."""
 import unittest
@@ -32,7 +32,7 @@ class TestNiceTimeArabicCited(unittest.TestCase):
             (0, 0): "منتصف الليل",
             (19, 30): "الساعة السابعة والنصف مساءً",
             (19, 40): "الساعة الثامنة إلا ثلثاً مساءً",
-            (1, 0): "الساعة الواحدة صباحاً",
+            (1, 0): "الساعة الواحدة ليلاً",
             (23, 40): "الساعة الثانية عشرة إلا ثلثاً مساءً",
         }, use_ampm=True)
 
@@ -61,6 +61,7 @@ class TestNiceTimeArabicCited(unittest.TestCase):
         }, use_ampm=False)
 
     def test_every_hour_is_a_feminine_ordinal(self):
+        # CLDR ar dayPeriods: "بعد الظهر" 13:00 to 18:00, "مساءً" from 18:00
         names = {1: "الواحدة", 2: "الثانية", 3: "الثالثة", 4: "الرابعة",
                  5: "الخامسة", 6: "السادسة", 7: "السابعة", 8: "الثامنة",
                  9: "التاسعة", 10: "العاشرة", 11: "الحادية عشرة"}
@@ -68,7 +69,8 @@ class TestNiceTimeArabicCited(unittest.TestCase):
             with self.subTest(hour=hour):
                 self.assertEqual(nice_time(at(hour + 12, 0), lang="ar",
                                            use_ampm=True),
-                                 f"الساعة {name} مساءً")
+                                 f"الساعة {name} " + ("مساءً" if hour >= 6
+                                                      else "بعد الظهر"))
 
 
 if __name__ == "__main__":

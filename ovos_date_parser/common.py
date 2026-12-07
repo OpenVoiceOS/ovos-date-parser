@@ -153,7 +153,7 @@ def _unit_word(unit: str, count, lang: str, prefix: str = "") -> str:
 
 def _agree(number_words: str, unit: str, count, lang: str,
            prefix: str = "") -> str:
-    """Give the last word of a spelled whole ``count`` the gender of ``unit``,
+    """Give the words of a spelled whole ``count`` the gender of ``unit``,
     from the "feminine_units" and "feminine_numerals" of date_words.json. A
     count with a fraction keeps the words ``pronounce_number`` gives. With
     ``prefix`` "duration_", the "duration_feminine_units" of the language
@@ -162,9 +162,8 @@ def _agree(number_words: str, unit: str, count, lang: str,
     units = words.get(prefix + "feminine_units", words.get("feminine_units", ()))
     if unit not in units or _operands(count)[1] is not None:
         return number_words
-    head, _, last = number_words.rpartition(" ")
-    last = words["feminine_numerals"].get(last, last)
-    return f"{head} {last}" if head else last
+    feminine = words["feminine_numerals"]
+    return " ".join(feminine.get(word, word) for word in number_words.split(" "))
 
 
 def nice_relative_time_generic(lang, when, relative_to):
@@ -248,6 +247,17 @@ def _count(number, unit, lang):
     return pronounce_number(number, lang)
 
 
+def duration_count(count: int, unit: str, lang: str) -> str:
+    """``count`` of ``unit`` as ``nice_duration`` says it. A count in the
+    "duration_unspoken_counts" of date_words.json is said by the noun alone."""
+    word = _unit_word(unit, count, lang, "duration_")
+    if count in _words(lang).get("duration_unspoken_counts", ()):
+        return word
+    number = _agree(_count(count, unit, lang), unit, count, lang, "duration_")
+    # an elided "un'" joins its noun with no space
+    return number + word if number.endswith("'") else f"{number} {word}"
+
+
 def nice_duration_generic(lang, duration, speech=True):
     """ Convert duration in seconds to a nice spoken timespan
 
@@ -284,17 +294,11 @@ def nice_duration_generic(lang, duration, speech=True):
     seconds = int(duration % 60)
 
     if speech:
-        parts = []
-        for count, unit in ((days, "day"), (hours, "hour"),
-                            (minutes, "minute"), (seconds, "second")):
-            if count > 0:
-                number = _agree(_count(count, unit, lang), unit, count, lang,
-                                "duration_")
-                word = _unit_word(unit, count, lang, "duration_")
-                # an elided "un'" joins its noun with no space
-                parts.append(number + word if number.endswith("'")
-                             else f"{number} {word}")
-        out = " ".join(parts)
+        parts = [duration_count(count, unit, lang)
+                 for count, unit in ((days, "day"), (hours, "hour"),
+                                     (minutes, "minute"), (seconds, "second"))
+                 if count > 0]
+        out = _words(lang).get("duration_joiner", " ").join(parts) if parts else ""
     else:
         # M:SS, MM:SS, H:MM:SS, Dd H:MM:SS format
         out = ""

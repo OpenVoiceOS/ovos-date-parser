@@ -30,6 +30,7 @@ _NB = frozenset({"nb-NO"})
 _NN = frozenset({"nn-NO"})
 _KAB = frozenset({"kab-DZ"})
 _SV = frozenset({"sv-SE", "sv-FI"})
+_CS = frozenset({"cs-CZ"})
 _ID = frozenset({"id-ID"})
 _MS = frozenset({"ms-MY"})
 _TR = frozenset({"tr-TR"})
@@ -47,15 +48,15 @@ _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _NN | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
-    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
+    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
-    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
+    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS,
+    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS,
     "date": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN
              | _OC | _RO | _EU),
     "year": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
-             | _AN | _OC | _RO | _PL | _EU),
+             | _AN | _OC | _RO | _PL | _EU | _CS),
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
@@ -90,6 +91,56 @@ def _swedish_legacy_clock(dt: datetime, use_ampm: bool) -> str:
         text += " " + next(word for start, word in _SV_PERIODS
                            if dt.hour >= start)
     return text
+
+
+#: Czech keeps the legacy text where chronologia differs and no source rules
+#: the cell: the hour 2 and 22 ("dva", chronologia "dvě"), the minutes 0 to
+#: 9 ("oh jedna", "nula jedna"), "čtvrt po", "půl po" and "třičtvrtě na",
+#: "a.m." and "p.m." (chronologia "v noci"), and the 24-hour hours below 10
+#: ("nula nula jedenáct").
+_CS_QUARTERS = {15: "čtvrt po ", 30: "půl po "}
+
+
+def _czech_legacy_clock(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:
+    def say(number):
+        return pronounce_number(number, lang="cs")
+
+    if use_24hour:
+        hour = say(dt.hour) if dt.hour >= 10 else f"{say(0)} {say(dt.hour)}"
+        if dt.minute == 0:
+            return f"{hour} sto"
+        if dt.minute < 10:
+            return f"{hour} {say(0)} {say(dt.minute)}"
+        return f"{hour} {say(dt.minute)}"
+    if dt.minute == 0 and dt.hour in (0, 12):
+        return "půlnoc" if dt.hour == 0 else "poledne"
+    hour = dt.hour % 12 or 12
+    if dt.minute in _CS_QUARTERS:
+        text = _CS_QUARTERS[dt.minute] + say(hour)
+    elif dt.minute == 45:
+        text = "třičtvrtě na " + say((dt.hour + 1) % 12 or 12)
+    elif dt.minute == 0:
+        text = say(hour)
+        if not use_ampm:
+            return text + " hodin"
+    elif dt.minute < 10:
+        text = f"{say(hour)} oh {say(dt.minute)}"
+    else:
+        text = f"{say(hour)} {say(dt.minute)}"
+    if use_ampm:
+        text += " p.m." if dt.hour > 11 else " a.m."
+    return text
+
+
+def _czech_clock(lang: str, dt: datetime, use_24hour: bool,
+                 use_ampm: bool) -> str:
+    if use_24hour:
+        if dt.hour >= 10 and dt.hour != 22 and dt.minute:
+            return spoken.spoken_time(lang, dt.hour, dt.minute)
+    elif (not use_ampm and dt.minute >= 10 and dt.minute not in (15, 30, 45)
+            and dt.hour % 12 != 2):
+        return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h")
+    return _czech_legacy_clock(dt, use_24hour, use_ampm)
 
 
 #: Spanish: the spoken hour 12 keeps the period of the legacy writer. DPD
@@ -887,6 +938,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
             region = _region_key(lang)
             prefix = _CLOCK_PREFIX.get(region, "")
             zero = dt.minute < 10 and region in _ZERO_MINUTES
+            if region in _CS:
+                return _czech_clock(lang, dt, use_24hour, use_ampm)
             if region in _GL:
                 if not use_24hour:
                     return _galician_clock(lang, dt, use_ampm)

@@ -70,7 +70,6 @@ from ovos_date_parser.dates_fy import (
 )
 from ovos_date_parser.dates_az import nice_duration_az, nice_time_az
 from ovos_date_parser.dates_ca import TimeVariantCA, nice_time_ca
-from ovos_date_parser.dates_cs import nice_time_cs, nice_year_cs
 from ovos_date_parser.dates_sk import nice_time_sk
 from ovos_date_parser.dates_hr import nice_time_hr
 from ovos_date_parser.dates_bg import nice_time_bg
@@ -172,8 +171,6 @@ def nice_time(
         return nice_time_he(dt, speech, use_24hour, use_ampm)
     if code == "ca":
         return nice_time_ca(dt, speech, use_24hour, use_ampm, variant=variant)
-    if code == "cs":
-        return nice_time_cs(dt, speech, use_24hour, use_ampm)
     if code == "sk":
         return nice_time_sk(dt, speech, use_24hour, use_ampm, variant=variant)
     if code in ("hr", "bs"):
@@ -1396,7 +1393,7 @@ def nice_date(dt, lang, now=None, include_weekday=True):
             formatted_year=genitive_year_pl(dt))
     if code == "cs":
         return date_time_format.date_format(
-            dt, tag, now, include_weekday, formatted_year=nice_year_cs(dt))
+            dt, tag, now, include_weekday, formatted_year=nice_year(dt, tag))
     if code == "sv":
         return date_time_format.date_format(
             dt, tag, now, include_weekday, formatted_year=nice_year(dt, tag))
@@ -1486,7 +1483,7 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     if code == "cs":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
-            formatted_year=nice_year_cs(dt))
+            formatted_year=nice_year(dt, tag))
     if code == "sv":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
@@ -1707,7 +1704,10 @@ def nice_year(dt, lang, bc=False, ad=False):
                 or pronounce_number(dt.year, lang="pl", ordinals=True))
         return f"{year} p.n.e." if bc else year
     if code == "cs":
-        return nice_year_cs(dt, bc)
+        # chronologia writes 1 to 9999
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="cs"))
+        return f"{year} př. n. l." if bc else year
     if code == "sv":
         # chronologia writes 1 to 9999; "före Kristus" is the CLDR sv eraName
         year = (delegated_writer("year", tag, dt)

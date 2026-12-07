@@ -564,11 +564,13 @@ def _polish_clock(lang: str, dt: datetime, use_24hour: bool) -> str:
 #: chronologia ("девять ноль-ноль", the minutes "одна", "две") have no saved
 #: source.
 _RU_HOURS = {2: "часа", 3: "часа", 4: "часа"}
-_RU_PERIODS = {0: "ночи", 12: "дня"}
+_RU_PERIODS = ((18, "вечера"), (12, "дня"), (4, "утра"), (0, "ночи"))
+_RU_QUARTERS = {15: " с четвертью", 30: " с половиной"}
 
 
-def _russian_clock(lang: str, dt: datetime, use_24hour: bool,
-                   use_ampm: bool) -> str:
+def legacy_time_ru(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:
+    """The legacy Russian clock text. A date-time keeps it, because the
+    phrases of chronologia do not take the case that "в" asks for."""
     hour, minute = dt.hour, dt.minute
     if use_24hour:
         text = pronounce_number(hour, lang="ru")
@@ -578,23 +580,35 @@ def _russian_clock(lang: str, dt: datetime, use_24hour: bool,
             return text + " ровно"
         return text + (" ноль " if minute < 10 else " ") + pronounce_number(
             minute, lang="ru")
+    if not minute and hour in (0, 12):
+        return "полночь" if hour == 0 else "полдень"
     twelve = hour % 12 or 12
-    # the day period of the hours 0, 1, 12 and 13, which chronologia cannot
-    # write here; it has the legacy bounds
-    period = " " + _RU_PERIODS[hour // 12 * 12] if use_ampm else ""
-    if not minute and twelve == 1:
-        return "час" + period
-    if not minute and twelve != 12 and not use_ampm:
-        return pronounce_number(twelve, lang="ru") + " " + _RU_HOURS.get(
-            twelve, "часов")
+    period = " " + next(word for start, word in _RU_PERIODS
+                        if hour >= start) if use_ampm else ""
+    if minute == 45:
+        nxt = twelve % 12 + 1
+        return "без четверти " + ("час" if nxt == 1 else pronounce_number(
+            nxt, lang="ru")) + period
+    text = "час" if twelve == 1 else pronounce_number(twelve, lang="ru")
+    if minute in _RU_QUARTERS:
+        return text + _RU_QUARTERS[minute] + period
+    if minute:
+        return (text + (" ноль " if minute < 10 else " ")
+                + pronounce_number(minute, lang="ru") + period)
+    if twelve == 1 or use_ampm:
+        return text + period
+    return text + " " + _RU_HOURS.get(twelve, "часов")
+
+
+def _russian_clock(lang: str, dt: datetime, use_24hour: bool,
+                   use_ampm: bool) -> str:
+    if use_24hour or not dt.minute:
+        return legacy_time_ru(dt, use_24hour, use_ampm)
     try:
-        return spoken.spoken_time(lang, hour, minute, clock="12h",
-                                  style="phrase",
-                                  period=use_ampm or not minute)
+        return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+                                  style="phrase", period=use_ampm)
     except spoken.UnsupportedForm:
-        if minute == 45:
-            return "без четверти час" + period
-        return f"двенадцать {pronounce_number(minute, lang='ru')}" + period
+        return legacy_time_ru(dt, use_24hour, use_ampm)
 
 
 def genitive_year_pl(dt: datetime) -> str:

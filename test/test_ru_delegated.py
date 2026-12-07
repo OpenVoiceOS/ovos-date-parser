@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from ovos_date_parser import nice_duration, nice_time
+from ovos_date_parser import nice_date_time, nice_duration, nice_time
 
 _UNITS = ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь",
           "восемь", "девять", "десять", "одиннадцать", "двенадцать",
@@ -133,3 +133,16 @@ def _duration(seconds):
 def test_duration(seconds):
     total = seconds.total_seconds() if isinstance(seconds, timedelta) else seconds
     assert nice_duration(seconds, "ru") == _duration(total)
+
+
+@pytest.mark.parametrize("hm, ampm, text", [
+    ((9, 21), False, "девять двадцать один"),
+    ((6, 30), True, "шесть с половиной утра"),
+    ((9, 33), False, "девять тридцать три"),
+    ((9, 0), False, "девять часов"),
+    ((13, 0), True, "час дня")])
+def test_date_time_keeps_the_legacy_time(hm, ampm, text):
+    # "в" asks for a case that the phrases do not take: "в половине седьмого"
+    got = nice_date_time(datetime(2024, 3, 1, *hm), "ru",
+                         now=datetime(2024, 3, 1), use_ampm=ampm)
+    assert got.endswith(" в " + text)

@@ -589,6 +589,11 @@ These shapes keep the legacy text:
 - The day period bounds: "ночи" before 4, "утра" before 12, "дня" before
   18, "вечера" after. chronologia has the same bounds.
 - The date and the year: `res/ru/date_time.json`.
+- `nice_date_time` keeps the legacy clock text after "в" ("в девять
+  двадцать один"). The phrases do not take the case that "в" asks for ("в
+  половине седьмого"), and no saved source gives these forms.
+- A phrase that names the next hour takes the day period of the clock time:
+  "без одной минуты двенадцать утра" at 11:59.
 - `nice_duration` reads `duration_plural_rule`, `duration_plural_forms`,
   `duration_feminine_units` and `duration_rounding` of
   `res/ru/date_words.json`: "одна минута", "две секунды", "двадцать один

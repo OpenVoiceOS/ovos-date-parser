@@ -19,7 +19,7 @@ from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
 from ovos_date_parser._delegate import (delegated_name, delegated_writer,
-                                        genitive_year_pl)
+                                        genitive_year_pl, legacy_time_ru)
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
                                      primary_language, writer_lang)
 from ovos_date_parser.dates_ar import (
@@ -1493,6 +1493,10 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
             formatted_year=genitive_year_pl(dt))
+    if code == "ru":
+        return date_time_format.date_time_format(
+            dt, tag, now, use_24hour, use_ampm,
+            formatted_time=legacy_time_ru(dt, use_24hour, use_ampm))
     if code == "cs":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,

@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.0a1...22.0.0a2)
+
+**Merged pull requests:**
+
+- docs: quote the Basque sources exactly in the eu clock comments [\#799](https://github.com/OpenVoiceOS/ovos-date-parser/pull/799) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/21.0.0a1...22.0.0a1)

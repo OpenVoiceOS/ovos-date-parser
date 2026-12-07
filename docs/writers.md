@@ -25,7 +25,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | Code | Language | Module | Data in `res/` | Functions of the module |
 |---|---|---|---|---|
 | `an` | Aragonese | none | none | none |
-| `ar` | Arabic | `dates_ar.py` | `date_time.json`, `date_words.json` | `nice_duration_ar`, `nice_time_ar` |
+| `ar` | Arabic | none | `date_time.json`, `date_words.json` | none |
 | `ast` | Asturian | none | `date_words.json` | none |
 | `az` | Azerbaijani | `dates_az.py` | `date_time.json`, `date_words.json` | `nice_duration_az`, `nice_time_az` |
 | `bg` | Bulgarian | `dates_bg.py` | `date_time.json`, `date_words.json` | `nice_time_bg` |
@@ -95,7 +95,7 @@ bc=False)`. The three languages with the full family are el, fy and he.
 
 The year writers of cs, et, eu, fi and sv take the place of the shared year
 writer. The duration writers `nice_duration_<code>(duration, speech=True)` exist
-for ar, az and uk, because their numerals decline.
+for az and uk, because their numerals decline.
 
 ```python
 >>> from ovos_date_parser import nice_duration

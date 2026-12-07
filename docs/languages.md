@@ -65,7 +65,7 @@ All writers but `bs` are also reader locales, and `bs` reads as Croatian. The re
 
 The `spoken_time`, `spoken_date` and `spoken_year` functions in `ovos_date_parser/spoken.py` write Dutch, Italian and Portuguese only. Any other language raises `UnsupportedForm`.
 
-The function `nice_relative_time` uses one shared implementation, with a dedicated one for Basque. The function `nice_duration` has dedicated writers for ar, az and uk. A shared writer that reads `res/<lang>/date_words.json` serves the rest.
+The function `nice_relative_time` uses one shared implementation, with a dedicated one for Basque. The function `nice_duration` has dedicated writers for az and uk. A shared writer that reads `res/<lang>/date_words.json` serves the rest.
 
 ## Notes on single writers
 

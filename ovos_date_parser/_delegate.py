@@ -14,7 +14,7 @@ from linguatag import default_region, standardize_lang
 from ovos_number_parser import pronounce_number
 from ovos_number_parser.util import GrammaticalGender
 
-from ovos_date_parser.common import primary_language, writer_lang
+from ovos_date_parser.common import duration_count, primary_language, writer_lang
 
 #: The shapes that chronologia writes, by language and region ("pt" and
 #: "pt-PT" are "pt-PT"). A language joins a set only after its parity run has
@@ -609,6 +609,58 @@ def _russian_clock(lang: str, dt: datetime, use_24hour: bool,
                                   style="phrase", period=use_ampm)
     except spoken.UnsupportedForm:
         return legacy_time_ru(dt, use_24hour, use_ampm)
+
+
+#: Arabic minutes that chronologia reads, on the 12-hour clock: the whole
+#: hour, the fractions and the minutes to the next hour. Arabic Without
+#: Walls, chapter 9, Chart 2: "6:35 ... السابعة إلا خمس وعشرين دقيقة", "6:50
+#: ... السابعة إلا عشر دقائق", "6:55 ... السابعة إلا خمس دقائق", "10:57 ...
+#: الحادية عشرة إلا ثلاث دقائق", "11:56 ... الثانية عشرة إلا أربع دقائق".
+#: The other minutes keep the nominative count after "و" ("وعشرون"), as a
+#: time said alone takes: chronologia writes the oblique form ("وعشرين")
+#: that the chart prints only after the preposition "على".
+_AR_PHRASE_MINUTES = frozenset({0, 15, 20, 30, 35, 50, 55, 56, 57})
+
+#: All The Arabic, "How to Tell Time in Arabic": "إلاّ is used before رُبع and
+#: ثُلث ... When preceded by إلاّ these words are in the indefinite
+#: accusative", "الساعة الثالثةُ إلا رُبعاً", "الساعة العاشرة إلا ثُلثاً". The
+#: spelling with the alif before the tanween is the legacy one; chronologia
+#: puts the tanween first ("ربعًا").
+_AR_TO_NEXT_HOUR = {40: " إلا ثلثاً", 45: " إلا ربعاً"}
+
+#: The Arabic day period by the first hour it covers. Unicode CLDR ar
+#: dayPeriods (format, wide): afternoon1 12:00 to 13:00 "ظهرًا", afternoon2
+#: 13:00 to 18:00 "بعد الظهر". Arabic Without Walls, chapter 9, Chart 1: "In
+#: the morning (approx. 3am until 11:59 am) في الصَّباح/صَباحاً", and "بَعْدَ
+#: الظـُّهْر" from 12:01 pm. Before 03:00 the sources disagree (CLDR night2
+#: "ليلاً", Arabic Without Walls "مساءً" until 2am), so the legacy "صباحاً" stays.
+_AR_PERIODS = ((18, "مساءً"), (13, "بعد الظهر"), (12, "ظهرًا"), (0, "صباحاً"))
+
+
+def time_ar(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:
+    """The spoken Arabic clock. The 24-hour reading, midnight "منتصف الليل"
+    and noon "الظهر" keep the legacy text: no source gives another."""
+    minutes = " و" + duration_count(dt.minute, "minute", "ar") if dt.minute else ""
+    if use_24hour:
+        return pronounce_number(dt.hour, lang="ar") + minutes
+    if dt.minute == 0 and dt.hour == 0:
+        return "منتصف الليل"
+    if dt.minute == 0 and dt.hour == 12:
+        # Arabic Wikipedia, "نظام 12 ساعة": "الثانية عشرة ظهراً (12PM)"
+        return "الساعة الثانية عشرة ظهراً" if use_ampm else "الظهر"
+    if dt.minute in _AR_TO_NEXT_HOUR:
+        text = spoken.spoken_time("ar", (dt.hour + 1) % 24, 0, clock="12h",
+                                  style="phrase") + _AR_TO_NEXT_HOUR[dt.minute]
+    elif dt.minute in _AR_PHRASE_MINUTES:
+        text = spoken.spoken_time("ar", dt.hour, dt.minute, clock="12h",
+                                  style="phrase")
+    else:
+        text = spoken.spoken_time("ar", dt.hour, 0, clock="12h",
+                                  style="phrase") + minutes
+    if use_ampm:
+        text += " " + next(word for start, word in _AR_PERIODS
+                           if start <= dt.hour)
+    return text
 
 
 def genitive_year_pl(dt: datetime) -> str:

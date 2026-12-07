@@ -2,14 +2,14 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_ro_delegated.py, test/test_oc_delegated.py, test/test_pl_delegated.py, test/test_ru_delegated.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_ro_delegated.py, test/test_oc_delegated.py, test/test_pl_delegated.py, test/test_ru_delegated.py, test/test_ar_delegated.py
 generated: no
 verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE', 'sv-SE', 'sv-FI', 'gl-ES', 'ast-ES', 'an-ES', 'ro-RO', 'ro-MD', 'oc-FR', 'pl-PL'}; assert 'de-DE' in _STANDALONE_DATES"
 see: how-it-works.md, writers.md, adding-a-language.md
 -->
 
 Portuguese, Italian, Spanish, German, Dutch, French, Galician, Asturian,
-Aragonese, Romanian, Occitan, Polish and Russian write through
+Aragonese, Romanian, Occitan, Polish, Russian and Arabic write through
 `chronologia.spoken` where its text equals the legacy text, or where a cited
 rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
 holds the mapping. The legacy writers of the other languages stay as the answer for every shape that chronologia does not write the
@@ -598,6 +598,45 @@ These shapes keep the legacy text:
   `duration_feminine_units` and `duration_rounding` of
   `res/ru/date_words.json`: "одна минута", "две секунды", "двадцать один
   день".
+- `speech=False` reads `res/display_time.json`.
+
+## Arabic
+
+Every tag of the language `ar` (`ar-EG`, `ar-MA`, `arz`) gets the same text.
+The function `time_ar` in `_delegate.py` writes the spoken clock. These rules
+set the text:
+
+- The hour name comes from chronologia: "الساعة الثالثة".
+- The 12-hour clock reads the minutes 15, 20, 30, 35, 50, 55, 56 and 57 as
+  chronologia does, with the next hour after "إلا" for 35 and up: "الساعة
+  الثامنة إلا خمس وعشرين دقيقة" at 7:35, "الساعة الواحدة إلا ثلاث دقائق" at
+  12:57. Arabic Without Walls, chapter 9, Chart 2: "6:35 ... السابعة إلا خمس
+  وعشرين دقيقة", "6:50 ... السابعة إلا عشر دقائق", "10:57 ... الحادية عشرة إلا
+  ثلاث دقائق", "11:56 ... الثانية عشرة إلا أربع دقائق".
+- The day period: "ظهرًا" from 12:01 to 12:59 and "بعد الظهر" from 13:00
+  to 17:59. Unicode CLDR ar dayPeriods: afternoon1 12:00 to 13:00 "ظهرًا",
+  afternoon2 13:00 to 18:00 "بعد الظهر".
+
+These shapes keep the legacy text:
+
+- The other minutes: "الساعة الثامنة واثنتان وثلاثون دقيقة". The count is
+  nominative, as a time said alone takes. chronologia writes the oblique
+  count ("واثنتين وثلاثين"), which its source prints only after "على".
+- "إلا ثلثاً" and "إلا ربعاً" (the alif before the tanween).
+- "منتصف الليل" at 00:00, "الظهر" at 12:00 and "الساعة الثانية عشرة ظهراً"
+  at 12:00 with a day period.
+- "صباحاً" from 00:01 to 11:59, "مساءً" from 18:00. Arabic Without Walls,
+  Chart 1: "In the morning (approx. 3am until 11:59 am) في الصَّباح/صَباحاً".
+  Before 03:00 the sources disagree: CLDR night2 has "ليلاً" from 01:00, and
+  Arabic Without Walls has "مساءً" until 2am.
+- The 24-hour clock: "ثمانية واثنتان وثلاثون دقيقة". No source gives the
+  24-hour reading.
+- The date, the year and the names: `res/ar/date_time.json`.
+- `nice_date_time` puts the clock text after the date with no preposition.
+- `nice_duration` reads `duration_plural_rule`, `duration_plural_forms`,
+  `duration_unspoken_counts`, `duration_feminine_units`, `feminine_numerals`
+  and `duration_joiner` of `res/ar/date_words.json`: "دقيقتان وثلاث وأربعون
+  ثانية". The numbers are Modern Standard Arabic for every tag.
 - `speech=False` reads `res/display_time.json`.
 
 ## To delegate language X

@@ -31,7 +31,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `bg` | Bulgarian | `dates_bg.py` | `date_time.json`, `date_words.json` | `nice_time_bg` |
 | `bs` | Bosnian | none | `date_time.json`, `date_words.json` | none |
 | `ca` | Catalan | `dates_ca.py` | `date_time.json`, `date_words.json` | `nice_time_ca` |
-| `cs` | Czech | `dates_cs.py` | `date_time.json`, `date_words.json` | `nice_time_cs`, `nice_year_cs` |
+| `cs` | Czech | none | `date_time.json`, `date_words.json` | none |
 | `da` | Danish | none | `date_time.json`, `date_words.json` | none |
 | `de` | German | none | `date_time.json`, `date_words.json` | none |
 | `el` | Greek | `dates_el.py` | `date_words.json` | `nice_date_el`, `nice_date_time_el`, `nice_day_el`, `nice_month_el`, `nice_time_el`, `nice_weekday_el`, `nice_year_el` |
@@ -73,16 +73,16 @@ which language implements which function.
 A function of a language module takes no language code. `nice_time_<code>(dt,
 speech=True, use_24hour=False, use_ampm=False)` writes a time. The writers for
 bg, hr and sk add `variant`, and the Catalan writer adds `variant` with a
-`TimeVariantCA` value. The defaults of `use_24hour` are `True` for bg, cs,
+`TimeVariantCA` value. The defaults of `use_24hour` are `True` for bg,
 sk and uk.
 
 ```python
 >>> from datetime import datetime
->>> from ovos_date_parser import nice_time, nice_year_cs
+>>> from ovos_date_parser import nice_time, nice_year
 >>> dt = datetime(2024, 1, 5, 15, 30)
 >>> nice_time(dt, "en"), nice_time(dt, "en", speech=False, use_24hour=True), nice_time(dt, "de")
 ('half past three', '15:30', 'halb vier')
->>> nice_year_cs(dt)
+>>> nice_year(dt, "cs")
 'dva tisíce dvacet čtyři'
 ```
 
@@ -93,7 +93,7 @@ others are `nice_day_<code>(dt, date_format='DMY', include_month=True)`,
 `nice_weekday_<code>(dt)`, `nice_month_<code>(dt)` and `nice_year_<code>(dt,
 bc=False)`. The three languages with the full family are el, fy and he.
 
-The year writers of cs, et, fi and sv take the place of the shared year
+The year writers of et and fi take the place of the shared year
 writer. The duration writers `nice_duration_<code>(duration, speech=True)` exist
 for az and uk, because their numerals decline.
 

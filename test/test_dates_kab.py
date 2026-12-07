@@ -12,9 +12,9 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)  # a Tuesday
 class TestNiceTimeKab(unittest.TestCase):
     def test_24hour(self):
         # 13:04 -> 1:04. Native spoken Kabyle uses 12-hour cycle + explicit
-        # minutes; chronologia writes no "n ddqayeq" after the minutes
+        # minutes; a plain minute count takes "n ddqayeq"
         self.assertEqual(nice_time(ANCHOR, "kab", use_24hour=True),
-                         "d lweḥda u ṛebɛa")
+                         "d lweḥda u ṛebɛa n ddqayeq")
         # 8:00 -> d ttmanya
         self.assertEqual(
             nice_time(datetime(2017, 6, 27, 8, 0), "kab", use_24hour=True),
@@ -22,11 +22,11 @@ class TestNiceTimeKab(unittest.TestCase):
 
     def test_12hour(self):
         # 13:04 -> 1:04 PM
-        self.assertEqual(nice_time(ANCHOR, "kab"), "d lweḥda u ṛebɛa")
+        self.assertEqual(nice_time(ANCHOR, "kab"), "d lweḥda u ṛebɛa n ddqayeq")
         
         # With AM/PM marker (tmeddit = afternoon/evening)
         self.assertEqual(nice_time(ANCHOR, "kab", use_ampm=True),
-                         "d lweḥda u ṛebɛa n tmeddit")
+                         "d lweḥda u ṛebɛa n ddqayeq n tmeddit")
 
         # 9:30 AM: "ttesɛa d wezgen n tṣebḥit" (athmanemokraoui answers 11, 13)
         self.assertEqual(

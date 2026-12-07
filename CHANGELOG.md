@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/8.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/7.0.0a1...8.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: French clock times come from chronologia; drop dates\_fr.py [\#765](https://github.com/OpenVoiceOS/ovos-date-parser/pull/765) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [7.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/7.0.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/6.0.0a1...7.0.0a1)

@@ -4,6 +4,7 @@
 take its legacy per-language path: chronologia has no writer for the tag, it
 raises UnsupportedForm, or the shape is not in ``DELEGATED``.
 """
+import re
 from datetime import datetime
 from functools import lru_cache
 from typing import Optional
@@ -31,6 +32,7 @@ _ID = frozenset({"id-ID"})
 _MS = frozenset({"ms-MY"})
 _TR = frozenset({"tr-TR"})
 _GL = frozenset({"gl-ES"})
+_AN = frozenset({"an-ES"})
 _AST = frozenset({"ast-ES"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
@@ -38,13 +40,14 @@ _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB | _GL | _AST,
-    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST,
+    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST,
-    "time_period": _PT | _TIMES | _KAB | _GL | _AST,
-    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST,
-    "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST,
+    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN,
+    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN,
+    "date": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN,
+    "year": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
+             | _AN),
 }
 
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
@@ -138,8 +141,11 @@ _RELATIVE_DAYS.update(dict.fromkeys(_AST, {-1: "ayeri", 0: "güei", 1: "mañana"
 #: lowercase, as DPD 'fecha' 2.a writes them; pt: lowercase, Acordo
 #: Ortográfico de 1990, Base XIX 1.º b); ast: lowercase, ALLA Gramática I.3
 #: puts a capital only at the start, after a stop and on proper names, and
-#: writes "el seis de xineru", "los llunes").
-_NAME_LANGS = frozenset({"ast", "es", "gl", "pt"})
+#: writes "el seis de xineru", "los llunes"; an: lowercase, Academia
+#: Aragonesa de la Lengua, Ortografía de l'aragonés 9.6 a), "Los nombres
+#: d'os días d'a semana, meses y estacions de l'anyo: mierques, abril,
+#: hibierno").
+_NAME_LANGS = frozenset({"an", "ast", "es", "gl", "pt"})
 
 #: Danish noon and midnight, by (region, hour, minute, shape). CLDR da
 #: dayPeriod midnight "midnat"; Studieskolen "Hvad er klokken?": "middag"
@@ -325,6 +331,79 @@ def _galician_clock(lang: str, dt: datetime, use_ampm: bool) -> str:
     return _galician_article(text)
 
 
+#: Aragonese number words that keep the legacy form, as (chronologia,
+#: legacy). The sources disagree, and none ranks the forms: Ortografía de
+#: l'aragonés 7.4 "trenta y uno", "cuaranta y cuatro"; Juanpabl's test in
+#: ovos-date-parser #292 "un de chinero", "cuaranta y cuatre"; Omniglot "un /
+#: uno", "quatre / quatro", "quatrecientos, quatrocientos", "siete / set";
+#: an.wikipedia "as siet d'o maitín". No source writes "vintiún" or
+#: "vintiuno". The other words are chronologia's: Omniglot "catorce", no "y"
+#: after the hundreds (Ortografía 7.4 "ciento diez") or after "mil" (#292
+#: "dos mil vinte").
+_AN_WORDS = {"uno": "un", "vintiuno": "vintiún", "vintiuna": "vintiún",
+             "cuatro": "cuatre", "vinticuatro": "vinticuatre",
+             "cuatrocientos": "cuatrecientos",
+             "siete": "siet", "decisiete": "decisiet",
+             "vintisiete": "vintisiet"}
+_AN_WORD = re.compile(r"\b(" + "|".join(_AN_WORDS) + r")\b")
+
+
+def _aragonese_numbers(text: str) -> str:
+    return _AN_WORD.sub(lambda match: _AN_WORDS[match[1]], text)
+
+
+#: The Aragonese 12-hour clock. Gobierno de Aragón, "El aragonés en el aula
+#: 1", p. 67, reads the whole hour "As tres oradas" and the minutes 10, 15,
+#: 30, 40 and 45 as phrases ("Diez d'as cuatro", "O cuarto d'as seis", "meya
+#: ta las nueu", "Vente ta as seis", "O cuarto ta las zinco"): chronologia
+#: writes these. No source reads the other minutes, the hour 1 ("una orada",
+#: "d'a una", "ta a una") or a day period bound, so these keep the legacy
+#: text, and the clock has no day period.
+_AN_PHRASE_MINUTES = frozenset({0, 10, 15, 30, 40, 45})
+
+
+def _aragonese_clock(lang: str, dt: datetime) -> str:
+    minute = dt.minute
+    if minute in _AN_PHRASE_MINUTES:
+        text = spoken.spoken_time(lang, dt.hour, minute, clock="12h",
+                                  style="phrase")
+        if "una" not in text.split():
+            return text if minute else "as " + text
+    hour = dt.hour % 12 or 12
+    next_hour = hour % 12 + 1
+    if minute == 30:
+        return f"Ye la meya pa las {_aragonese_hour(next_hour)}"
+    if minute == 45:
+        return f"Son los tres cuartos pa las {_aragonese_hour(next_hour)}"
+    if minute > 30:
+        hour = next_hour
+        minutes = " menos " + _aragonese_cardinal(lang, 60 - minute)
+    else:
+        minutes = " y " + _aragonese_cardinal(lang, minute) if minute else ""
+    if hour == 1:
+        return "Ye la una" + minutes
+    return f"Son las {_aragonese_hour(hour)}" + minutes
+
+
+def _aragonese_cardinal(lang: str, number: int) -> str:
+    return _aragonese_numbers(spoken.spoken_year(lang, number))
+
+
+def _aragonese_hour(hour: int) -> str:
+    return spoken.spoken_time("an", hour, 0, clock="24h")
+
+
+def _aragonese_24h(lang: str, dt: datetime) -> str:
+    """The digits reading; the whole hour keeps the legacy "en punto"."""
+    hour, _, minutes = spoken.spoken_time(lang, dt.hour,
+                                          dt.minute).partition(" ")
+    if dt.hour > 12:
+        hour = _aragonese_numbers(hour)
+    if not dt.minute:
+        return hour + " en punto"
+    return hour + " " + _aragonese_numbers(minutes)
+
+
 #: The Asturian 12-hour clock. The ALLA Gramática (2001) reads the whole hour
 #: bare: "son les siete", "son les dos". ast.wikipedia prose gives "y cuartu",
 #: "y media" and "menos cuartu". No saved source reads the other minutes or
@@ -427,6 +506,10 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                     return _galician_clock(lang, dt, use_ampm)
                 return _galician_article(spoken.spoken_time(lang, dt.hour,
                                                             dt.minute))
+            if region in _AN:
+                if use_24hour:
+                    return _aragonese_24h(lang, dt)
+                return _aragonese_clock(lang, dt)
             if region in _AST:
                 if not use_24hour:
                     return _asturian_clock(lang, dt, use_ampm)
@@ -486,10 +569,14 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
         if any(dt.year in years
                for years in _LEGACY_YEARS.get(_region_key(lang), ())):
             return None
+        aragonese = _region_key(lang) in _AN
         if shape == "year":
-            return spoken.spoken_year(lang, dt.year)
-        # "today", "tomorrow" and "yesterday" are legacy words
-        if now is not None and abs((dt.date() - now.date()).days) <= 1:
+            year = spoken.spoken_year(lang, dt.year)
+            return _aragonese_numbers(year) if aragonese else year
+        # "today", "tomorrow" and "yesterday" are legacy words; Aragonese has
+        # none and shortens the date
+        if (now is not None and not aragonese
+                and abs((dt.date() - now.date()).days) <= 1):
             return _RELATIVE_DAYS.get(_region_key(lang), {}).get(
                 (dt.date() - now.date()).days)
         if now is None:
@@ -508,6 +595,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 fields["weekday"] = dt.weekday()
             return spoken.spoken_date(lang, **fields, standalone=True)
         date = spoken.spoken_date(lang, **fields)
+        if aragonese:
+            date = _aragonese_numbers(date)
         if include_weekday:
             weekday = spoken.spoken_date(lang, weekday=dt.weekday())
             return f"{weekday}, {date}"
@@ -526,4 +615,5 @@ def delegated_name(kind: str, lang: str, value: int) -> Optional[str]:
     tag = chronologia_tag("date", lang)
     if tag is None:
         return None
-    return spoken.spoken_date(tag, **{kind: value})
+    name = spoken.spoken_date(tag, **{kind: value})
+    return _aragonese_numbers(name) if _region_key(tag) in _AN else name

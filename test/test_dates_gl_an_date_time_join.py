@@ -6,7 +6,7 @@ Galega, Normas ortográficas e morfolóxicas do idioma galego, 23rd edition
 "as catro e vinte"), so the date-time says "á unha e vinte" and "ás catro
 e vinte", not "ás a unha" or "ás as catro".
 
-In 12-hour form nice_time_an gives a whole clause ("Son las cuatro y
+In 12-hour form the Aragonese nice_time can give a whole clause ("Son las cuatro y
 vinte"), so it cannot follow "a las". The date-time puts it after the date
 as a clause of its own. In 24-hour form the time is a bare number
 ("trece quince"), and the join stays "a las" as before."""

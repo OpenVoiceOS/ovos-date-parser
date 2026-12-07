@@ -65,10 +65,6 @@ from chronologia import extract_duration as _chronologia_extract_duration
 from ovos_date_parser.duration import (
     DurationResolution, convert_duration
 )
-from ovos_date_parser.dates_an import (
-    nice_year_an, nice_weekday_an, nice_month_an, nice_day_an, nice_date_an,
-    nice_time_an, nice_date_time_an,
-)
 from ovos_date_parser.dates_fy import (
     nice_year_fy, nice_weekday_fy, nice_month_fy, nice_day_fy,
     nice_date_time_fy, nice_date_fy, nice_time_fy, nice_part_of_day_fy,
@@ -189,8 +185,6 @@ def nice_time(
     code = writer_lang(lang)
     if code == "ar":
         return nice_time_ar(dt, speech, use_24hour, use_ampm)
-    if code == "an":
-        return nice_time_an(dt, speech, use_24hour, use_ampm)
     if code == "az":
         return nice_time_az(dt, speech, use_24hour, use_ampm)
     if code == "el":
@@ -1377,6 +1371,16 @@ def nice_date(dt, lang, now=None, include_weekday=True):
         if include_weekday:
             date = nice_weekday(dt, tag) + ", " + date
         return date
+    if code == "an":
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = delegated_name("day", tag, dt.day)
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += _an_de(nice_month(dt, tag))
+        if now is None or dt.year != now.year:
+            date += _an_de(nice_year(dt, tag))
+        if include_weekday:
+            date = nice_weekday(dt, tag) + ", " + date
+        return date
     if code == "el":
         return nice_date_el(dt, now, include_weekday)
     if code == "he":
@@ -1395,8 +1399,6 @@ def nice_date(dt, lang, now=None, include_weekday=True):
         if include_weekday:
             date = nice_weekday(dt, tag) + ", " + date
         return date
-    if code == "an":
-        return nice_date_an(dt, now, include_weekday)
     if code == "fy":
         return nice_date_fy(dt, now, include_weekday)
     date_time_format.cache(tag)
@@ -1468,6 +1470,11 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         time = nice_time(dt, tag, True, use_24hour, use_ampm)
         article, _, hour = time.partition(" ")
         return f"{nice_date(dt, tag, now)} á{article[1:]} {hour}"
+    if code == "an":
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        if use_24hour:
+            return f"{nice_date(dt, tag, now)} a las {time}"
+        return f"{nice_date(dt, tag, now)}, {time[0].lower()}{time[1:]}"
     if code == "el":
         return nice_date_time_el(dt, now, use_24hour, use_ampm)
     if code == "he":
@@ -1476,8 +1483,6 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
         return nice_date_time_oc(dt, now, use_24hour, use_ampm)
     if code == "ro":
         return nice_date_time_ro(dt, now, use_24hour, use_ampm)
-    if code == "an":
-        return nice_date_time_an(dt, now, use_24hour, use_ampm)
     if code == "fy":
         return nice_date_time_fy(dt, now, use_24hour, use_ampm)
     date_time_format.cache(tag)
@@ -1516,6 +1521,12 @@ _DAY_MONTH = dict.fromkeys(
     ("es", "gl", "pt"), {"DMY": "{day} de {month}", "MDY": "{month} {day}"})
 
 
+def _an_de(word: str) -> str:
+    """ " de" before ``word``, " d'" before a, e, i and o: Ortografía de
+    l'aragonés writes "d'agosto" but "de ueito"."""
+    return (" d'" if word[0] in "aeioáéíó" else " de ") + word
+
+
 def nice_day(dt, lang, date_format='DMY', include_month=True):
     dt = _as_datetime(dt)
     code = writer_lang(lang)
@@ -1524,6 +1535,14 @@ def nice_day(dt, lang, date_format='DMY', include_month=True):
         return pattern.format(day=dt.day, month=nice_month(dt, lang))
     if code == "gl":
         return str(dt.day)
+    if code == "an":
+        # Ortografía de l'aragonés 2.6 "l'11 d'agosto", 8.2 "a 30 de chinero"
+        if not include_month:
+            return str(dt.day)
+        month = nice_month(dt, lang)
+        if date_format == 'MDY':
+            return f"{month} {dt.day}"
+        return f"{dt.day}{_an_de(month)}"
     if code == "ast":
         if not include_month:
             return str(dt.day)
@@ -1538,8 +1557,6 @@ def nice_day(dt, lang, date_format='DMY', include_month=True):
         return nice_day_oc(dt, date_format, include_month)
     if code == "ro":
         return nice_day_ro(dt, date_format, include_month)
-    if code == "an":
-        return nice_day_an(dt, date_format, include_month)
     if code == "fy":
         return nice_day_fy(dt, date_format, include_month)
     if include_month:
@@ -1571,8 +1588,6 @@ def nice_weekday(dt, lang):
         return nice_weekday_oc(dt)
     if code == "ro":
         return nice_weekday_ro(dt)
-    if code == "an":
-        return nice_weekday_an(dt)
     if code == "fy":
         return nice_weekday_fy(dt)
     key = date_time_format.cache(lang)
@@ -1600,8 +1615,6 @@ def nice_month(dt, lang, date_format='MDY'):
         return nice_month_oc(dt)
     if code == "ro":
         return nice_month_ro(dt)
-    if code == "an":
-        return nice_month_an(dt)
     if code == "fy":
         return nice_month_fy(dt)
     key = date_time_format.cache(lang)
@@ -1654,6 +1667,11 @@ def nice_year(dt, lang, bc=False, ad=False):
         # BC years and years outside 1 to 9999: chronologia has no writer
         year = pronounce_number(dt.year, lang="es")
         return f"{year} a.C." if bc else year
+    if code == "an":
+        # BC years and years outside 1 to 9999, as for gl
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="an"))
+        return f"{year} a.C." if bc else year
     if code == "gl":
         # BC years: chronologia has no era writer. Years outside 1 to 9999
         # take the number reading of ovos-number-parser.
@@ -1674,8 +1692,6 @@ def nice_year(dt, lang, bc=False, ad=False):
         year = (delegated_writer("year", tag, dt)
                 or pronounce_number(dt.year, lang="ast"))
         return f"{year} a.C." if bc else year
-    if code == "an":
-        return nice_year_an(dt, bc)
     if code == "fi":
         return nice_year_fi(dt, bc)
     if code == "fy":

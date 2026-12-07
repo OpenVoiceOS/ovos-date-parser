@@ -18,7 +18,8 @@ from ovos_number_parser.util import GrammaticalGender
 from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
-from ovos_date_parser._delegate import (delegated_name, delegated_writer,
+from ovos_date_parser._delegate import (TimeVariantCA, time_ca,
+                                        delegated_name, delegated_writer,
                                         genitive_year_pl, legacy_time_ru,
                                         time_ar, time_eu, time_inessive_eu)
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
@@ -69,7 +70,6 @@ from ovos_date_parser.dates_fy import (
     nice_date_time_fy, nice_date_fy, nice_time_fy, nice_part_of_day_fy,
 )
 from ovos_date_parser.dates_az import nice_duration_az, nice_time_az
-from ovos_date_parser.dates_ca import TimeVariantCA, nice_time_ca
 from ovos_date_parser.dates_sk import nice_time_sk
 from ovos_date_parser.dates_hr import nice_time_hr
 from ovos_date_parser.dates_bg import nice_time_bg
@@ -170,7 +170,7 @@ def nice_time(
     if code == "he":
         return nice_time_he(dt, speech, use_24hour, use_ampm)
     if code == "ca":
-        return nice_time_ca(dt, speech, use_24hour, use_ampm, variant=variant)
+        return time_ca(dt, use_24hour, use_ampm, variant)
     if code == "sk":
         return nice_time_sk(dt, speech, use_24hour, use_ampm, variant=variant)
     if code in ("hr", "bs"):

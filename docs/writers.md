@@ -30,7 +30,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `az` | Azerbaijani | `dates_az.py` | `date_time.json`, `date_words.json` | `nice_duration_az`, `nice_time_az` |
 | `bg` | Bulgarian | `dates_bg.py` | `date_time.json`, `date_words.json` | `nice_time_bg` |
 | `bs` | Bosnian | none | `date_time.json`, `date_words.json` | none |
-| `ca` | Catalan | `dates_ca.py` | `date_time.json`, `date_words.json` | `nice_time_ca` |
+| `ca` | Catalan | none | `date_time.json`, `date_words.json` | none |
 | `cs` | Czech | none | `date_time.json`, `date_words.json` | none |
 | `da` | Danish | none | `date_time.json`, `date_words.json` | none |
 | `de` | German | none | `date_time.json`, `date_words.json` | none |
@@ -72,8 +72,7 @@ which language implements which function.
 
 A function of a language module takes no language code. `nice_time_<code>(dt,
 speech=True, use_24hour=False, use_ampm=False)` writes a time. The writers for
-bg, hr and sk add `variant`, and the Catalan writer adds `variant` with a
-`TimeVariantCA` value. The defaults of `use_24hour` are `True` for bg,
+bg, hr and sk add `variant`. The defaults of `use_24hour` are `True` for bg,
 sk and uk.
 
 ```python
@@ -117,6 +116,22 @@ the shared writer with the `relative_units` and `relative_one` keys of
 'asteartea, bi mila eta hogeita lauko martxoaren bosta hiru eta erdietan'
 >>> nice_relative_time(datetime(2024, 3, 5, 0, 0, 1), datetime(2024, 3, 5), "eu")
 'segundo bat'
+```
+
+The Catalan clock is in `_delegate.py`. `nice_time` with `"ca"` takes
+`variant`, a `TimeVariantCA` member or a name. The default register takes
+chronologia for the 12-hour minutes 1 to 14, where the article before the
+chronologia phrase gives the same text. With the day period, the hours 13, 14,
+21 and 22 keep their own period words. The other cells, and the registers
+`BELL`, `FULL_BELL` and `SPANISH_LIKE`, keep their own rules, because the
+chronologia phrase style has no article and counts the quarters in one
+register only.
+
+```python
+>>> from datetime import datetime
+>>> from ovos_date_parser import TimeVariantCA, nice_time
+>>> nice_time(datetime(2024, 3, 5, 9, 15), "ca", variant=TimeVariantCA.BELL)
+'un quart de deu del matí'
 ```
 
 Western Frisian adds a part-of-day writer, `nice_part_of_day_fy(dt,

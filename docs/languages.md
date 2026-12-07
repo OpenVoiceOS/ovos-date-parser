@@ -84,8 +84,7 @@ Catalan has four registers, selected with `TimeVariantCA`.
 
 ```python
 >>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> from ovos_date_parser.dates_ca import TimeVariantCA
+>>> from ovos_date_parser import TimeVariantCA, nice_time
 >>> nice_time(datetime(2024, 1, 5, 15, 30), "ca")
 'les tres i trenta'
 >>> nice_time(datetime(2024, 1, 5, 15, 30), "ca", variant=TimeVariantCA.BELL)

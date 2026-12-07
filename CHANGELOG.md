@@ -1,8 +1,8 @@
 # Changelog
 
-## [22.0.1a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a3) (2026-12-07)
+## [22.0.1a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a4) (2026-12-07)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a2...22.0.1a3)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a2...22.0.1a4)
 
 **Merged pull requests:**
 

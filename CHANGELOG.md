@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/5.0.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/5.0.0a1...5.0.0a2)
+
+**Merged pull requests:**
+
+- test\(kab\): the minute count takes «n ddqayeq», as chronologia writes it [\#760](https://github.com/OpenVoiceOS/ovos-date-parser/pull/760) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [5.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/5.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/4.0.0a1...5.0.0a1)

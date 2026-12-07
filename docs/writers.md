@@ -53,7 +53,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `ms` | Malay | none | `date_words.json` | none |
 | `nb` | Norwegian Bokmål | none | `date_time.json`, `date_words.json` | none |
 | `nl` | Dutch | none | `date_time.json`, `date_words.json` | none |
-| `nn` | Norwegian Nynorsk | `dates_nn.py` | `date_time.json`, `date_words.json` | `nice_time_nn` |
+| `nn` | Norwegian Nynorsk | none | `date_time.json`, `date_words.json` | none |
 | `oc` | Occitan | none | `date_words.json` | none |
 | `pl` | Polish | none | `date_time.json`, `date_words.json` | none |
 | `pt` | Portuguese | none | `date_words.json` | none |

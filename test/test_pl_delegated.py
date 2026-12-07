@@ -191,6 +191,12 @@ def test_date_keeps_the_nominative_day(tag):
     (2 * 86400 + 3661,
      "dwa dni jedna godzina jedna minuta jedna sekunda"),
     (101 * 86400, "sto jeden dni"),
+    # the fraction of a second is dropped
+    (0.5, ""),
+    (1.5, "jedna sekunda"),
+    (59.5, "pięćdziesiąt dziewięć sekund"),
+    (59.7, "pięćdziesiąt dziewięć sekund"),
+    (3599.9, "pięćdziesiąt dziewięć minut pięćdziesiąt dziewięć sekund"),
 ])
 def test_duration_keeps_the_legacy_forms(seconds, text):
     assert nice_duration(seconds, "pl") == text

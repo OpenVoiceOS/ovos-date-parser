@@ -263,8 +263,14 @@ def nice_duration_generic(lang, duration, speech=True):
 
     # Do traditional rounding: 2.5->3, 3.5->4, plus this
     # helps in a few cases of where calculations generate
-    # times like 2:59:59.9 instead of 3:00.
-    duration += 0.5
+    # times like 2:59:59.9 instead of 3:00. A language with
+    # "duration_rounding": "truncate" drops the fraction.
+    try:
+        truncate = _words(lang).get("duration_rounding") == "truncate"
+    except NotImplementedError:  # no date_words.json: the display still works
+        truncate = False
+    if not truncate:
+        duration += 0.5
 
     days = int(duration // 86400)
     hours = int(duration // 3600 % 24)

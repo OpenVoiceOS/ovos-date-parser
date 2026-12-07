@@ -38,17 +38,18 @@ _RO = frozenset({"ro-RO", "ro-MD"})
 _AST = frozenset({"ast-ES"})
 _OC = frozenset({"oc-FR"})
 _PL = frozenset({"pl-PL"})
+_RU = frozenset({"ru-RU"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
 # fr-CH: chronologia says "huitante" for 80, legacy "quatre-vingts"
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL,
-    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL,
+    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL,
-    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL,
+    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
+    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU,
     "date": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN
              | _OC | _RO),
     "year": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
@@ -550,6 +551,52 @@ def _polish_clock(lang: str, dt: datetime, use_24hour: bool) -> str:
     return spoken.spoken_time(lang, hour, minute)
 
 
+#: The Russian clock. Gramota.ru вопрос № 243028: "Время можно передать
+#: словами половина девятого утра / вечера"; ruslanguage.ru "How to tell
+#: the time in Russian": "Сейчас четверть десятого", "Сейчас пять минут
+#: второго"; masterrussian.com "How To Tell Time In Russian": "без пяти минут
+#: два (1:55)". Both pages give the rule for every minute of the half hour. No source shows the legacy
+#: 12-hour digits ("час ноль пять") or "с четвертью" and "с половиной", so
+#: the 12-hour minutes take the phrases of chronologia. chronologia cannot
+#: write "час" after "без" (0:31 to 0:59, 12:31 to 12:59), and these minutes
+#: keep the legacy text. The whole hours ("час", "девять часов") and the
+#: 24-hour clock ("ноль девять ровно") keep the legacy text: the digits of
+#: chronologia ("девять ноль-ноль", the minutes "одна", "две") have no saved
+#: source.
+_RU_HOURS = {2: "часа", 3: "часа", 4: "часа"}
+_RU_PERIODS = {0: "ночи", 12: "дня"}
+
+
+def _russian_clock(lang: str, dt: datetime, use_24hour: bool,
+                   use_ampm: bool) -> str:
+    hour, minute = dt.hour, dt.minute
+    if use_24hour:
+        text = pronounce_number(hour, lang="ru")
+        if hour < 10:
+            text = "ноль " + text
+        if not minute:
+            return text + " ровно"
+        return text + (" ноль " if minute < 10 else " ") + pronounce_number(
+            minute, lang="ru")
+    twelve = hour % 12 or 12
+    # the day period of the hours 0, 1, 12 and 13, which chronologia cannot
+    # write here; it has the legacy bounds
+    period = " " + _RU_PERIODS[hour // 12 * 12] if use_ampm else ""
+    if not minute and twelve == 1:
+        return "час" + period
+    if not minute and twelve != 12 and not use_ampm:
+        return pronounce_number(twelve, lang="ru") + " " + _RU_HOURS.get(
+            twelve, "часов")
+    try:
+        return spoken.spoken_time(lang, hour, minute, clock="12h",
+                                  style="phrase",
+                                  period=use_ampm or not minute)
+    except spoken.UnsupportedForm:
+        if minute == 45:
+            return "без четверти час" + period
+        return f"двенадцать {pronounce_number(minute, lang='ru')}" + period
+
+
 def genitive_year_pl(dt: datetime) -> str:
     """The year of a Polish date: the genitive ordinal of chronologia
     without "roku". PWN Poradnia 22882: "trzydziesty czerwca dwa tysiące
@@ -647,6 +694,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                                                             dt.minute))
             if region in _PL:
                 return _polish_clock(lang, dt, use_24hour)
+            if region in _RU:
+                return _russian_clock(lang, dt, use_24hour, use_ampm)
             if region in _RO and not use_24hour:
                 return _romanian_clock(lang, dt, use_ampm)
             if use_24hour:

@@ -2,14 +2,14 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_ro_delegated.py, test/test_oc_delegated.py, test/test_pl_delegated.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_ro_delegated.py, test/test_oc_delegated.py, test/test_pl_delegated.py, test/test_ru_delegated.py
 generated: no
 verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE', 'sv-SE', 'sv-FI', 'gl-ES', 'ast-ES', 'an-ES', 'ro-RO', 'ro-MD', 'oc-FR', 'pl-PL'}; assert 'de-DE' in _STANDALONE_DATES"
 see: how-it-works.md, writers.md, adding-a-language.md
 -->
 
 Portuguese, Italian, Spanish, German, Dutch, French, Galician, Asturian,
-Aragonese, Romanian, Occitan and Polish write through
+Aragonese, Romanian, Occitan, Polish and Russian write through
 `chronologia.spoken` where its text equals the legacy text, or where a cited
 rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
 holds the mapping. The legacy writers of the other languages stay as the answer for every shape that chronologia does not write the
@@ -64,15 +64,15 @@ turned into it.
 
 ## Delegated shapes by language
 
-| Shape | Portuguese | Italian | Spanish | German | Dutch | French | Galician | Asturian | Aragonese | Romanian | Occitan | Polish |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` (minutes of the hours 0 and 12 stay) | `pl-PL` (the hour 0 stays) |
-| `time_24h_hour` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` ("en punto" stays) | `ro-RO`, `ro-MD` | `oc-FR` ("zèro zèro" stays) | `pl-PL` |
-| `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy |
-| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (minutes 0, 10, 15, 30, 40, 45) | `ro-RO`, `ro-MD` | `oc-FR` (00:15 and 12:15 stay) | `pl-PL` (whole hours and minutes 15, 30, 45) |
-| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (as `time_phrase`, no day period) | `ro-RO`, `ro-MD` | `oc-FR` (period of the moment) | `pl-PL` (as `time_phrase`, no day period) |
-| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` | legacy (the year is chronologia's) |
-| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` | `pl-PL` (`nice_year` only) |
+| Shape | Portuguese | Italian | Spanish | German | Dutch | French | Galician | Asturian | Aragonese | Romanian | Occitan | Polish | Russian |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` (minutes of the hours 0 and 12 stay) | `pl-PL` (the hour 0 stays) | legacy |
+| `time_24h_hour` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` ("en punto" stays) | `ro-RO`, `ro-MD` | `oc-FR` ("zèro zèro" stays) | `pl-PL` | legacy |
+| `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy |
+| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (minutes 0, 10, 15, 30, 40, 45) | `ro-RO`, `ro-MD` | `oc-FR` (00:15 and 12:15 stay) | `pl-PL` (whole hours and minutes 15, 30, 45) | `ru-RU` (minutes not 0; not 0:31 to 0:59 and 12:31 to 12:59) |
+| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (as `time_phrase`, no day period) | `ro-RO`, `ro-MD` | `oc-FR` (period of the moment) | `pl-PL` (as `time_phrase`, no day period) | `ru-RU` (as `time_phrase`) |
+| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` | legacy (the year is chronologia's) | legacy |
+| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` | `pl-PL` (`nice_year` only) | legacy |
 
 For Spanish, German, French, Galician, Asturian, Aragonese, Romanian, Occitan and Polish,
 `ovos_date_parser.spoken`
@@ -562,6 +562,37 @@ These shapes keep the legacy text:
 - `nice_duration` reads `duration_plural_rule` and `duration_plural_forms`
   of `res/pl/date_words.json`, and the count 1 of an hour, a minute or a
   second is "jedna".
+- `speech=False` reads `res/display_time.json`.
+
+## Russian
+
+A tag of the language `ru` reads as `ru-RU`. These rules set the text:
+
+- The 12-hour clock reads the minutes as phrases with the next hour:
+  "четверть второго" at 1:15, "половина второго" at 1:30, "пять минут
+  второго" at 1:05, "без двадцати пяти минут два" at 1:35, "без четверти
+  два" at 1:45. Gramota.ru вопрос № 243028: "Время можно передать словами
+  половина девятого утра / вечера"; ruslanguage.ru "How to tell the time in
+  Russian": "Сейчас четверть десятого", "Сейчас пять минут второго",
+  "Сейчас без двадцати пяти минут пять"; masterrussian.com "How To Tell Time
+  In Russian": "без пяти минут два (1:55)".
+
+These shapes keep the legacy text:
+
+- The whole hours: "час", "девять часов", "девять утра", "полночь",
+  "полдень".
+- The 24-hour clock: "ноль девять ровно", "тринадцать ноль два". The digits
+  of chronologia ("девять ноль-ноль") have no saved source.
+- 0:31 to 0:59 and 12:31 to 12:59 read as digits ("двенадцать сорок"), and
+  0:45 and 12:45 read "без четверти час". chronologia cannot write "час"
+  after "без".
+- The day period bounds: "ночи" before 4, "утра" before 12, "дня" before
+  18, "вечера" after. chronologia has the same bounds.
+- The date and the year: `res/ru/date_time.json`.
+- `nice_duration` reads `duration_plural_rule`, `duration_plural_forms`,
+  `duration_feminine_units` and `duration_rounding` of
+  `res/ru/date_words.json`: "одна минута", "две секунды", "двадцать один
+  день".
 - `speech=False` reads `res/display_time.json`.
 
 ## To delegate language X

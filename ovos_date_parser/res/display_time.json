@@ -32,6 +32,7 @@
   "pl": null,
   "pt": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "ro": {"pad_hour": false, "am": "AM", "pm": "PM"},
+  "ru": {"pad_hour": false, "suffix": "", "periods_on_24h": false, "periods": [[0, "ночи"], [4, "утра"], [12, "дня"], [18, "вечера"]]},
   "sk": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "sl": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "sv": {"pad_hour": true, "am": "AM", "pm": "PM"},

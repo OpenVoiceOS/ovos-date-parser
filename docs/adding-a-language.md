@@ -80,7 +80,7 @@ Write the clock first, then the date family, then the duration words.
 
    - Or write `ovos_date_parser/res/<code>/date_time.json`. The generic engine `DateTimeFormat` reads it for `nice_date`, `nice_date_time`, `nice_day`, `nice_weekday`, `nice_month` and `nice_year`. Copy `res/en/date_time.json` and translate it. The loader requires the keys `decade_format`, `hundreds_format`, `thousand_format` and `year_format`.
 
-5. Write `ovos_date_parser/res/<code>/date_words.json` with the nine keys of `res/en/date_words.json`: one word for the moment of the call, and the singular and plural of second, minute, hour and day. The shared `nice_duration` and `nice_relative_time` read it. Add a `nice_duration_<code>` function and a branch in `nice_duration` only when the shared writer cannot say the language, as Polish and Russian need.
+5. Write `ovos_date_parser/res/<code>/date_words.json` with the nine keys of `res/en/date_words.json`: one word for the moment of the call, and the singular and plural of second, minute, hour and day. The shared `nice_duration` and `nice_relative_time` read it. Add a `nice_duration_<code>` function and a branch in `nice_duration` only when the shared writer cannot say the language, as Arabic and Ukrainian need.
 
 6. Number words come from [ovos-number-parser](https://github.com/OpenVoiceOS/ovos-number-parser). Add the language there first when it lacks them.
 

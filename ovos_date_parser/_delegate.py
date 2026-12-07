@@ -631,11 +631,13 @@ _AR_TO_NEXT_HOUR = {40: " إلا ثلثاً", 45: " إلا ربعاً"}
 
 #: The Arabic day period by the first hour it covers. Unicode CLDR ar
 #: dayPeriods (format, wide): afternoon1 12:00 to 13:00 "ظهرًا", afternoon2
-#: 13:00 to 18:00 "بعد الظهر". Arabic Without Walls, chapter 9, Chart 1: "In
+#: 13:00 to 18:00 "بعد الظهر". The alif comes before the tanween ("ظهراً"), as
+#: in the noon text at 12:00 and in the other period words; chronologia puts
+#: the tanween first. Arabic Without Walls, chapter 9, Chart 1: "In
 #: the morning (approx. 3am until 11:59 am) في الصَّباح/صَباحاً", and "بَعْدَ
 #: الظـُّهْر" from 12:01 pm. Before 03:00 the sources disagree (CLDR night2
 #: "ليلاً", Arabic Without Walls "مساءً" until 2am), so the legacy "صباحاً" stays.
-_AR_PERIODS = ((18, "مساءً"), (13, "بعد الظهر"), (12, "ظهرًا"), (0, "صباحاً"))
+_AR_PERIODS = ((18, "مساءً"), (13, "بعد الظهر"), (12, "ظهراً"), (0, "صباحاً"))
 
 
 def time_ar(dt: datetime, use_24hour: bool, use_ampm: bool) -> str:

@@ -1,5 +1,14 @@
 # Changelog
 
+## [22.0.1a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a3) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a2...22.0.1a3)
+
+**Merged pull requests:**
+
+- test: strict xfails for \#684 past instants and \#804 decimal seconds [\#805](https://github.com/OpenVoiceOS/ovos-date-parser/pull/805) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: Swedish clock comes from \_delegate.py; drop dates\_sv.py [\#803](https://github.com/OpenVoiceOS/ovos-date-parser/pull/803) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a2) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a1...22.0.1a2)
@@ -392,14 +401,6 @@
 ## [0.41.5a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.5a1) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.4a3...0.41.5a1)
-
-**Closed issues:**
-
-- Bosnian dates use the Croatian month names \(ožujak for mart\) [\#695](https://github.com/OpenVoiceOS/ovos-date-parser/issues/695)
-
-**Merged pull requests:**
-
-- fix: write Bosnian dates with the Bosnian month and weekday names [\#697](https://github.com/OpenVoiceOS/ovos-date-parser/pull/697) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.4a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a3) (2026-11-25)
 

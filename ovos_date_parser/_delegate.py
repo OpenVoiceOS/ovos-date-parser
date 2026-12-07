@@ -50,10 +50,6 @@ DELEGATED = {
     "year": _PT | _IT | _NL | _DE | _ES | _FR_NUMBERS,
 }
 
-#: Clock times that keep the legacy text, as (hour, minute), by region.
-#: Dutch: no source rules midnight ("Middernacht" and "twaalf uur").
-_LEGACY_TIMES = dict.fromkeys(_NL, frozenset({(0, 0)}))
-
 #: Swedish minutes of the 12-hour reading that keep the legacy text, by
 #: region. de.wikibooks "Schwedisch: Uhrzeit" oldid 721858 lists only the
 #: 5-minute grid; Språktidningen 2023-09-12 gives "21 minuter över" and "9
@@ -71,6 +67,12 @@ _LEGACY_TEXT = {
     ("da-DK", 0, 0, "time_period"): "midnat",
     ("da-DK", 12, 0, "time_phrase"): "middag",
 }
+
+#: Dutch midnight without a day period: no saved source rules "Middernacht"
+#: or "twaalf uur" for 00:00 (CLDR nl names midnight only with a period), so
+#: the legacy text stays. With a period chronologia writes "middernacht".
+for _region in _NL:
+    _LEGACY_TEXT[(_region, 0, 0, "time_phrase")] = "Middernacht"
 
 #: Swedish midnight and noon: no saved source rules the 12-hour reading of
 #: 00:00 and 12:00 ("middag" is the meal, Wiktionary sv "middag"), so the
@@ -170,17 +172,9 @@ _ALWAYS_NAMES_MONTH = _NL
 
 #: Years whose chronologia text differs from the legacy text by more than a
 #: rule explains. Italian: legacy "mille e sessantasei", chronologia
-#: "millesessantasei". Dutch: legacy "een", "elf een" and
-#: "eenentwintig vijftig", chronologia "één", "elfhonderdeen" and
-#: "tweeduizend honderdvijftig".
+#: "millesessantasei".
 _IT_YEARS = (range(1001, 1100),)
-_NL_YEARS = ((range(1, 2), range(1001, 1002), range(2001, 2002))
-             + tuple(range(c * 100 + 1, c * 100 + 10) for c in range(11, 20))
-             + tuple(range(t * 1000 + 1, t * 1000 + 2) for t in range(3, 10))
-             + tuple(range(t * 1000 + 100, t * 1000 + 1000)
-                     for t in range(2, 10)))
-_LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS,
-                 "nl-NL": _NL_YEARS, "nl-BE": _NL_YEARS}
+_LEGACY_YEARS = {"it-IT": _IT_YEARS, "it-CH": _IT_YEARS}
 
 
 _ALIAS_WRITERS = frozenset({"id", "ms"})
@@ -237,8 +231,6 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 (_region_key(lang), dt.hour, dt.minute, shape))
             if fixed:
                 return fixed
-            if (dt.hour, dt.minute) in _LEGACY_TIMES.get(_region_key(lang), ()):
-                return None
             if (not use_24hour
                     and dt.minute in _LEGACY_MINUTES.get(_region_key(lang), ())):
                 return None

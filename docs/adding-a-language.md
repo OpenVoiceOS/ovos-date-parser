@@ -68,7 +68,7 @@ Phrase files that this package adds on top of chronologia, such as era and calen
 
 Write the clock first, then the date family, then the duration words.
 
-1. Create `ovos_date_parser/dates_<code>.py`. Start from a language that is close to yours: `dates_pt.py`, `dates_es.py` and `dates_eu.py` share a lineage, and so do `dates_en.py`, `dates_nl.py` and `dates_de.py`. Put the sources of every word in the module docstring, as `dates_eu.py` does.
+1. Create `ovos_date_parser/dates_<code>.py`. Start from a language that is close to yours: `dates_pt.py`, `dates_es.py` and `dates_eu.py` share a lineage, and so do `dates_en.py` and `dates_de.py`. Put the sources of every word in the module docstring, as `dates_eu.py` does.
 
 2. Write `nice_time_<code>(dt, speech=True, use_24hour=False, use_ampm=False)`. With `speech=False` it returns the digit clock.
 

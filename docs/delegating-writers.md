@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py
 generated: no
 verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE'}; assert 'de-DE' in _STANDALONE_DATES"
 see: how-it-works.md, writers.md, adding-a-language.md
@@ -42,7 +42,7 @@ delegated shape is the same as the legacy text, character for character.
 | `nice_time(dt, lang)` | `spoken_time(tag, hour, minute, clock="12h", style="phrase")` | `time_phrase` |
 | `nice_time(dt, lang, use_ampm=True)` | `spoken_time(tag, hour, minute, clock="12h", style="phrase", period=True)` | `time_period` |
 | `nice_time(dt, lang, ...)` for a region in `_STANDALONE_TIMES` (Spanish) | the time call above with `standalone=True`: chronologia puts "la" before "una", "las" before the other hours, and no article when the time names the hour after an article ("diez para las doce") | the time shapes |
-| `nice_time(dt, lang, ...)` at a clock time in `_LEGACY_TIMES` (Dutch 00:00) | none | not delegated |
+| `nice_time(dt, lang)` at a clock time in `_LEGACY_TEXT` (Dutch 00:00, Danish, Swedish and others) | none: the fixed text | not delegated |
 | `nice_time(dt, lang, speech=False)` | none: display text | not delegated |
 | `nice_year(dt, lang)` | `spoken_year(tag, dt.year)` | `year` |
 | `nice_year(dt, lang, bc=True)`, or a year outside 1 to 9999 | none | not delegated |
@@ -71,12 +71,12 @@ turned into it.
 | `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy |
 | `time_phrase` (12-hour clock, no day period) | `pt-PT` | legacy | `es-ES`, `es-MX`, `es-AR` | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
 | `time_period` (12-hour clock with a day period) | `pt-PT` | legacy | legacy | legacy | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` |
-| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` (`nice_date`, `nice_date_time`) | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) |
-| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` (`nice_year` only) | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) |
+| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) |
+| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) |
 
-For Spanish, German, Dutch and French, `ovos_date_parser.spoken` stays on the
-legacy path. It refuses Spanish, German and French, and its Dutch year says
-"een" where chronologia says "één" ("tweeduizend een").
+For Spanish, German and French, `ovos_date_parser.spoken` stays on the
+legacy path. It refuses them. For Dutch, `ovos_date_parser.spoken` routes the
+date, the time and the year to chronologia.
 
 For Italian, `ovos_date_parser.spoken`, `nice_date`, `nice_year` and the date
 part of `nice_date_time` route to chronologia. `nice_time` and the time part of
@@ -201,16 +201,17 @@ chronologia. These rules set the text:
 
 These shapes stay legacy:
 
-- 00:00, by the table `_LEGACY_TIMES`. On the 12-hour clock legacy says
-  "Middernacht", chronologia "twaalf uur". No source rules midnight.
-- The years 1101 to 1109, 1201 to 1209 and so on to 1901 to 1909 (legacy "elf
-  een", chronologia "elfhonderdeen"), and 2100 to 2999 and each later
-  thousand from x100 to x999 (legacy "eenentwintig vijftig", chronologia
-  "tweeduizend honderdvijftig"). The years 1, 1001, 2001, 3001, 4001 and so on
-  to 9001: legacy "een", chronologia "één". A date in these years keeps the legacy
-  text, with the comma.
-- `ovos_date_parser.spoken`, a BC year and the words "vandaag", "morgen" and
-  "gisteren".
+- 00:00 on the 12-hour clock without a day period, by the table
+  `_LEGACY_TEXT`. Legacy says "Middernacht", chronologia "twaalf uur". No
+  source rules midnight without a period. With a day period the text is
+  chronologia's "middernacht" (CLDR nl dayPeriods).
+- A BC year and the words "vandaag", "morgen" and "gisteren".
+
+The years 1101 to 1109 and the like, 2100 to 2999 and the like, and the years
+1, 1001, 2001 and so on answer from chronologia: "elfhonderdeen" (e-ANS
+7.1.1.1.2, "negentienhonderddrie"), "tweeduizend honderdvijftig" (Taaladvies,
+"Uitspraak 2020": the cardinal reading outside the hundreds) and "tweeduizend
+één" (Onze Taal, "Hoe spreek je het jaartal 2026 uit?").
 
 ## French
 

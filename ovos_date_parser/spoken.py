@@ -17,9 +17,6 @@ from ovos_date_parser._delegate import chronologia_tag
 from ovos_date_parser.common import primary_language
 
 from ovos_date_parser.dates_it import spoken_time_it
-from ovos_date_parser.dates_nl import (
-    spoken_date_nl, spoken_time_nl, spoken_year_nl
-)
 from ovos_date_parser.dates_pt import nice_time_pt, portuguese_variant
 
 
@@ -63,6 +60,20 @@ def _time_it(lang, hour, minute, second, clock, style, period):
     try:
         return _chronologia_spoken.spoken_time(
             chronologia_tag("time_clock", lang), hour, minute, second,
+            clock=clock, style=style, period=period)
+    except _chronologia_spoken.UnsupportedForm:
+        return None
+
+
+def _time_nl(lang, hour, minute, second, clock, style, period):
+    """The nl reading of a clock time, or None for a form with no reading.
+    No source gives the nouns "uur" and "minuut" for a clock time, and
+    chronologia answers the units style at 00:00 with a period."""
+    if style == "units":
+        return None
+    try:
+        return _chronologia_spoken.spoken_time(
+            chronologia_tag("time_phrase", lang), hour, minute, second,
             clock=clock, style=style, period=period)
     except _chronologia_spoken.UnsupportedForm:
         return None
@@ -139,7 +150,9 @@ def spoken_date(lang: str, *, day: Optional[int] = None,
             weekday=weekday)
     if primary_language(lang) == "nl":
         _refuse_unmarked(lang, "date", case=case, declension=declension)
-        return spoken_date_nl(day, month, year, weekday)
+        return _chronologia_spoken.spoken_date(
+            chronologia_tag("date", lang), day=day, month=month, year=year,
+            weekday=weekday)
     raise UnsupportedForm(lang, "date", "this language")
 
 
@@ -187,8 +200,7 @@ def spoken_time(lang: str, hour: int, minute: int = 0,
         return reading
     if primary_language(lang) == "nl":
         _refuse_unmarked(lang, "time", case=case)
-        reading = spoken_time_nl(hour, minute, second, clock=clock,
-                                 style=style, period=period)
+        reading = _time_nl(lang, hour, minute, second, clock, style, period)
         if reading is None:
             detail = f"the {style} style on the {clock} clock"
             raise UnsupportedForm(lang, "time", detail if second is None
@@ -221,5 +233,6 @@ def spoken_year(lang: str, year: int, *, ordinal: bool = False,
         if ordinal:
             raise UnsupportedForm(lang, "year", "an ordinal year")
         _refuse_unmarked(lang, "year", case=case, declension=declension)
-        return spoken_year_nl(year)
+        return _chronologia_spoken.spoken_year(chronologia_tag("year", lang),
+                                               year)
     raise UnsupportedForm(lang, "year", "this language")

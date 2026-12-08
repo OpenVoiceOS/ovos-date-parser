@@ -36,7 +36,8 @@ class TestUkrainianResourceSpelling(unittest.TestCase):
                          "дві тисячі шістнадцять")
 
     def test_nice_year_every_year(self):
-        # A year reads "тисяча", the cardinal reads "одна тисяча".
+        # Pins the current nice_year output («тисяча …»), which this
+        # change leaves as it is; pronounce_number writes «одна тисяча …».
         wrong = [year for year in range(1, 10000)
                  if nice_year(datetime(year, 1, 1), "uk")
                  != pronounce_number(year, lang="uk").removeprefix("одна ")]

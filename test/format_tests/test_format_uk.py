@@ -158,7 +158,7 @@ class TestNiceDateFormat(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                5, 30, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, use_ampm=True),
-                         "половина після п'ятої години")
+                         "половина після пʼятої години")
 
         dt = datetime.datetime(2017, 1, 31,
                                1, 45, 00, tzinfo=default_timezone())
@@ -254,10 +254,10 @@ class TestNiceDateFormat(unittest.TestCase):
                          "одна година двадцять три хвилини двадцять секунд")
         #self.assertEqual(nice_duration(5000, "uk", speech=False), "1:23:20")
         self.assertEqual(nice_duration(50000, "uk"),
-                         "тринадцять годин п'ятдесят три хвилини двадцять секунд")
+                         "тринадцять годин пʼятдесят три хвилини двадцять секунд")
         #self.assertEqual(nice_duration(50000, "uk", speech=False), "13:53:20")
         self.assertEqual(nice_duration(500000, "uk"),
-                         "п'ять днів вісімнадцять годин п'ятдесят три хвилини двадцять секунд")  # nopep8
+                         "пʼять днів вісімнадцять годин пʼятдесят три хвилини двадцять секунд")  # nopep8
         #self.assertEqual(nice_duration(500000, "uk", speech=False), "5d 18:53:20")
         #self.assertEqual(nice_duration(datetime.timedelta(seconds=500000), "uk",
         #                               speech=False),

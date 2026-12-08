@@ -36,21 +36,26 @@ class TestUkrainianResourceSpelling(unittest.TestCase):
                          "дві тисячі шістнадцять")
 
     def test_nice_year_every_year(self):
+        # Pins the current nice_year output («тисяча …»), which this
+        # change leaves as it is; pronounce_number writes «одна тисяча …».
         wrong = [year for year in range(1, 10000)
                  if nice_year(datetime(year, 1, 1), "uk")
-                 != pronounce_number(year, lang="uk")]
+                 != pronounce_number(year, lang="uk").removeprefix("одна ")]
         self.assertEqual(wrong, [])
 
+    def test_nice_year_one_thousand(self):
+        self.assertEqual(nice_year(datetime(1000, 1, 1), "uk"), "тисяча")
+
     def test_nice_year_hundreds(self):
-        for year, spoken in ((500, "п'ятсот"),
+        for year, spoken in ((500, "пʼятсот"),
                              (1600, "тисяча шістсот"),
-                             (3950, "три тисячі дев'ятсот п'ятдесят")):
+                             (3950, "три тисячі девʼятсот пʼятдесят")):
             with self.subTest(year=year):
                 self.assertEqual(nice_year(datetime(year, 1, 1), "uk"), spoken)
 
     def test_nice_date_1916(self):
         self.assertEqual(nice_date(datetime(1916, 3, 16), "uk"),
-                         "четвер, шістнадцяте березня, тисяча дев'ятсот шістнадцять")
+                         "четвер, шістнадцяте березня, тисяча девʼятсот шістнадцять")
 
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ class TestNiceTime(unittest.TestCase):
     def test_default_variant_is_digital(self):
         dt = ANCHOR.replace(hour=8, minute=30)
         self.assertEqual(nice_time_bg(dt, use_24hour=False),
-                         "осем и тридесет")
+                         "осем и трийсет")
 
 
 class TestNiceDateFamily(unittest.TestCase):
@@ -68,6 +68,14 @@ class TestNiceDateFamily(unittest.TestCase):
         self.assertEqual(nice_month(ANCHOR, "bg").lower(), "юни")
         self.assertTrue(nice_weekday(ANCHOR, "bg").strip())
         self.assertTrue(nice_duration(163, "bg").strip())
+
+    def test_day_ordinals_use_short_forms(self):
+        self.assertEqual(nice_date(datetime(2025, 3, 21), "bg"),
+                         "петък, двайсет и първи март 2025")
+        self.assertEqual(nice_date(datetime(2011, 1, 30), "bg"),
+                         "неделя, трийсети януари 2011")
+        self.assertEqual(nice_date(datetime(2017, 6, 11), "bg"),
+                         "неделя, единайсети юни 2017")
 
 
 class TestBoundaryEdges(unittest.TestCase):

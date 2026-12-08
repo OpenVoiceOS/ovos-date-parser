@@ -12,6 +12,9 @@ ISSUE = "#804: the seconds count reaches the number writer as a float"
 @pytest.mark.parametrize("lang,seconds,expected", [
     ("it", 60, "sessanta secondi"),
     ("fr", 60, "soixante secondes"),
+    ("pt", 60, "sessenta segundos"),
+    ("es", 60, "sesenta segundos"),
+    ("ca", 60, "seixanta segons"),
 ])
 def test_whole_seconds(lang, seconds, expected):
     assert nice_relative_time(REF + timedelta(seconds=seconds), REF, lang) == expected
@@ -19,10 +22,7 @@ def test_whole_seconds(lang, seconds, expected):
 
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason=ISSUE)
 @pytest.mark.parametrize("lang,seconds,expected", [
-    ("pt", 60, "sessenta segundos"),
-    ("es", 60, "sesenta segundos"),
     ("gl", 60, "sesenta segundos"),
-    ("ca", 60, "seixanta segons"),
 ])
 def test_whole_seconds_without_a_decimal(lang, seconds, expected):
     assert nice_relative_time(REF + timedelta(seconds=seconds), REF, lang) == expected

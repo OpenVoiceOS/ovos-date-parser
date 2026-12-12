@@ -24,6 +24,11 @@ from ovos_date_parser import (
 )
 
 
+def _unhyphen(text):
+    """Compounds 21-99 may be spelled "twenty three" or "twenty-three"."""
+    return text.replace("-", " ")
+
+
 class TestNiceDateFormat(unittest.TestCase):
 
     def test_convert_times(self):
@@ -152,13 +157,13 @@ class TestNiceDateFormat(unittest.TestCase):
         self.assertEqual(nice_duration(1, "en", speech=False), "0:01")
         self.assertEqual(nice_duration(61, "en"), "one minute one second")
         self.assertEqual(nice_duration(61, "en", speech=False), "1:01")
-        self.assertEqual(nice_duration(5000, "en"),
+        self.assertEqual(_unhyphen(nice_duration(5000, "en")),
                          "one hour twenty three minutes twenty seconds")
         self.assertEqual(nice_duration(5000, "en", speech=False), "1:23:20")
-        self.assertEqual(nice_duration(50000, "en"),
+        self.assertEqual(_unhyphen(nice_duration(50000, "en")),
                          "thirteen hours fifty three minutes twenty seconds")
         self.assertEqual(nice_duration(50000, "en", speech=False), "13:53:20")
-        self.assertEqual(nice_duration(500000, "en"),
+        self.assertEqual(_unhyphen(nice_duration(500000, "en")),
                          "five days eighteen hours fifty three minutes twenty seconds")  # nopep8
         self.assertEqual(nice_duration(500000, "en", speech=False), "5d 18:53:20")
         self.assertEqual(nice_duration(datetime.timedelta(seconds=500000), "en",

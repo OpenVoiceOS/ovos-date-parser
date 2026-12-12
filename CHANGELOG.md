@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.1a9](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a9) (2026-12-12)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a8...22.0.1a9)
+
+**Merged pull requests:**
+
+- test: accept hyphenated compounds 21-99 in en nice\_duration [\#818](https://github.com/OpenVoiceOS/ovos-date-parser/pull/818) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.1a8](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a8) (2026-12-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a7...22.0.1a8)
@@ -393,10 +401,6 @@
 ## [0.41.6a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a3) (2026-11-28)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a2...0.41.6a3)
-
-**Merged pull requests:**
-
-- test: match chronologia 0.48.6a1 [\#712](https://github.com/OpenVoiceOS/ovos-date-parser/pull/712) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.6a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a2) (2026-11-26)
 

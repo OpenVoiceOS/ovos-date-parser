@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.1a8](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a8) (2026-12-12)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a7...22.0.1a8)
+
+**Merged pull requests:**
+
+- test: drop the chronologia\#1033 xfails that 0.62.8a1 fixed [\#819](https://github.com/OpenVoiceOS/ovos-date-parser/pull/819) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.1a7](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a7) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a6...22.0.1a7)
@@ -393,10 +401,6 @@
 ## [0.41.6a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a2) (2026-11-26)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a1...0.41.6a2)
-
-**Merged pull requests:**
-
-- test: es "a las 9, esta noche" reads 21:00 with chronologia 0.43.19a1 [\#709](https://github.com/OpenVoiceOS/ovos-date-parser/pull/709) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.6a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a1) (2026-11-25)
 

@@ -54,7 +54,7 @@ class TestNiceDateFamilyFi(unittest.TestCase):
 
     def test_year_is_cardinal(self):
         self.assertEqual(nice_year(datetime(1984, 1, 1), "fi"),
-                         "tuhatyhdeksänsataakahdeksankymmentäneljä")
+                         "tuhat yhdeksänsataakahdeksankymmentäneljä")
 
     def test_year_bc(self):
         self.assertTrue(nice_year(datetime(44, 1, 1), "fi", bc=True)

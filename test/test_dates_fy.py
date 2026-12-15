@@ -74,7 +74,7 @@ class TestFrisianAnchors(unittest.TestCase):
     def test_date_order_is_germanic(self):
         # day month year
         self.assertEqual(nice_date(datetime(2018, 6, 5), "fy", include_weekday=False),
-                         "fiif Juny twatûzenachttjin")
+                         "fiif Juny twatûzen achttjin")
 
     def test_datetime_uses_om(self):
         self.assertIn(" om ", nice_date_time(REF, "fy"))

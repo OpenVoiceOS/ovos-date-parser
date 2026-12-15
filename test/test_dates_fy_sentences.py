@@ -57,15 +57,14 @@ class TestFrisianDateSentences(unittest.TestCase):
     def test_full_date_germanic_order(self):
         sentence = f"De gearkomste is op {nice_date(WEEK['Tiisdei'], 'fy')}."
         self.assertEqual(
-            sentence.replace("tûzen ", "tûzen"),  # onp 17+ spaces after "tûzen"
-            "De gearkomste is op Tiisdei fiif Juny twatûzenachttjin.")
+            sentence,
+            "De gearkomste is op Tiisdei fiif Juny twatûzen achttjin.")
 
     def test_date_without_weekday(self):
         dt = datetime(2019, 1, 1)
         sentence = f"Hy is berne op {nice_date(dt, 'fy', include_weekday=False)}."
         # nice_date capitalizes the month name
-        self.assertEqual(sentence.replace("tûzen ", "tûzen"),  # onp 17+ spaces after "tûzen"
-                         "Hy is berne op ien Jannewaris twatûzennjoggentjin.")
+        self.assertEqual(sentence, "Hy is berne op ien Jannewaris twatûzen njoggentjin.")
 
     def test_every_month_in_sentence(self):
         for name, m in MONTHS.items():
@@ -143,8 +142,8 @@ class TestFrisianDateTimeSentences(unittest.TestCase):
         dt = datetime(2018, 6, 5, 16, 30)
         sentence = f"Set in wekker foar {nice_date_time(dt, 'fy')}."
         self.assertEqual(
-            sentence.replace("tûzen ", "tûzen"),  # onp 17+ spaces after "tûzen"
-            "Set in wekker foar Tiisdei fiif Juny twatûzenachttjin om healwei fiven.")
+            sentence,
+            "Set in wekker foar Tiisdei fiif Juny twatûzen achttjin om healwei fiven.")
 
 
 class TestFrisianEdgeCasesInContext(unittest.TestCase):

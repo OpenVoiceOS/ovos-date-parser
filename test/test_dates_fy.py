@@ -73,7 +73,9 @@ class TestFrisianAnchors(unittest.TestCase):
 
     def test_date_order_is_germanic(self):
         # day month year
-        self.assertEqual(nice_date(datetime(2018, 6, 5), "fy", include_weekday=False),
+        # ovos-number-parser 17+ writes a space after "tûzen"; older ones do not
+        self.assertEqual(nice_date(datetime(2018, 6, 5), "fy",
+                                   include_weekday=False).replace("tûzen ", "tûzen"),
                          "fiif Juny twatûzenachttjin")
 
     def test_datetime_uses_om(self):

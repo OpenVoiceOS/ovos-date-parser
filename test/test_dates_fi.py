@@ -53,8 +53,10 @@ class TestNiceDateFamilyFi(unittest.TestCase):
         self.assertEqual(nice_month(ANCHOR, "fi"), "Tammikuu")
 
     def test_year_is_cardinal(self):
-        self.assertEqual(nice_year(datetime(1984, 1, 1), "fi"),
-                         "tuhatyhdeksänsataakahdeksankymmentäneljä")
+        # ovos-number-parser 17+ writes a space after "tuhat"; older ones do not
+        self.assertIn(nice_year(datetime(1984, 1, 1), "fi"),
+                      ("tuhatyhdeksänsataakahdeksankymmentäneljä",
+                       "tuhat yhdeksänsataakahdeksankymmentäneljä"))
 
     def test_year_bc(self):
         self.assertTrue(nice_year(datetime(44, 1, 1), "fi", bc=True)

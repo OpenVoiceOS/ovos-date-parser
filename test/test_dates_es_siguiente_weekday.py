@@ -293,7 +293,6 @@ class TestMorningAfterAnArticleOrAQuantifier(unittest.TestCase):
         self.assertEqual(_dt("la mañana del lunes"),
                          datetime(2026, 10, 19, 9))
 
-    @pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1033")
     def test_temprano_leaves_no_remainder(self):
         self.assertEqual(
             extract_datetime("mañana temprano", lang="es-ES",
@@ -353,20 +352,28 @@ def test_a_part_of_the_day_with_a_clock_or_a_day(text, expected):
     assert _dt(text) == expected
 
 
+_TEMPRANO_1033 = _xfail("https://github.com/TigreGotico/chronologia/issues/1033")
+
+
 @pytest.mark.parametrize("text,expected", [
-    pytest.param(text, expected, marks=_xfail("https://github.com/TigreGotico/chronologia/issues/1033"))
-    for text, expected in (
-        ("mañana temprano", datetime(2026, 10, 18, 9)),
-        ("mañana muy temprano", datetime(2026, 10, 18, 9)),
-        ("el lunes temprano", datetime(2026, 10, 19, 9)),
-        ("hoy temprano", datetime(2026, 10, 17, 9)),
-        ("pasado mañana temprano", datetime(2026, 10, 19, 9)),
-        ("temprano el lunes", datetime(2026, 10, 19, 9)),
-        ("mañana bien temprano", datetime(2026, 10, 18, 9)),
-        ("mañana tan temprano", datetime(2026, 10, 18, 9)),
-        ("mañana más temprano", datetime(2026, 10, 18, 9)),
-        ("el lunes bien temprano", datetime(2026, 10, 19, 9)),
-        ("hoy muy temprano", datetime(2026, 10, 17, 9)))])
+    ("mañana temprano", datetime(2026, 10, 18, 9)),
+    ("el lunes temprano", datetime(2026, 10, 19, 9)),
+    ("hoy temprano", datetime(2026, 10, 17, 9)),
+    ("pasado mañana temprano", datetime(2026, 10, 19, 9)),
+    pytest.param("mañana muy temprano", datetime(2026, 10, 18, 9),
+                 marks=_TEMPRANO_1033),
+    pytest.param("temprano el lunes", datetime(2026, 10, 19, 9),
+                 marks=_TEMPRANO_1033),
+    pytest.param("mañana bien temprano", datetime(2026, 10, 18, 9),
+                 marks=_TEMPRANO_1033),
+    pytest.param("mañana tan temprano", datetime(2026, 10, 18, 9),
+                 marks=_TEMPRANO_1033),
+    pytest.param("mañana más temprano", datetime(2026, 10, 18, 9),
+                 marks=_TEMPRANO_1033),
+    pytest.param("el lunes bien temprano", datetime(2026, 10, 19, 9),
+                 marks=_TEMPRANO_1033),
+    pytest.param("hoy muy temprano", datetime(2026, 10, 17, 9),
+                 marks=_TEMPRANO_1033)])
 def test_temprano_beside_a_day_word_is_the_morning(text, expected):
     """"temprano" beside a day word is the morning of that day, at the
     middle of the CLDR es band 06:00-12:00."""

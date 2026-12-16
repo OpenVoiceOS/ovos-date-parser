@@ -2,14 +2,14 @@
 
 <!-- agent-hint
 covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_ro_delegated.py, test/test_oc_delegated.py, test/test_pl_delegated.py, test/test_ru_delegated.py, test/test_ar_delegated.py
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_ro_delegated.py, test/test_oc_delegated.py, test/test_pl_delegated.py, test/test_ru_delegated.py, test/test_ar_delegated.py, test/test_uk_delegated.py
 generated: no
 verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE', 'sv-SE', 'sv-FI', 'gl-ES', 'ast-ES', 'an-ES', 'ro-RO', 'ro-MD', 'oc-FR', 'pl-PL'}; assert 'de-DE' in _STANDALONE_DATES"
 see: how-it-works.md, writers.md, adding-a-language.md
 -->
 
 Portuguese, Italian, Spanish, German, Dutch, French, Galician, Asturian,
-Aragonese, Romanian, Occitan, Polish, Russian and Arabic write through
+Aragonese, Romanian, Occitan, Polish, Russian, Ukrainian and Arabic write through
 `chronologia.spoken` where its text equals the legacy text, or where a cited
 rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
 holds the mapping. The legacy writers of the other languages stay as the answer for every shape that chronologia does not write the
@@ -598,6 +598,42 @@ These shapes keep the legacy text:
   `duration_feminine_units` and `duration_rounding` of
   `res/ru/date_words.json`: "одна минута", "две секунды", "двадцать один
   день".
+- `speech=False` reads `res/display_time.json`.
+
+## Ukrainian
+
+A tag of the language `uk` reads as `uk-UA`. These rules set the text:
+
+- The hour is the feminine ordinal and the minutes are the cardinal, on the
+  12-hour and the 24-hour clock: "сьома п'ятнадцять", "сьома тридцять",
+  "сьома сорок п'ять", "дев'ятнадцята тридцять", "двадцять перша сорок".
+  Batiuk, "Уживання числівників для позначення часу і дат" (zno.if.ua, citing
+  СУМ-20 and Правопис): "Офіційний — як на електронному табло: годину
+  називаємо порядковим числівником, хвилини — кількісним (сьома сорок
+  п'ять)"; "У розкладах, на квитках і в оголошеннях години лічимо від 0 до
+  24: о сімнадцятій тридцять".
+- A whole hour takes "година", and the minutes 1 to 9 take the noun of the
+  minutes: "сьома година", "сьома година п'ять хвилин". The same page: "7:00
+  офіційно так само: сьома година", "7:05 офіційно: сьома година п'ять
+  хвилин".
+- The minutes take the feminine: "двадцять одна", "двадцять дві". The page
+  quotes "двадцять одна хвилина".
+- The day period follows the clock: "перша двадцять дві дня", "сьома
+  тридцять ранку". The bounds are CLDR uk: "ночі" before 4, "ранку" before
+  12, "дня" before 18, "вечора" after.
+- The apostrophe is U+0027, as in ovos-number-parser.
+
+These shapes keep the legacy text:
+
+- The whole hours 0 and 12 of the 12-hour clock: "опівночі" and "опівдні".
+  "дванадцята година" does not tell them apart.
+- The hour 0 of the 24-hour clock: "нуль нуль рівно", "нуль нуль двадцять
+  один". The page gives no reading of it.
+- The date and the year: `res/uk/date_time.json`.
+- `nice_duration` reads `duration_plural_rule`, `duration_plural_forms`,
+  `duration_feminine_units` and `duration_rounding` of
+  `res/uk/date_words.json`: "одна хвилина", "дві години", "два дні",
+  "двадцять один день". CLDR uk gives "{0} дні" for 2 to 4 days.
 - `speech=False` reads `res/display_time.json`.
 
 ## Arabic

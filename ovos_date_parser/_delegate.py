@@ -42,6 +42,7 @@ _AST = frozenset({"ast-ES"})
 _OC = frozenset({"oc-FR"})
 _PL = frozenset({"pl-PL"})
 _RU = frozenset({"ru-RU"})
+_UK = frozenset({"uk-UA"})
 _EU = frozenset({"eu-ES"})
 _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
                  "en-ZA"})
@@ -49,11 +50,11 @@ _EN = frozenset({"en-US", "en-GB", "en-AU", "en-IN", "en-CA", "en-IE", "en-NZ",
 _FR_NUMBERS = _FR - {"fr-CH"}
 _TIMES = _FR | _DE | _NL | _ES | _DA | _NB | _NN | _EN | _ID | _MS | _SV | _TR | _IT
 DELEGATED = {
-    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS,
-    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS,
+    "time_24h": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS | _UK,
+    "time_24h_hour": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS | _UK,
     "time_clock": _PT | _IT,
-    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS,
-    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS,
+    "time_phrase": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS | _UK,
+    "time_period": _PT | _TIMES | _KAB | _GL | _AST | _AN | _OC | _RO | _PL | _RU | _CS | _UK,
     "date": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _GL | _AST | _AN
              | _OC | _RO | _EU),
     "year": (_PT | _IT | _NL | _DE | _ES | _FR_NUMBERS | _SV | _GL | _AST
@@ -920,6 +921,36 @@ def _russian_clock(lang: str, dt: datetime, use_24hour: bool,
         return legacy_time_ru(dt, use_24hour, use_ampm)
 
 
+#: The Ukrainian clock. Batiuk, "Уживання числівників для позначення часу і
+#: дат" (zno.if.ua, citing СУМ-20 and Правопис): the official reading names
+#: the hour with the feminine ordinal and the minutes with the cardinal
+#: ("сьома п'ятнадцять", "дев'ятнадцята тридцять", "сьома година п'ять
+#: хвилин"), on the 12-hour and the 24-hour clock alike; "без чверті сім" is
+#: called an error. chronologia writes this. The two adverbs "опівночі" and
+#: "опівдні" keep the whole hours 0 and 12 of the 12-hour clock, which
+#: "дванадцята година" cannot tell apart without a day period. The page gives
+#: no reading of the hour 0 on the 24-hour clock, so it keeps the legacy
+#: digits ("нуль нуль двадцять один").
+_UK_MIDNIGHT_NOON = {0: "опівночі", 12: "опівдні"}
+
+
+def _ukrainian_clock(lang: str, dt: datetime, use_24hour: bool,
+                     use_ampm: bool) -> str:
+    if not use_24hour and not dt.minute and dt.hour in _UK_MIDNIGHT_NOON:
+        return _UK_MIDNIGHT_NOON[dt.hour]
+    if use_24hour and dt.hour == 0:
+        zero = pronounce_number(0, lang="uk")
+        if not dt.minute:
+            return f"{zero} {zero} рівно"
+        minute = pronounce_number(dt.minute, lang="uk")
+        return f"{zero} {zero} {zero + ' ' if dt.minute < 10 else ''}{minute}"
+    text = spoken.spoken_time(lang, dt.hour, dt.minute,
+                              clock="24h" if use_24hour else "12h",
+                              period=use_ampm and not use_24hour)
+    # ovos-number-parser spells the apostrophe U+0027, chronologia U+02BC
+    return text.replace("\u02bc", "'")
+
+
 #: Arabic minutes that chronologia reads, on the 12-hour clock: the whole
 #: hour, the fractions and the minutes to the next hour. Arabic Without
 #: Walls, chapter 9, Chart 2: "6:35 ... السابعة إلا خمس وعشرين دقيقة", "6:50
@@ -1170,6 +1201,8 @@ def delegated_writer(shape: str, lang: str, dt: datetime, *,
                 return _polish_clock(lang, dt, use_24hour)
             if region in _RU:
                 return _russian_clock(lang, dt, use_24hour, use_ampm)
+            if region in _UK:
+                return _ukrainian_clock(lang, dt, use_24hour, use_ampm)
             if region in _RO and not use_24hour:
                 return _romanian_clock(lang, dt, use_ampm)
             if use_24hour:

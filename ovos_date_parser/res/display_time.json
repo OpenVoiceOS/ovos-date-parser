@@ -36,5 +36,6 @@
   "sk": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "sl": {"pad_hour": false, "am": "AM", "pm": "PM"},
   "sv": {"pad_hour": true, "am": "AM", "pm": "PM"},
-  "tr": {"pad_hour": true, "am": "AM", "pm": "PM"}
+  "tr": {"pad_hour": true, "am": "AM", "pm": "PM"},
+  "uk": {"pad_hour": false, "suffix": "", "periods_on_24h": false, "periods": [[0, "ночі"], [4, "ранку"], [12, "дня"], [18, "вечора"]]}
 }

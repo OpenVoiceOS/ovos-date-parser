@@ -63,7 +63,7 @@ Bosnian has data only, and its clock follows the Croatian writer.
 | `sl` | Slovenian | `dates_sl.py` | `date_time.json`, `date_words.json` | `nice_time_sl` |
 | `sv` | Swedish | none | `date_time.json`, `date_words.json` | none |
 | `tr` | Turkish | none | `date_time.json`, `date_words.json` | none |
-| `uk` | Ukrainian | `dates_uk.py` | `date_time.json`, `date_words.json` | `nice_duration_uk`, `nice_time_uk` |
+| `uk` | Ukrainian | none | `date_time.json`, `date_words.json` | none |
 
 [how-it-works.md](how-it-works.md#which-code-writes-each-language) has a plot of
 which language implements which function.
@@ -72,8 +72,8 @@ which language implements which function.
 
 A function of a language module takes no language code. `nice_time_<code>(dt,
 speech=True, use_24hour=False, use_ampm=False)` writes a time. The writers for
-bg, hr and sk add `variant`. The defaults of `use_24hour` are `True` for bg,
-sk and uk.
+bg, hr and sk add `variant`. The defaults of `use_24hour` are `True` for bg
+and sk.
 
 ```python
 >>> from datetime import datetime
@@ -94,7 +94,7 @@ bc=False)`. The three languages with the full family are el, fy and he.
 
 The year writers of et and fi take the place of the shared year
 writer. The duration writers `nice_duration_<code>(duration, speech=True)` exist
-for az and uk, because their numerals decline.
+for az, because its numerals decline.
 
 ```python
 >>> from ovos_date_parser import nice_duration

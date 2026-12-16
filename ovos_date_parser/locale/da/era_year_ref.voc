@@ -1,0 +1,6 @@
+# "i året 12000" / "i år 44 f.Kr." / "året 12000". The scanner only
+# claims the bare-year form outside the datetime range, so "i år 2024"
+# still falls through to the ordinary parser.
+i året
+i år
+året

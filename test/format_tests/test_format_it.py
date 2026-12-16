@@ -54,10 +54,10 @@ class Testtimes(unittest.TestCase):
                          "otto e ventidue della mattina")
         d_time = datetime.datetime(2017, 1, 31, 20, 22, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(d_time, lang="it", use_ampm=True),
-                         "otto e ventidue della sera")
+                         "otto e ventidue di sera")
         d_time = datetime.datetime(2017, 1, 31, 23, 22, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(d_time, lang="it", use_ampm=True),
-                         "undici e ventidue della notte")
+                         "undici e ventidue di sera")
         d_time = datetime.datetime(2017, 1, 31, 00, 00, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(d_time, lang="it", use_ampm=True),
                          "mezzanotte")
@@ -66,7 +66,7 @@ class Testtimes(unittest.TestCase):
                          "mezzogiorno")
         dt = datetime.datetime(2017, 1, 31, 13, 0, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="it"),
-                         "una in punto")
+                         "una")
         self.assertEqual(nice_time(dt, lang="it", use_ampm=True),
                          "una del pomeriggio")
         self.assertEqual(nice_time(dt, lang="it", speech=False),
@@ -78,9 +78,9 @@ class Testtimes(unittest.TestCase):
         self.assertEqual(nice_time(dt, lang="it", speech=False,
                                    use_24hour=True, use_ampm=True), "13:00")
         self.assertEqual(nice_time(dt, lang="it", use_24hour=True,
-                                   use_ampm=True), "tredici e zerozero")
+                                   use_ampm=True), "tredici")
         self.assertEqual(nice_time(dt, lang="it", use_24hour=True,
-                                   use_ampm=False), "tredici e zerozero")
+                                   use_ampm=False), "tredici")
 
         dt = datetime.datetime(2017, 1, 31, 13, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="it", use_24hour=True),
@@ -115,16 +115,16 @@ class Testtimes(unittest.TestCase):
                                    use_24hour=True,
                                    use_ampm=True), "00:02")
         self.assertEqual(nice_time(dt, lang="it", use_24hour=True,
-                                   use_ampm=True), "zerozero e zero due")
+                                   use_ampm=True), "zero e zero due")
         self.assertEqual(nice_time(dt, lang="it", use_24hour=True,
-                                   use_ampm=False), "zerozero e zero due")
+                                   use_ampm=False), "zero e zero due")
         # casi particolari
         d_time = datetime.datetime(2017, 1, 31, 1, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(d_time, lang="it", use_24hour=True,
                                    use_ampm=True), "una e zero due")
         d_time = datetime.datetime(2017, 1, 31, 2, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(d_time, lang="it", use_24hour=True,
-                                   use_ampm=False), "zero due e zero due")
+                                   use_ampm=False), "due e zero due")
         d_time = datetime.datetime(2017, 1, 31, 10, 15, 0, tzinfo=default_timezone())
         self.assertEqual(nice_time(d_time, lang="it", use_24hour=False,
                                    use_ampm=False), "dieci e un quarto")

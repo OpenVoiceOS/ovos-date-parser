@@ -55,7 +55,8 @@ dependencies = [
     # 0.60.1a1 writes the German year in the numtag year form and the
     # Spanish article of a standalone time.
     # 0.62.8a1 keeps the morning band of "mañana temprano".
-    "chronologia>=0.62.8a1",
+    # 0.63.0a1 has the Ukrainian clock the uk routing relies on.
+    "chronologia>=0.63.0a1",
 ]
 dynamic = ["version"]
 

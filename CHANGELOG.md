@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.1a10](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a10) (2026-12-16)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a9...22.0.1a10)
+
+**Merged pull requests:**
+
+- refactor: Ukrainian clock and durations come from chronologia; drop dates\_uk.py [\#822](https://github.com/OpenVoiceOS/ovos-date-parser/pull/822) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.1a9](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a9) (2026-12-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a8...22.0.1a9)
@@ -393,10 +401,6 @@
 ## [0.41.6a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a4) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a3...0.41.6a4)
-
-**Merged pull requests:**
-
-- test: remove xfail markers that pass on the current chronologia; raise the floor [\#714](https://github.com/OpenVoiceOS/ovos-date-parser/pull/714) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.6a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a3) (2026-11-28)
 

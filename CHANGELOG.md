@@ -388,7 +388,6 @@
 **Merged pull requests:**
 
 - test: unmark three rows chronologia 0.55.13a1 reads [\#720](https://github.com/OpenVoiceOS/ovos-date-parser/pull/720) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: route bn and mwr to chronologia [\#715](https://github.com/OpenVoiceOS/ovos-date-parser/pull/715) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.7a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.7a1) (2026-12-02)
 

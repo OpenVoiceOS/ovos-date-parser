@@ -167,6 +167,11 @@ def test_a_lone_hour_before_a_comma_takes_the_next_twelve_hour_reading():
                                               "tak"]
 
 
+def test_a_length_after_jornada_is_not_an_hour():
+    assert read("es-es", "mañana jornada de 8h, gracias")[0] == \
+        datetime(2026, 1, 6)
+
+
 class TestCountBeforeComma(unittest.TestCase):
     """A count before a comma is not an hour."""
 
@@ -180,7 +185,6 @@ class TestCountBeforeComma(unittest.TestCase):
          datetime(2026, 1, 9)),
         ("es-es", "mañana compra 3, por favor", datetime(2026, 1, 6)),
         ("es-es", "mañana trabajo 8h, gracias", datetime(2026, 1, 6)),
-        ("es-es", "mañana jornada de 8h, gracias", datetime(2026, 1, 6)),
         ("gl-es", "mañá traballo 8h, grazas", datetime(2026, 1, 6)),
         ("ca-es", "demà treballo 8h, gràcies", datetime(2026, 1, 6)),
         ("es-es", "mañana cambia a la 2, gracias", datetime(2026, 1, 6)),
@@ -351,7 +355,7 @@ class TestOneNowForBothReadings(unittest.TestCase):
         clock = (datetime(2026, 1, 5, 6, minute) for minute in itertools.count())
         anchors = []
 
-        def fallback(text, lang, anchor, default_time):
+        def fallback(text, lang, anchor):
             anchors.append(anchor)
 
         with mock.patch.object(_odp, "CHRONOLOGIA_LOCALES", frozenset()), \
@@ -364,7 +368,7 @@ class TestOneNowForBothReadings(unittest.TestCase):
     def test_plain_text_passes_the_caller_anchor_through(self):
         anchors = []
 
-        def fallback(text, lang, anchor, default_time):
+        def fallback(text, lang, anchor):
             anchors.append(anchor)
 
         with mock.patch.object(_odp, "CHRONOLOGIA_LOCALES", frozenset()), \

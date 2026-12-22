@@ -4,7 +4,10 @@ Treccani, Enciclopedia dell'Italiano, "Numerali", section "Pronuncia e
 grafia": "I composti di tre vanno accentati". CLDR RBNF it writes the unit
 3 after a ten as "3: i­tré;". The bare numeral "tre" has no accent.
 ovos-number-parser spells the same compounds, so it is the second engine for
-the years 1 to 99."""
+the years 1 to 99.
+
+A year is one word (Accademia della Crusca, consulenza 86, Serianni), so
+the compounds of the thousands and the hundreds join: "duemilaventitré"."""
 import unittest
 from datetime import datetime
 
@@ -25,8 +28,8 @@ class TestItalianTreAccent(unittest.TestCase):
         for year, spoken in ((3, "tre"),
                              (23, "ventitré"),
                              (93, "novantatré"),
-                             (1983, "mille novecento ottantatré"),
-                             (2023, "duemila ventitré")):
+                             (1983, "millenovecentottantatré"),
+                             (2023, "duemilaventitré")):
             with self.subTest(year=year):
                 self.assertEqual(nice_year(datetime(year, 1, 1), "it"), spoken)
 

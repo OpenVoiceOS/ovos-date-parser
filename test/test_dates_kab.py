@@ -11,7 +11,8 @@ ANCHOR = datetime(2017, 6, 27, 13, 4)  # a Tuesday
 
 class TestNiceTimeKab(unittest.TestCase):
     def test_24hour(self):
-        # 13:04 -> 1:04. Native spoken Kabyle uses 12-hour cycle + explicit minutes
+        # 13:04 -> 1:04. Native spoken Kabyle uses 12-hour cycle + explicit
+        # minutes; a plain minute count takes "n ddqayeq"
         self.assertEqual(nice_time(ANCHOR, "kab", use_24hour=True),
                          "d lweḥda u ṛebɛa n ddqayeq")
         # 8:00 -> d ttmanya
@@ -25,12 +26,12 @@ class TestNiceTimeKab(unittest.TestCase):
         
         # With AM/PM marker (tmeddit = afternoon/evening)
         self.assertEqual(nice_time(ANCHOR, "kab", use_ampm=True),
-                         "d lweḥda u ṛebɛa n ddqayeq n uzal")
-        
-        # 9:30 AM -> d tesɛa u neṣṣ n ssbeḥ
+                         "d lweḥda u ṛebɛa n ddqayeq n tmeddit")
+
+        # 9:30 AM: "ttesɛa d wezgen n tṣebḥit" (athmanemokraoui answers 11, 13)
         self.assertEqual(
             nice_time(datetime(2017, 6, 27, 9, 30), "kab", use_ampm=True),
-            "d tesɛa u neṣṣ n ssbeḥ")
+            "d ttesɛa d wezgen n tṣebḥit")
 
     def test_display(self):
         # Digital display remains unchanged
@@ -200,8 +201,6 @@ class TestKabRelativeOffsets(unittest.TestCase):
         self.assertIsNone(extract_datetime("10 n tesdidin", "kab",
                                            anchorDate=OFFSET_ANCHOR))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/992")
     def test_a_compound_cardinal_is_not_split_by_a_clock_hour(self):
         """"mraw d yiwen" is eleven, and extract_duration reads "mraw d
         yiwen n tesdidin" as 660 seconds. Reading "d yiwen" as the

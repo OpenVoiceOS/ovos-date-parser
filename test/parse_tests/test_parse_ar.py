@@ -308,7 +308,6 @@ if __name__ == "__main__":
 # Minutes spoken after the hour word: "إلا" counts back from the hour, "و"
 # counts on from it. The hour keeps its spoken reading here; ruling 17
 # decides the half of the day in its own issue.
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1032")
 def test_quarter_to_the_hour():
     # quarter to: التاسعة إلا ربعاً = 8:45
     result = extract_datetime("الساعة التاسعة إلا ربعاً", lang="ar",
@@ -321,7 +320,7 @@ _SPOKEN_MINUTES = pytest.mark.xfail(
 
 
 @pytest.mark.parametrize("hour,minute", [
-    (9, 30), (9, 15), pytest.param(8, 45, marks=_SPOKEN_MINUTES),
+    (9, 30), (9, 15), (8, 45),
     pytest.param(15, 25, marks=_SPOKEN_MINUTES), (7, 0),
     pytest.param(23, 45, marks=_SPOKEN_MINUTES), (12, 0),
     pytest.param(1, 5, marks=_SPOKEN_MINUTES),

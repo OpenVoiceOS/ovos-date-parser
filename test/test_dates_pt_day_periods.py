@@ -5,7 +5,11 @@ no rules of its own and inherits them): morning1 "da manhã" from 06:00
 before 12:00, afternoon1 "da tarde" from 12:00 before 19:00, evening1
 "da noite" from 19:00 before 24:00, night1 "da madrugada" from 00:00
 before 06:00. The rules divide the time of day, so the period is the one of
-the moment itself, also when the phrase names the next hour.
+the moment itself, also when the phrase names the next hour. pt-PT reads
+through chronologia, whose pt rules (design ruling of the chronologia
+owner, no source) give a phrase that names the next hour the period of that
+hour: 05:45 "seis menos um quarto da manhã", 18:45 "sete menos um quarto da
+noite".
 """
 import unittest
 from datetime import datetime
@@ -49,19 +53,31 @@ class TestPortugueseDayPeriods(unittest.TestCase):
                  (18, 45, "sete menos um quarto da tarde"),
                  (18, 55, "sete menos cinco da tarde"),
                  (23, 45, "meia-noite menos um quarto")]
+    #: pt-PT rows where the named hour sets the period
+    NEXT_HOUR_PT_PT = {
+        (5, 45): "seis menos um quarto da manhã",
+        (18, 35): "sete menos vinte e cinco da noite",
+        (18, 45): "sete menos um quarto da noite",
+        (18, 55): "sete menos cinco da noite"}
 
     def test_the_moment_sets_the_period(self):
         for lang in ("pt-PT", "pt-BR"):
             for hour, minute, expected in self.NEXT_HOUR:
+                if lang == "pt-PT":
+                    expected = self.NEXT_HOUR_PT_PT.get((hour, minute),
+                                                        expected)
                 dt = datetime(2024, 3, 5, hour, minute)
                 with self.subTest(lang=lang, time=f"{hour:02}:{minute:02}"):
                     self.assertEqual(
                         nice_time(dt, lang=lang, use_ampm=True), expected)
 
     def test_no_period_switch_within_an_hour(self):
-        # every minute of a clock hour shares one period
+        # every minute of a clock hour shares one period, except in pt-PT
+        # at 05:xx and 18:xx, where a phrase that names the next hour takes
+        # the period of that hour
         for lang in ("pt-PT", "pt-BR"):
             for hour in range(24):
+                limit = 2 if lang == "pt-PT" and hour in (5, 18) else 1
                 periods = {nice_time(datetime(2024, 3, 5, hour, minute),
                                      lang=lang, use_ampm=True).split(" da ")[-1]
                            for minute in range(60)
@@ -69,7 +85,7 @@ class TestPortugueseDayPeriods(unittest.TestCase):
                                datetime(2024, 3, 5, hour, minute),
                                lang=lang, use_ampm=True)}
                 with self.subTest(lang=lang, hour=hour):
-                    self.assertLessEqual(len(periods), 1, periods)
+                    self.assertLessEqual(len(periods), limit, periods)
 
     def test_date_time_uses_the_same_period(self):
         dt = datetime(2024, 3, 5, 20, 0)

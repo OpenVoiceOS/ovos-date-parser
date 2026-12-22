@@ -12,7 +12,7 @@ References:
     * https://fi.wikipedia.org/wiki/Kellonaika
 """
 
-from ovos_number_parser.numbers_fi import pronounce_number_fi
+from ovos_number_parser import pronounce_number
 
 
 # ---------------------------------------------------------------------------
@@ -40,7 +40,7 @@ def nice_year_fi(dt, bc=False):
     Finnish reads years as whole cardinals ("tuhat yhdeksänsataa-
     kahdeksankymmentäneljä" for 1984), not as decade pairs.
     """
-    year = pronounce_number_fi(dt.year)
+    year = pronounce_number(dt.year, lang="fi")
     if bc:
         return year + " ennen Kristusta"
     return year
@@ -49,8 +49,8 @@ def nice_year_fi(dt, bc=False):
 def _speak_minutes_fi(minute):
     # single-digit minutes are read with a leading "nolla" (09:05)
     if minute < 10:
-        return " nolla " + pronounce_number_fi(minute)
-    return " " + pronounce_number_fi(minute)
+        return " nolla " + pronounce_number(minute, lang="fi")
+    return " " + pronounce_number(minute, lang="fi")
 
 
 def nice_time_fi(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -80,7 +80,7 @@ def nice_time_fi(dt, speech=True, use_24hour=False, use_ampm=False):
         return string
 
     if use_24hour:
-        speak = "kello " + pronounce_number_fi(dt.hour)
+        speak = "kello " + pronounce_number(dt.hour, lang="fi")
         if dt.minute:
             speak += _speak_minutes_fi(dt.minute)
         return speak
@@ -93,7 +93,7 @@ def nice_time_fi(dt, speech=True, use_24hour=False, use_ampm=False):
     hour = dt.hour % 12
     if hour == 0:
         hour = 12
-    speak = "kello " + pronounce_number_fi(hour)
+    speak = "kello " + pronounce_number(hour, lang="fi")
     if dt.minute:
         speak += _speak_minutes_fi(dt.minute)
     if use_ampm:

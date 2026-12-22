@@ -7,5 +7,25 @@
   "hour": "ساعة",
   "hours": "ساعات",
   "day": "يوم",
-  "days": "أيام"
+  "days": "أيام",
+  "duration_plural_rule": {
+    "one": {"integer": {"equals": [1]}},
+    "two": {"integer": {"equals": [2]}},
+    "few": {"integer": {"equals": [3, 4, 5, 6, 7, 8, 9, 10]}}
+  },
+  "duration_plural_forms": {
+    "day": {"one": "يوم", "two": "يومان", "few": "أيام", "other": "يوم"},
+    "hour": {"one": "ساعة", "two": "ساعتان", "few": "ساعات", "other": "ساعة"},
+    "minute": {"one": "دقيقة", "two": "دقيقتان", "few": "دقائق", "other": "دقيقة"},
+    "second": {"one": "ثانية", "two": "ثانيتان", "few": "ثوان", "other": "ثانية"}
+  },
+  "duration_unspoken_counts": [1, 2],
+  "duration_feminine_units": ["hour", "minute", "second"],
+  "feminine_numerals": {
+    "واحد": "واحدة", "اثنان": "اثنتان", "ثلاثة": "ثلاث", "أربعة": "أربع",
+    "خمسة": "خمس", "ستة": "ست", "سبعة": "سبع", "ثمانية": "ثمان",
+    "تسعة": "تسع", "عشرة": "عشر", "أحد": "إحدى", "اثنا": "اثنتا", "عشر": "عشرة"
+  },
+  "duration_joiner": " و",
+  "source": "duration_*: the forms of the Arabic duration writer that ovos-date-parser had before, kept byte for byte. Wright, A Grammar of the Arabic Language, vol. I: the dual 'يومان' (§299); the numerals 3 to 10 take the gender opposite to the counted noun (§319 to §321), so the feminine nouns ساعة, دقيقة and ثانية take 'ثلاث', 'أربع', 'خمس' and the masculine يوم takes 'ثلاثة'. Arabic Without Walls, chapter 9 grammar note: 'for minute quantities from three to ten, the plural دقائق is used ... For quantities above ten, the singular دقيقة is used'. The count 1 is the noun alone and the count 2 the dual noun alone. nice_relative_time does not read the duration keys."
 }

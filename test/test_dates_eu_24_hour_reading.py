@@ -13,15 +13,15 @@ import unittest
 from datetime import datetime
 
 from ovos_date_parser import nice_date_time, nice_time
-from ovos_date_parser.dates_eu import nice_time_inessive_eu
+from ovos_date_parser._delegate import time_inessive_eu
 
 NOW = datetime(2020, 1, 1)
 DATE = "asteartea, bi mila eta hogeita lauko martxoaren hamabia"
 
 
 def inessive(hour, minute):
-    return nice_time_inessive_eu(datetime(2024, 3, 12, hour, minute),
-                                 use_24hour=True)
+    return time_inessive_eu(datetime(2024, 3, 12, hour, minute),
+                            use_24hour=True, use_ampm=False)
 
 
 class TestBasque24HourInessive(unittest.TestCase):

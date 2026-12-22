@@ -18,6 +18,7 @@ These pages describe `ovos-date-parser`, a library that reads date, time and dur
 | [API reference](api.md) | Every public function with its signature, defaults and real output, and the engine that answers it |
 | [Language writers](writers.md) | The functions and data of each of the 40 writer languages, the shared writers and the format of the `res/` files |
 | [Languages](languages.md) | The languages that read, the languages that write, how a tag resolves, and notes on single writers |
+| [Delegating a writer](delegating-writers.md) | How the Portuguese writers call chronologia, the mapping of the arguments, and the steps to delegate another language |
 | [Calendar helpers](helpers.md) | Calendar ranges and seasons, the era and scoped-date scanners, and the names that chronologia owns |
 
 The script that builds the plot is [`plots/writer_coverage.py`](plots/writer_coverage.py). Runnable scripts are in [`examples/`](../examples/).

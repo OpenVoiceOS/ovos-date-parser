@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from ovos_number_parser.numbers_fy import pronounce_number_fy
+from ovos_number_parser import pronounce_number
 
 # West Frisian (Frysk) weekday names.
 # Sources: West Frisian phrasebook (Wikivoyage) and West Frisian language
@@ -67,7 +67,7 @@ def nice_year_fy(dt, bc=False):
     Returns:
         (str): the year formatted as a string
     """
-    year = pronounce_number_fy(dt.year)
+    year = pronounce_number(dt.year, lang="fy")
     if bc:
         return f"{year} f.Kr."
     return year
@@ -108,7 +108,7 @@ def nice_date_fy(dt: datetime, now: datetime = None, include_weekday=True):
     Returns:
         (str): the formatted date string
     """
-    day = pronounce_number_fy(dt.day)
+    day = pronounce_number(dt.day, lang="fy")
     nice = f"{day} {nice_month_fy(dt)} {nice_year_fy(dt)}"
     if now is not None:
         nice = day
@@ -179,16 +179,16 @@ def nice_time_fy(dt, speech=True, use_24hour=False, use_ampm=False):
 
     speak = ""
     if use_24hour:
-        speak += pronounce_number_fy(dt.hour)
+        speak += pronounce_number(dt.hour, lang="fy")
         speak += " oere"
         if dt.minute != 0:
-            speak += " " + pronounce_number_fy(dt.minute)
+            speak += " " + pronounce_number(dt.minute, lang="fy")
         return speak  # ampm is ignored when use_24hour is true
 
     hour = dt.hour % 12
     if dt.minute == 0:
         hour = _fix_hour_fy(hour)
-        speak += pronounce_number_fy(hour)
+        speak += pronounce_number(hour, lang="fy")
         speak += " oere"
     elif dt.minute == 15:
         hour = _fix_hour_fy(hour)
@@ -201,10 +201,10 @@ def nice_time_fy(dt, speech=True, use_24hour=False, use_ampm=False):
         speak += "kertier foar " + HOURS_FY[hour]
     elif dt.minute < 30:
         hour = _fix_hour_fy(hour)
-        speak += pronounce_number_fy(dt.minute) + " oer " + HOURS_FY[hour]
+        speak += pronounce_number(dt.minute, lang="fy") + " oer " + HOURS_FY[hour]
     else:
         hour = _fix_hour_fy(hour + 1)
-        speak += pronounce_number_fy(60 - dt.minute) + " foar " + HOURS_FY[hour]
+        speak += pronounce_number(60 - dt.minute, lang="fy") + " foar " + HOURS_FY[hour]
 
     if use_ampm:
         speak += nice_part_of_day_fy(dt)

@@ -28,35 +28,35 @@ The Portuguese writers speak the Brazilian forms when the region of the tag is `
 
 ## Languages that read
 
-`extract_datetime` reads the 61 locales in `CHRONOLOGIA_LOCALES`:
+`extract_datetime` reads the 65 locales in `CHRONOLOGIA_LOCALES`:
 
 ```text
-an Aragonese, ar Arabic, ast Asturian, az Azerbaijani, be Belarusian, bg Bulgarian, ca Catalan
+an Aragonese, ar Arabic, ast Asturian, az Azerbaijani, be Belarusian, bg Bulgarian, bn Bengali, ca Catalan
 cs Czech, cy Welsh, da Danish, de German, el Greek, en English, eo Esperanto
 es Spanish, et Estonian, eu Basque, fa Persian, fi Finnish, fil Filipino, fr French
 fy Western Frisian, ga Irish, gl Galician, ha Hausa, he Hebrew, hi Hindi, hr Croatian
-hu Hungarian, hy Armenian, id Indonesian, is Icelandic, it Italian, ka Georgian, kab Kabyle
-ko Korean, lt Lithuanian, lv Latvian, mk Macedonian, ms Malay, mt Maltese, mwl Mirandese
+hu Hungarian, hy Armenian, id Indonesian, is Icelandic, it Italian, ja Japanese, ka Georgian, kab Kabyle
+ko Korean, lt Lithuanian, lv Latvian, mk Macedonian, ms Malay, mt Maltese, mwl Mirandese, mwr Marwari
 nb Norwegian Bokmål, nl Dutch, nn Norwegian Nynorsk, oc Occitan, pl Polish, pt Portuguese, ro Romanian
 ru Russian, sk Slovak, sl Slovenian, sq Albanian, sr Serbian, sv Swedish, sw Swahili
-ta Tamil, th Thai, tr Turkish, uk Ukrainian, vi Vietnamese
+ta Tamil, th Thai, tr Turkish, uk Ukrainian, vi Vietnamese, zh Chinese
 ```
 
-The set has 61 codes.
+The set has 65 codes.
 
 ```python
 >>> from ovos_date_parser import CHRONOLOGIA_LOCALES
 >>> len(CHRONOLOGIA_LOCALES)
-61
+65
 ```
 
-Any other language goes to [dateparser](https://dateparser.readthedocs.io). Japanese has its own weekday reader in front of dateparser. Chinese has an unspaced-text reader behind it. The fallback reads absolute dates well and conversational phrases poorly, and it logs a warning.
+Any other language goes to [dateparser](https://dateparser.readthedocs.io). The fallback reads absolute dates well and conversational phrases poorly, and it logs a warning.
 
 `extract_duration` reads the same locales through chronologia. A month or a year counts from the day of the call. A locale outside the set answers `(None, text)`. The `resolution` and `replace_token` options convert chronologia's answer, so a month or a year reaches them as a day count.
 
 ## Languages that write
 
-All writers but `bs` are also reader locales, and `bs` reads as Croatian. The 40 writers have the codes `an, ar, ast, az, bg, bs, ca, cs, da, de, el, en, es, et, eu, fa, fi, fr, fy, gl, he, hr, hu, id, it, kab, ms, nb, nl, nn, oc, pl, pt, ro, ru, sk, sl, sv, tr, uk`. Thirty-six of them write the whole set of functions. Four write less:
+All writers but `bs` are also reader locales, and `bs` reads as Croatian. The reader locales `bn`, `hi` and `mwr` have no writer, and `nice_time` raises `NotImplementedError` for each of them. The 40 writers have the codes `an, ar, ast, az, bg, bs, ca, cs, da, de, el, en, es, et, eu, fa, fi, fr, fy, gl, he, hr, hu, id, it, kab, ms, nb, nl, nn, oc, pl, pt, ro, ru, sk, sl, sv, tr, uk`. Thirty-six of them write the whole set of functions. Four write less:
 
 | Language | Missing |
 |---|---|
@@ -65,7 +65,7 @@ All writers but `bs` are also reader locales, and `bs` reads as Croatian. The 40
 
 The `spoken_time`, `spoken_date` and `spoken_year` functions in `ovos_date_parser/spoken.py` write Dutch, Italian and Portuguese only. Any other language raises `UnsupportedForm`.
 
-The function `nice_relative_time` uses one shared implementation, with a dedicated one for Basque. The function `nice_duration` has dedicated writers for ar, az, pl, ru and uk. A shared writer that reads `res/<lang>/date_words.json` serves the rest.
+The function `nice_relative_time` uses one shared implementation, with a dedicated one for Basque. The function `nice_duration` has a dedicated writer for az. A shared writer that reads `res/<lang>/date_words.json` serves the rest.
 
 ## Notes on single writers
 
@@ -84,21 +84,20 @@ Catalan has four registers, selected with `TimeVariantCA`.
 
 ```python
 >>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> from ovos_date_parser.dates_ca import TimeVariantCA
+>>> from ovos_date_parser import TimeVariantCA, nice_time
 >>> nice_time(datetime(2024, 1, 5, 15, 30), "ca")
 'les tres i trenta'
 >>> nice_time(datetime(2024, 1, 5, 15, 30), "ca", variant=TimeVariantCA.BELL)
 'dos quarts de quatre de la tarda'
 ```
 
-Occitan uses the traditional quarter idioms, with the quarter-to form naming the next hour, and "miègjorn" and "mièjanuèch" for noon and midnight.
+Occitan says "e un quart" and "e mièja" after the hour. From 31 minutes on, the time names the next hour with "manca". Noon and midnight are "miègjorn" and "mièjanuèch".
 
 ```python
 >>> from datetime import datetime
 >>> from ovos_date_parser import nice_time
->>> [nice_time(datetime(2024, 1, 5, h, m), "oc") for h, m in [(1, 15), (5, 30), (1, 45), (12, 0), (0, 0)]]
-['una ora e quart', 'cinc oras e mièja', 'doas oras manca un quart', 'miègjorn', 'mièjanuèch']
+>>> [nice_time(datetime(2024, 1, 5, h, m), "oc") for h, m in [(1, 15), (5, 30), (1, 45), (10, 50), (12, 0), (0, 0)]]
+['una ora e un quart', 'cinc oras e mièja', 'doas oras manca un quart', 'onze oras manca dètz', 'miègjorn', 'mièjanuèch']
 ```
 
 Romanian says a quarter-hour with "un sfert" and "fără un sfert", where "fără" means minus. An exact hour takes "fix", and `use_ampm=True` adds a part of the day.
@@ -118,7 +117,7 @@ Asturian follows the feminine-article convention, and `use_ampm=True` adds "de l
 >>> from datetime import datetime
 >>> from ovos_date_parser import nice_time
 >>> nice_time(datetime(2024, 1, 5, 1, 0), "ast"), nice_time(datetime(2024, 1, 5, 7, 45), "ast")
-('la una en puntu', 'les ocho menos cuartu')
+('la una', 'les ocho menos cuartu')
 ```
 
 Norwegian Bokmål uses the tens-first number forms, so a year reads "to tusen og tjueen".

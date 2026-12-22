@@ -141,7 +141,7 @@ class TestDatetimeOC(unittest.TestCase):
     @pytest.mark.xfail(strict=True,
                        reason="https://github.com/TigreGotico/chronologia/issues/992")
     def test_relative_time_offsets(self):
-        # relative offsets keep the anchor time of day, matching dates_gl
+        # relative offsets keep the anchor time of day, matching the Galician writer
         self.assertEqual(
             extract_datetime("en 10 minutas", anchorDate=self.ANCHOR_NOON)[0],
             datetime(1998, 1, 1, 12, 10, tzinfo=default_timezone()))

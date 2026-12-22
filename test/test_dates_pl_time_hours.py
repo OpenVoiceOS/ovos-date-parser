@@ -6,8 +6,8 @@ For 20 that rule gives "dwudziesta", so 21:30 is "dwudziesta pierwsza
 trzydzieści". The expected hour names below are the values of that rule
 set for 1 to 23.
 
-Only the 24-hour reading is asserted. nice_time_pl does not read 12-hour
-mode; a test of that mode belongs with its fix."""
+Only the 24-hour reading is asserted; test_pl_delegated.py tests the
+12-hour clock."""
 import unittest
 from datetime import datetime
 

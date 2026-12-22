@@ -19,7 +19,7 @@ then-validate stance used across the parser libs.
 import re
 from functools import lru_cache
 
-from ovos_number_parser.numbers_en import numbers_to_digits_en
+from ovos_number_parser import numbers_to_digits
 
 from ovos_date_parser.eras_scan import (EraPatterns, extract_era_date,
                                         load_era_patterns)
@@ -50,4 +50,4 @@ def extract_era_date_en(text: str):
     """
     return extract_era_date(
         text, _era_patterns_en(),
-        normalize=lambda s: numbers_to_digits_en(s, ordinals=True))
+        normalize=lambda s: numbers_to_digits(s, "en"))

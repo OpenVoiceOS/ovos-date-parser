@@ -9,21 +9,21 @@ from difflib import SequenceMatcher
 from functools import lru_cache
 from importlib import import_module
 from typing import Callable, List, Optional, Tuple, Union
-from zoneinfo import ZoneInfo
 
 import dateparser # fallback parser
 from dateutil.relativedelta import relativedelta
-from dateparser.conf import settings as dateparser_settings
-from dateparser.languages.loader import default_loader
 from dateparser.search import search_dates
+from ovos_number_parser import pronounce_number
+from ovos_number_parser.util import GrammaticalGender
 from ovos_utils.log import LOG
 from ovos_utils.time import now_local
 
+from ovos_date_parser._delegate import (TimeVariantCA, time_ca,
+                                        delegated_name, delegated_writer,
+                                        genitive_year_pl, legacy_time_ru,
+                                        time_ar, time_eu, time_inessive_eu)
 from ovos_date_parser.common import (nice_duration_generic, nice_relative_time_generic,
-                                     primary_language, writer_lang)
-from ovos_date_parser.dates_ar import (
-    nice_time_ar, nice_duration_ar,
-)
+                                     primary_language, suffixed, writer_lang)
 from ovos_date_parser.ranges import (
     Hemisphere, Season, DateTimeResolution, BEFORE_PRESENT_EPOCH,
     get_week_range, get_weekend_range, get_month_range, get_year_range,
@@ -32,11 +32,12 @@ from ovos_date_parser.ranges import (
     date_to_season, season_to_date, next_season_date, last_season_date,
 )
 from ovos_date_parser.eras_scan import extract_era_date, load_era_patterns
-from linguatag import closest_lang, standardize_lang
+from linguatag import closest_lang, default_region, standardize_lang
 from ovos_date_parser.version import VERSION_MAJOR
 from ovos_date_parser.scoped_scan import (ScopedVocabulary, extract_scoped_date,
                                           load_scoped_vocabulary)
 from ovos_date_parser.scoped_en import extract_scoped_date_en
+from ovos_date_parser.common import REFUSED_REASONS, display_time
 from ovos_date_parser.holidays import (_as_zoneinfo, _holiday_answer,
                                        extract_holiday_date,
                                        extract_holiday_span,
@@ -64,45 +65,17 @@ from chronologia import extract_duration as _chronologia_extract_duration
 from ovos_date_parser.duration import (
     DurationResolution, convert_duration
 )
-from ovos_date_parser.dates_ast import (
-    nice_year_ast, nice_weekday_ast, nice_month_ast,
-    nice_day_ast, nice_date_time_ast, nice_date_ast, nice_time_ast,
-)
-from ovos_date_parser.dates_an import (
-    nice_year_an, nice_weekday_an, nice_month_an, nice_day_an, nice_date_an,
-    nice_time_an, nice_date_time_an,
-)
 from ovos_date_parser.dates_fy import (
     nice_year_fy, nice_weekday_fy, nice_month_fy, nice_day_fy,
     nice_date_time_fy, nice_date_fy, nice_time_fy, nice_part_of_day_fy,
 )
 from ovos_date_parser.dates_az import nice_duration_az, nice_time_az
-from ovos_date_parser.dates_ca import TimeVariantCA, nice_time_ca
-from ovos_date_parser.dates_cs import nice_time_cs, nice_year_cs
 from ovos_date_parser.dates_sk import nice_time_sk
 from ovos_date_parser.dates_hr import nice_time_hr
 from ovos_date_parser.dates_bg import nice_time_bg
-from ovos_date_parser.dates_da import nice_time_da
-from ovos_date_parser.dates_de import nice_time_de
-from ovos_date_parser.dates_nb import nice_time_nb
-from ovos_date_parser.dates_nn import nice_time_nn
-from ovos_date_parser.dates_en import nice_time_en
-from ovos_date_parser.dates_es import (
-    nice_time_es, nice_date_time_es, nice_date_es, nice_weekday_es,
-    nice_day_es, nice_year_es, nice_month_es,
-)
-from ovos_date_parser.dates_eu import (
-    nice_time_eu, nice_relative_time_eu, nice_year_eu, nice_date_year_eu,
-    nice_date_day_eu, nice_time_inessive_eu,
-)
 from ovos_date_parser.dates_et import nice_time_et, nice_year_et
 from ovos_date_parser.dates_fa import nice_time_fa
 from ovos_date_parser.dates_fi import nice_time_fi, nice_year_fi
-from ovos_date_parser.dates_fr import nice_time_fr
-from ovos_date_parser.dates_gl import (
-    nice_year_gl, nice_weekday_gl, nice_month_gl, nice_day_gl,
-    nice_date_time_gl, nice_date_gl, nice_time_gl,
-)
 from ovos_date_parser.dates_el import (
     nice_year_el, nice_weekday_el, nice_month_el, nice_day_el,
     nice_date_time_el, nice_date_el, nice_time_el,
@@ -111,34 +84,8 @@ from ovos_date_parser.dates_he import (
     nice_year_he, nice_weekday_he, nice_month_he, nice_day_he,
     nice_date_time_he, nice_date_he, nice_time_he,
 )
-from ovos_date_parser.dates_ro import (
-    nice_year_ro, nice_weekday_ro, nice_month_ro, nice_day_ro,
-    nice_date_time_ro, nice_date_ro, nice_time_ro,
-)
-from ovos_date_parser.dates_oc import (
-    nice_year_oc, nice_weekday_oc, nice_month_oc, nice_day_oc,
-    nice_date_time_oc, nice_date_oc, nice_time_oc,
-)
 from ovos_date_parser.dates_hu import nice_time_hu
-from ovos_date_parser.dates_kab import nice_time_kab
-from ovos_date_parser.dates_it import nice_time_it
-from ovos_date_parser.dates_nl import nice_part_of_day_nl, nice_time_nl
-from ovos_date_parser.dates_pl import (
-    nice_time_pl, nice_duration_pl, nice_year_pl,
-)
-from ovos_date_parser.dates_pt import (
-    nice_time_pt, nice_date_pt, nice_year_pt, nice_date_time_pt, nice_month_pt,
-    nice_weekday_pt, nice_day_pt, portuguese_variant,
-)
-from ovos_date_parser.dates_ru import nice_time_ru, nice_duration_ru
 from ovos_date_parser.dates_sl import nice_time_sl
-from ovos_date_parser.dates_sv import (
-    nice_time_sv, nice_year_sv,
-)
-from ovos_date_parser.dates_uk import nice_time_uk, nice_duration_uk
-from ovos_date_parser.dates_ms import nice_time_ms
-from ovos_date_parser.dates_id import nice_time_id
-from ovos_date_parser.dates_tr import nice_time_tr
 
 
 @lru_cache(maxsize=4096)
@@ -204,86 +151,45 @@ def nice_time(
         The formatted time string.
     """
     dt = _as_datetime(dt)
+    spoken = speech and delegated_writer(
+        "time", lang, dt, use_24hour=use_24hour, use_ampm=use_ampm)
+    if spoken:
+        return spoken
+    if not speech:
+        shown = display_time(dt, lang, use_24hour, use_ampm)
+        if shown is not None:
+            return shown
     code = writer_lang(lang)
     if code == "ar":
-        return nice_time_ar(dt, speech, use_24hour, use_ampm)
-    if code == "ast":
-        return nice_time_ast(dt, speech, use_24hour, use_ampm)
-    if code == "an":
-        return nice_time_an(dt, speech, use_24hour, use_ampm)
+        return time_ar(dt, use_24hour, use_ampm)
     if code == "az":
         return nice_time_az(dt, speech, use_24hour, use_ampm)
-    if code == "gl":
-        return nice_time_gl(dt, speech, use_24hour, use_ampm)
     if code == "el":
         return nice_time_el(dt, speech, use_24hour, use_ampm)
     if code == "he":
         return nice_time_he(dt, speech, use_24hour, use_ampm)
-    if code == "oc":
-        return nice_time_oc(dt, speech, use_24hour, use_ampm)
-    if code == "ro":
-        return nice_time_ro(dt, speech, use_24hour, use_ampm)
     if code == "ca":
-        return nice_time_ca(dt, speech, use_24hour, use_ampm, variant=variant)
-    if code == "cs":
-        return nice_time_cs(dt, speech, use_24hour, use_ampm)
+        return time_ca(dt, use_24hour, use_ampm, variant)
     if code == "sk":
         return nice_time_sk(dt, speech, use_24hour, use_ampm, variant=variant)
     if code in ("hr", "bs"):
         return nice_time_hr(dt, speech, use_24hour, use_ampm, variant=variant)
     if code == "bg":
         return nice_time_bg(dt, speech, use_24hour, use_ampm, variant=variant)
-    if code == "da":
-        return nice_time_da(dt, speech, use_24hour, use_ampm)
-    if code == "de":
-        return nice_time_de(dt, speech, use_24hour, use_ampm)
-    if code == "en":
-        return nice_time_en(dt, speech, use_24hour, use_ampm)
-    if code == "es":
-        return nice_time_es(dt, speech, use_24hour, use_ampm)
     if code == "et":
         return nice_time_et(dt, speech, use_24hour, use_ampm)
     if code == "eu":
-        return nice_time_eu(dt, speech, use_24hour, use_ampm)
+        return time_eu(dt, use_24hour, use_ampm)
     if code == "fa":
         return nice_time_fa(dt, speech, use_24hour, use_ampm)
     if code == "fi":
         return nice_time_fi(dt, speech, use_24hour, use_ampm)
-    if code == "fr":
-        return nice_time_fr(dt, speech, use_24hour, use_ampm)
     if code == "hu":
         return nice_time_hu(dt, speech, use_24hour, use_ampm)
-    if code == "it":
-        return nice_time_it(dt, speech, use_24hour, use_ampm)
-    if code == "kab":
-        return nice_time_kab(dt, speech, use_24hour, use_ampm)
     if code == "fy":
         return nice_time_fy(dt, speech, use_24hour, use_ampm)
-    if code == "nl":
-        return nice_time_nl(dt, speech, use_24hour, use_ampm)
-    if code == "nn":
-        return nice_time_nn(dt, speech, use_24hour, use_ampm)
-    if code == "nb":
-        return nice_time_nb(dt, speech, use_24hour, use_ampm)
-    if code == "pl":
-        return nice_time_pl(dt, speech, use_24hour, use_ampm)
-    if code == "pt":
-        return nice_time_pt(dt, speech, use_24hour, use_ampm,
-                            variant=portuguese_variant(lang))
-    if code == "ru":
-        return nice_time_ru(dt, speech, use_24hour, use_ampm)
-    if code == "sv":
-        return nice_time_sv(dt, speech, use_24hour, use_ampm)
     if code == "sl":
         return nice_time_sl(dt, speech, use_24hour, use_ampm)
-    if code == "uk":
-        return nice_time_uk(dt, speech, use_24hour, use_ampm)
-    if code == "ms":
-        return nice_time_ms(dt, speech, use_24hour, use_ampm)
-    if code == "id":
-        return nice_time_id(dt, speech, use_24hour, use_ampm)
-    if code == "tr":
-        return nice_time_tr(dt, speech, use_24hour, use_ampm)
     raise NotImplementedError(f"Unsupported language: {lang}")
 
 
@@ -301,9 +207,6 @@ def nice_relative_time(when, relative_to=None, lang="en-us"):
     """
     when = _as_datetime(when)
     relative_to = _as_datetime(relative_to) if relative_to is not None else now_local()
-    code = writer_lang(lang)
-    if code == "eu":
-        return nice_relative_time_eu(when, relative_to)
     return nice_relative_time_generic(lang, when, relative_to)
 
 
@@ -322,16 +225,10 @@ def nice_duration(
         Timespan as a string.
     """
     code = writer_lang(lang)
-    if code == "ar":
-        return nice_duration_ar(duration, speech)
+    if code == "ar":  # numbers in Modern Standard Arabic for every Arabic tag
+        lang = code
     if code == "az":
         return nice_duration_az(duration, speech)
-    if code == "pl":
-        return nice_duration_pl(duration, speech)
-    if code == "ru":
-        return nice_duration_ru(duration, speech)
-    if code == "uk":
-        return nice_duration_uk(duration, speech)
     return nice_duration_generic(lang, duration, speech)
 
 
@@ -410,124 +307,18 @@ def extract_duration(
     return convert_duration(length, resolution), remainder
 
 
-def _search_dates_word_by_word(text: str, language: str, settings: dict
-                               ) -> Optional[Tuple[int, int, datetime]]:
-    """Search again with a space between the words of an unspaced language.
-
-    For a language dateparser marks ``no_word_spacing`` (zh, ja),
-    ``Locale.translate_search`` joins the English words it translates a
-    chunk into with no space either. 明天星期几 is read as 明天 + 星期 + 几,
-    and 明天星期 becomes "in 1 dayweek", which the English parser cannot
-    read, so nothing is found. A space between the words dateparser itself
-    splits the text into survives the translation, the same chunk becomes
-    "in 1 day week", and 明天 is read.
-
-    Only zh calls it. In ja the spaced search reads 時 as "hour", so
-    明日の午後3時に会議 would come back three hours past the anchor's
-    clock instead of None.
-
-    Args:
-        text: The text to search, as written.
-        language: The dateparser language code, such as ``"zh"``.
-        settings: The dateparser settings the fallback searched with.
-
-    Returns:
-        ``(start, end, date)`` for the first date found, where
-        ``text[start:end]`` is the date text as written, or None when the
-        language is spaced, the split does not cover the text, or nothing
-        is found.
-    """
-    try:
-        locale = default_loader.get_locale(language)
-        if "no_word_spacing" not in locale.info:
-            return None
-        words = locale._word_split(text, settings=dateparser_settings)
-    except Exception:  # private dateparser API, absent or changed
-        return None
-    if "".join(words) != text:
-        return None
-
-    spaced = ""
-    origin = []  # the index in ``text`` of each character of ``spaced``
-    position = 0
-    for word in words:
-        if word.isspace():  # a space already written takes no other
-            position += len(word)
-            continue
-        if spaced:
-            spaced += " "
-            origin.append(None)
-        spaced += word
-        origin.extend(range(position, position + len(word)))
-        position += len(word)
-    if spaced == text:
-        return None
-
-    dates = search_dates(spaced, languages=[language], settings=settings)
-    if not dates:
-        return None
-    date_txt, date = dates[0]
-    start = spaced.find(date_txt)
-    if start < 0:
-        return None
-    covered = [i for i in origin[start:start + len(date_txt)] if i is not None]
-    if not covered:
-        return None
-    return covered[0], covered[-1] + 1, date
-
-
-# A clock, or a part of the day, in zh. The spaced search reads none of them:
-# 明天下午三点 would come back as tomorrow at the anchor's clock.
-_ZH_CLOCK = re.compile(r"[点點时時分秒钟鐘]|上午|下午|中午|早上|早晨|晚上|凌晨"
-                       r"|傍晚|夜里|夜裡|半夜|午夜|今晚|明晚|昨晚|明早")
-
-
-def _extract_date_zh_unspaced(text: str, settings: dict,
-                              default_time: Optional[time] = None
-                              ) -> Optional[Tuple[datetime, str]]:
-    """Read a zh date the fallback missed because of dateparser's join.
-
-    The last step of the dateparser fallback for zh, reached only when the
-    other two found nothing. It reads a date only, so a text that holds a
-    clock or a part of the day is left alone and stays None: the spaced
-    search would drop the hour and answer with the anchor's.
-
-    Args:
-        text: The zh text, as written.
-        settings: The dateparser settings the fallback searched with.
-        default_time: The time to give the date, since the text has none.
-
-    Returns:
-        The date and the text with only that date's span taken out, or None.
-    """
-    if _ZH_CLOCK.search(text):
-        return None
-    found = _search_dates_word_by_word(text, "zh", settings)
-    if found is None:
-        return None
-    start, end, date = found
-    if default_time is not None:
-        date = date.replace(hour=default_time.hour,
-                            minute=default_time.minute,
-                            second=default_time.second,
-                            microsecond=default_time.microsecond)
-    return date, text[:start] + text[end:]
-
-
 #: Locales whose ``extract_datetime`` is answered by chronologia: every
-#: locale chronologia reads. Any other locale is read by dateparser, with a
-#: weekday reader for ja and an unspaced reader for zh beside it, because
-#: chronologia does not read them.
+#: locale chronologia reads. Any other locale is read by dateparser.
 #:
 #: A reading that chronologia gets wrong is a chronologia defect, and the
 #: test that pins it is marked with the chronologia issue that tracks it.
 CHRONOLOGIA_LOCALES = frozenset({
-    "an", "ar", "ast", "az", "be", "bg", "ca", "cs", "cy", "da", "de", "el",
-    "en", "eo", "es", "et", "eu", "fa", "fi", "fil", "fr", "fy", "ga", "gl",
-    "ha", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "ka", "kab", "ko",
-    "lt", "lv", "mk", "ms", "mt", "mwl", "nb", "nl", "nn", "oc", "pl", "pt",
-    "ro", "ru", "sk", "sl", "sq", "sr", "sv", "sw", "ta", "th", "tr", "uk",
-    "vi",
+    "an", "ar", "ast", "az", "be", "bg", "bn", "ca", "cs", "cy", "da", "de",
+    "el", "en", "eo", "es", "et", "eu", "fa", "fi", "fil", "fr", "fy", "ga",
+    "gl", "ha", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "ka", "kab",
+    "ko", "lt", "lv", "mk", "ms", "mt", "mwl", "mwr", "nb", "nl", "nn",
+    "oc", "pl", "pt", "ro", "ru", "sk", "sl", "sq", "sr", "sv", "sw", "ta",
+    "th", "tr", "uk", "vi", "zh", "ja",
 })
 
 #: A span this narrow names an instant rather than a stretch: "at 9am
@@ -673,7 +464,7 @@ def _extract_datetime_chronologia(
     with a direction word ("za 2 hodiny") names one.
     """
     anchor = anchorDate or now_local()
-    found = extract_timespan(text, lang, anchor)
+    found = extract_timespan(text, lang, anchor, refuse=REFUSED_REASONS)
     if found is None:
         return None
     found = _range_endpoint(found, text, lang, anchor)
@@ -777,71 +568,6 @@ def extract_datetime(
     return moment, remainder
 
 
-# A weekday named with the word that places it: 次の金曜日, 来週の金曜日.
-# dateparser's ja dictionary has no 次 or 今度, so 次の金曜日 is read as a bare
-# 金曜日, which it places in the past; and it joins 来週 + 金曜日 into
-# "in 1 weekfriday", which it cannot read.
-# 再来週 and 先々週 come before 来週 and 先週 so the longer word wins: in
-# 再来週の金曜日 a search for 来週 alone would start inside 再来週 and land a
-# week early.
-_JA_WEEKDAY = re.compile(
-    r"(?P<week>次の|今度の|再来週の?|先々週の?|来週の?|今週の?|先週の?)"
-    r"(?P<day>[月火水木金土日])曜日?")
-_JA_WEEKDAYS = "月火水木金土日"  # Monday first, as datetime.weekday() counts
-_JA_WEEK_OFFSET = {"再来週": 2, "来週": 1, "今週": 0, "先週": -1, "先々週": -2}
-# A clock, or a part of the day. The date is read without it, so a text that
-# holds one is left to the fallback rather than answered at midnight.
-# A numeric clock (13:00, or full-width １３：００) counts as one too.
-_JA_CLOCK = re.compile(
-    r"[時分秒]|午前|午後|正午|朝|昼|夕方|晩|夜|[0-9０-９]{1,2}[:：][0-9０-９]{2}")
-
-
-def _extract_weekday_ja(text: str, anchorDate: Optional[datetime] = None,
-                        default_time: Optional[time] = None
-                        ) -> Optional[Tuple[datetime, str]]:
-    """Read a ja weekday named with 次の, 今度の, 再来週, 来週, 今週, 先週 or 先々週.
-
-    次の and 今度の are the first such weekday after the anchor's date, so on
-    a Friday 次の金曜日 is a week away. 来週, 今週 and 先週 are the weekday
-    in the week after, the same as, or before the anchor's, with weeks
-    starting on Monday (ISO 8601).
-
-    Args:
-        text: The ja text, as written.
-        anchorDate: The date to count from; now when None.
-        default_time: The time to give the date; midnight when None.
-
-    Returns:
-        The date and the text without the phrase read, or None when the
-        text names no such weekday or holds a clock. The date is
-        timezone-aware and counted in the configured timezone, like every
-        other ja answer: those come from the fallback, which reads a naive
-        anchor as wall time in that timezone and moves an aware one into
-        it before counting days.
-    """
-    match = _JA_WEEKDAY.search(text)
-    if match is None or _JA_CLOCK.search(text):
-        return None
-    from ovos_config import Configuration
-    tz = ZoneInfo(Configuration()["location"]["timezone"]["code"])
-    anchor = anchorDate or now_local()
-    if anchor.tzinfo is None:
-        anchor = anchor.replace(tzinfo=tz)
-    else:
-        anchor = anchor.astimezone(tz)
-    weekday = _JA_WEEKDAYS.index(match.group("day"))
-    week = match.group("week").rstrip("の")
-    if week in _JA_WEEK_OFFSET:
-        days = weekday - anchor.weekday() + 7 * _JA_WEEK_OFFSET[week]
-    else:  # 次 and 今度: the first one after today
-        days = (weekday - anchor.weekday() - 1) % 7 + 1
-    moment = default_time or time(0, 0)
-    found = (anchor + timedelta(days=days)).replace(
-        hour=moment.hour, minute=moment.minute, second=moment.second,
-        microsecond=moment.microsecond)
-    return found, text[:match.start()] + text[match.end():]
-
-
 _EDGE_PUNCTUATION = re.compile(
     r"([(\[{\"\u201c\u00ab]*)(.*?)([.,;:!?)\]}\"\u201d\u00bb]*)", re.S)
 
@@ -893,12 +619,11 @@ def _extract_datetime_engine(
                                              default_time)
     spaced = _separate_punctuation(text)
     if spaced == text:
-        return _extract_datetime_fallback(text, lang, anchorDate, default_time)
+        return _extract_datetime_fallback(text, lang, anchorDate)
     if anchorDate is None:
         anchorDate = now_local()
-    found = _extract_datetime_fallback(text, lang, anchorDate, default_time)
-    separated = _extract_datetime_fallback(spaced, lang, anchorDate,
-                                         default_time)
+    found = _extract_datetime_fallback(text, lang, anchorDate)
+    separated = _extract_datetime_fallback(spaced, lang, anchorDate)
     if separated is None:
         return found
     words = [word for word in separated[1].split() if _is_word(word)]
@@ -913,8 +638,7 @@ def _extract_datetime_engine(
     # words before the first mark confirm or deny.
     clause = _first_clause(spaced)
     if clause != spaced:
-        lead = _extract_datetime_fallback(clause, lang, anchorDate,
-                                        default_time)
+        lead = _extract_datetime_fallback(clause, lang, anchorDate)
         if lead is not None and lead[0] != separated[0]:
             return found
     return [separated[0], " ".join(words)]
@@ -977,15 +701,8 @@ def _extract_datetime_fallback(
         text: str,
         lang: str,
         anchorDate: Optional[datetime],
-        default_time: Optional[time],
 ) -> Optional[Tuple[datetime, str]]:
-    """The reading of a language chronologia does not route: dateparser, with
-    a weekday reader for ja and an unspaced reader for zh beside it."""
-    if primary_language(lang) == "ja":
-        found = _extract_weekday_ja(text, anchorDate, default_time)
-        if found:
-            return found
-
+    """The reading of a language chronologia does not route: dateparser."""
     # fallback parser
     LOG.warning(f"{lang} is not implemented! attempting to use fallback date parser")
 
@@ -1019,16 +736,6 @@ def _extract_datetime_fallback(
             return date, text.replace(date_txt, "")
     except:
         pass
-
-    # zh is written without spaces, and dateparser joined the English words
-    # it translated it into with no space either
-    if primary_language(lang) == "zh":
-        try:
-            found = _extract_date_zh_unspaced(text, settings, default_time)
-            if found:
-                return found
-        except Exception:
-            pass
 
     # fallback found nothing, report no date/time found
     return None
@@ -1475,8 +1182,13 @@ class DateTimeFormat:
         Returns:
             str: The formatted date string, localized and optionally including the weekday.
         """
+        if formatted_year is None and formatted_day is None:
+            spoken = delegated_writer("date", lang, dt, now=now,
+                                      include_weekday=include_weekday)
+            if spoken:
+                return spoken
         format_str = 'date_full'
-        lang = self._resource_key(lang)
+        tag, lang = lang, self._resource_key(lang)
         if lang not in self.lang_config:
             raise NotImplementedError(f"Unsupported language: {lang}")
         if now:
@@ -1502,7 +1214,7 @@ class DateTimeFormat:
         args = dict(
                 month=months[str(dt.month)],
                 day=formatted_day or self.lang_config[lang]['date'][str(dt.day)],
-                formatted_year=formatted_year or self.year_format(dt, lang, False)
+                formatted_year=formatted_year or self.year_format(dt, tag, False)
         )
         if include_weekday:
             args["weekday"] = self.lang_config[lang]['weekday'][str(dt.weekday())]
@@ -1513,17 +1225,20 @@ class DateTimeFormat:
     def date_time_format(self, dt, lang, now, use_24hour, use_ampm,
                          formatted_year=None, formatted_day=None,
                          formatted_time=None):
-        lang = self._resource_key(lang)
         date_str = self.date_format(dt, lang, now,
                                     formatted_year=formatted_year,
                                     formatted_day=formatted_day)
         time_str = formatted_time or nice_time(dt, lang,
                                                use_24hour=use_24hour,
                                                use_ampm=use_ampm)
+        lang = self._resource_key(lang)
         return self.lang_config[lang]['date_time_format']['date_time'].format(
             formatted_date=date_str, formatted_time=time_str)
 
     def year_format(self, dt, lang, bc, ad=False):
+        spoken = delegated_writer("year", lang, dt, bc=bc)
+        if spoken:
+            return spoken
         lang = self._resource_key(lang)
         if lang not in self.lang_config:
             raise NotImplementedError(f"Unsupported language: {lang}")
@@ -1583,45 +1298,111 @@ def nice_date(dt, lang, now=None, include_weekday=True):
     dt = _as_datetime(dt)
     now = _as_datetime(now) if now is not None else None
     tag = lang
+    spoken = delegated_writer("date", tag, dt, now=now,
+                              include_weekday=include_weekday)
+    if spoken:
+        return spoken
     code = writer_lang(tag)
     if code == "pt":
-        return nice_date_pt(dt, now, include_weekday,
-                            variant=portuguese_variant(tag))
-    if code == "es":
-        return nice_date_es(dt, now, include_weekday)
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = delegated_name("day", tag, dt.day)
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += " de " + delegated_name("month", tag, dt.month)
+        if now is None or dt.year != now.year:
+            date += " de " + nice_year(dt, tag)
+        if include_weekday:
+            date = delegated_name("weekday", tag, dt.weekday()) + ", " + date
+        return date
     if code == "gl":
-        return nice_date_gl(dt, now, include_weekday)
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = pronounce_number(dt.day, lang="gl")
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += " de " + nice_month(dt, tag)
+        if now is None or dt.year != now.year:
+            date += " de " + nice_year(dt, tag)
+        if include_weekday:
+            date = nice_weekday(dt, tag) + ", " + date
+        return date
+    if code == "an":
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = delegated_name("day", tag, dt.day)
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += _an_de(nice_month(dt, tag))
+        if now is None or dt.year != now.year:
+            date += _an_de(nice_year(dt, tag))
+        if include_weekday:
+            date = nice_weekday(dt, tag) + ", " + date
+        return date
     if code == "el":
         return nice_date_el(dt, now, include_weekday)
     if code == "he":
         return nice_date_he(dt, now, include_weekday)
     if code == "oc":
-        return nice_date_oc(dt, now, include_weekday)
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = delegated_name("day", tag, dt.day)
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            month = nice_month(dt, tag)
+            date += (" d'" if month[0] in "aeiouò" else " de ") + month
+        if now is None or dt.year != now.year:
+            date += " de " + nice_year(dt, tag)
+        if include_weekday:
+            date = nice_weekday(dt, tag) + ", " + date
+        return date
     if code == "ro":
-        return nice_date_ro(dt, now, include_weekday)
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = delegated_name("day", tag, dt.day)
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += " " + delegated_name("month", tag, dt.month)
+        if now is None or dt.year != now.year:
+            date += " " + nice_year(dt, tag)
+        if include_weekday:
+            date = delegated_name("weekday", tag, dt.weekday()) + ", " + date
+        return date
     if code == "ast":
-        return nice_date_ast(dt, now, include_weekday)
-    if code == "an":
-        return nice_date_an(dt, now, include_weekday)
+        # a year outside 1 to 9999 (an AstroDate): chronologia has no year
+        date = pronounce_number(dt.day, lang="ast")
+        if now is None or (dt.month, dt.year) != (now.month, now.year):
+            date += _ast_de_month(dt, tag)
+        if now is None or dt.year != now.year:
+            date += " de " + nice_year(dt, tag)
+        if include_weekday:
+            date = nice_weekday(dt, tag) + ", " + date
+        return date
     if code == "fy":
         return nice_date_fy(dt, now, include_weekday)
     date_time_format.cache(tag)
     if code == "eu":
-        return date_time_format.date_format(
-            dt, tag, now, include_weekday,
-            formatted_year=nice_date_year_eu(dt),
-            formatted_day=nice_date_day_eu(dt))
+        # a year outside 1 to 9999 (an AstroDate), and "gaur", "bihar" and
+        # "atzo": chronologia has no writer
+        return (delegated_writer("date", tag, dt, now=now,
+                                 include_weekday=include_weekday)
+                or date_time_format.date_format(
+                    dt, tag, now, include_weekday,
+                    formatted_year=suffixed(
+                        pronounce_number(dt.year, lang="eu"), "year_suffix", tag),
+                    formatted_day=suffixed(
+                        pronounce_number(dt.day, lang="eu"), "day_suffix", tag)))
     if code == "pl":
         return date_time_format.date_format(
             dt, tag, now, include_weekday,
-            formatted_year=nice_year_pl(dt, genitive=True))
+            formatted_year=genitive_year_pl(dt))
     if code == "cs":
         return date_time_format.date_format(
-            dt, tag, now, include_weekday, formatted_year=nice_year_cs(dt))
+            dt, tag, now, include_weekday, formatted_year=nice_year(dt, tag))
     if code == "sv":
         return date_time_format.date_format(
-            dt, tag, now, include_weekday, formatted_year=nice_year_sv(dt))
+            dt, tag, now, include_weekday, formatted_year=nice_year(dt, tag))
     return date_time_format.date_format(dt, tag, now, include_weekday)
+
+
+def _at_pt(time: str) -> str:
+    """a + the article of the hour: à uma, às duas, à meia-noite, ao
+    meio-dia. pt-BR 00:00 is "à zero hora" (FLiP DID 1881)."""
+    if time.startswith("meio-dia"):
+        return "ao"
+    if time.startswith(("uma", "meia-noite")) or time == "zero hora":
+        return "à"
+    return "às"
 
 
 def nice_date_time(dt, lang, now=None, use_24hour=False,
@@ -1650,69 +1431,118 @@ def nice_date_time(dt, lang, now=None, use_24hour=False,
     tag = lang
     code = writer_lang(tag)
     if code == "pt":
-        return nice_date_time_pt(dt, now, use_24hour, use_ampm,
-                                 variant=portuguese_variant(tag))
-    if code == "es":
-        return nice_date_time_es(dt, now, use_24hour, use_ampm)
+        now = now or now_local()
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        return f"{nice_date(dt, tag, now)} {_at_pt(time)} {time}"
+    if code in ("ast", "es"):
+        now = now or now_local()
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        return f"{nice_date(dt, tag, now)} a {time}"
     if code == "gl":
-        return nice_date_time_gl(dt, now, use_24hour, use_ampm)
+        # "a" contracts with the article of the hour, RAG Normas 2.7.1:
+        # "á (a + a artigo; subst.)", "ás (a + as artigo; subst.)"
+        now = now or now_local()
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        article, _, hour = time.partition(" ")
+        return f"{nice_date(dt, tag, now)} á{article[1:]} {hour}"
+    if code == "an":
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        if use_24hour:
+            return f"{nice_date(dt, tag, now)} a las {time}"
+        return f"{nice_date(dt, tag, now)}, {time[0].lower()}{time[1:]}"
     if code == "el":
         return nice_date_time_el(dt, now, use_24hour, use_ampm)
     if code == "he":
         return nice_date_time_he(dt, now, use_24hour, use_ampm)
     if code == "oc":
-        return nice_date_time_oc(dt, now, use_24hour, use_ampm)
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        return f"{nice_date(dt, tag, now)} a las {time}"
     if code == "ro":
-        return nice_date_time_ro(dt, now, use_24hour, use_ampm)
-    if code == "ast":
-        return nice_date_time_ast(dt, now, use_24hour, use_ampm)
-    if code == "an":
-        return nice_date_time_an(dt, now, use_24hour, use_ampm)
+        now = now or now_local()
+        time = nice_time(dt, tag, True, use_24hour, use_ampm)
+        return f"{nice_date(dt, tag, now)} la ora {time}"
     if code == "fy":
         return nice_date_time_fy(dt, now, use_24hour, use_ampm)
     date_time_format.cache(tag)
     if code == "eu":
-        return date_time_format.date_time_format(
-            dt, tag, now, use_24hour, use_ampm,
-            formatted_year=nice_date_year_eu(dt),
-            formatted_day=nice_date_day_eu(dt),
-            formatted_time=nice_time_inessive_eu(dt, use_24hour, use_ampm))
+        time = time_inessive_eu(dt, use_24hour, use_ampm)
+        return f"{nice_date(dt, tag, now)} {time}"
     if code == "pl":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
-            formatted_year=nice_year_pl(dt, genitive=True))
+            formatted_year=genitive_year_pl(dt))
+    if code == "ru":
+        return date_time_format.date_time_format(
+            dt, tag, now, use_24hour, use_ampm,
+            formatted_time=legacy_time_ru(dt, use_24hour, use_ampm))
     if code == "cs":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
-            formatted_year=nice_year_cs(dt))
+            formatted_year=nice_year(dt, tag))
     if code == "sv":
         return date_time_format.date_time_format(
             dt, tag, now, use_24hour, use_ampm,
-            formatted_year=nice_year_sv(dt))
+            formatted_year=nice_year(dt, tag))
     return date_time_format.date_time_format(dt, tag, now, use_24hour, use_ampm)
+
+
+def _ast_de_month(dt, lang: str) -> str:
+    """The month after "de", elided to "d'" before a, e, i and o: Unicode
+    CLDR ast format months "d’abril", "d’agostu"; MMMMd "d MMMM"."""
+    month = nice_month(dt, lang)
+    return (" d'" if month[0] in "aeio" else " de ") + month
+
+
+#: Day and month patterns by language. Unicode CLDR es and pt,
+#: availableFormats MMMMd: "d 'de' MMMM", with the day unpadded. gl:
+#: Universidade de Vigo, "En galego sen dúbida" 2013, "do 15 de xaneiro".
+_DAY_MONTH = dict.fromkeys(
+    ("es", "gl", "pt"), {"DMY": "{day} de {month}", "MDY": "{month} {day}"})
+
+
+def _an_de(word: str) -> str:
+    """ " de" before ``word``, " d'" before a, e, i and o: Ortografía de
+    l'aragonés writes "d'agosto" but "de ueito"."""
+    return (" d'" if word[0] in "aeioáéíó" else " de ") + word
 
 
 def nice_day(dt, lang, date_format='DMY', include_month=True):
     dt = _as_datetime(dt)
     code = writer_lang(lang)
-    if code == "pt":
-        return nice_day_pt(dt, date_format, include_month)
-    if code == "es":
-        return nice_day_es(dt, date_format, include_month)
+    if include_month and code in _DAY_MONTH:
+        pattern = _DAY_MONTH[code]["MDY" if date_format == 'MDY' else "DMY"]
+        return pattern.format(day=dt.day, month=nice_month(dt, lang))
     if code == "gl":
-        return nice_day_gl(dt, date_format, include_month)
+        return str(dt.day)
+    if code == "an":
+        # Ortografía de l'aragonés 2.6 "l'11 d'agosto", 8.2 "a 30 de chinero"
+        if not include_month:
+            return str(dt.day)
+        month = nice_month(dt, lang)
+        if date_format == 'MDY':
+            return f"{month} {dt.day}"
+        return f"{dt.day}{_an_de(month)}"
+    if code == "ast":
+        if not include_month:
+            return str(dt.day)
+        if date_format == 'MDY':
+            return f"{nice_month(dt, lang)} {dt.day}"
+        return f"{dt.day}{_ast_de_month(dt, lang)}"
     if code == "el":
         return nice_day_el(dt, date_format, include_month)
     if code == "he":
         return nice_day_he(dt, date_format, include_month)
     if code == "oc":
-        return nice_day_oc(dt, date_format, include_month)
+        if not include_month:
+            return str(dt.day)
+        month = nice_month(dt, lang)
+        return f"{month} {dt.day}" if date_format == 'MDY' else f"{dt.day} {month}"
     if code == "ro":
-        return nice_day_ro(dt, date_format, include_month)
-    if code == "ast":
-        return nice_day_ast(dt, date_format, include_month)
-    if code == "an":
-        return nice_day_an(dt, date_format, include_month)
+        if not include_month:
+            return str(dt.day)
+        if date_format == 'MDY':
+            return f"{nice_month(dt, lang)} {dt.day}"
+        return f"{dt.day} {nice_month(dt, lang)}"
     if code == "fy":
         return nice_day_fy(dt, date_format, include_month)
     if include_month:
@@ -1733,24 +1563,13 @@ def nice_day(dt, lang, date_format='DMY', include_month=True):
 def nice_weekday(dt, lang):
     dt = _as_datetime(dt)
     code = writer_lang(lang)
-    if code == "pt":
-        return nice_weekday_pt(dt)
-    if code == "es":
-        return nice_weekday_es(dt)
-    if code == "gl":
-        return nice_weekday_gl(dt)
+    name = delegated_name("weekday", lang, dt.weekday())
+    if name:
+        return name
     if code == "el":
         return nice_weekday_el(dt)
     if code == "he":
         return nice_weekday_he(dt)
-    if code == "oc":
-        return nice_weekday_oc(dt)
-    if code == "ro":
-        return nice_weekday_ro(dt)
-    if code == "ast":
-        return nice_weekday_ast(dt)
-    if code == "an":
-        return nice_weekday_an(dt)
     if code == "fy":
         return nice_weekday_fy(dt)
     key = date_time_format.cache(lang)
@@ -1767,24 +1586,13 @@ def nice_weekday(dt, lang):
 def nice_month(dt, lang, date_format='MDY'):
     dt = _as_datetime(dt)
     code = writer_lang(lang)
-    if code == "pt":
-        return nice_month_pt(dt)
-    if code == "es":
-        return nice_month_es(dt)
-    if code == "gl":
-        return nice_month_gl(dt)
+    name = delegated_name("month", lang, dt.month)
+    if name:
+        return name
     if code == "el":
         return nice_month_el(dt)
     if code == "he":
         return nice_month_he(dt)
-    if code == "oc":
-        return nice_month_oc(dt)
-    if code == "ro":
-        return nice_month_ro(dt)
-    if code == "ast":
-        return nice_month_ast(dt)
-    if code == "an":
-        return nice_month_an(dt)
     if code == "fy":
         return nice_month_fy(dt)
     key = date_time_format.cache(lang)
@@ -1821,25 +1629,57 @@ def nice_year(dt, lang, bc=False, ad=False):
         # -299); what is spoken is the era year, so hand the formatters that.
         dt = datetime(1 - dt.year, 1, 1)
     tag = lang
+    spoken = delegated_writer("year", tag, dt, bc=bc)
+    if spoken:
+        return spoken
     code = writer_lang(tag)
     if code == "pt":
-        return nice_year_pt(dt, bc, variant=portuguese_variant(tag))
+        # BC years and years outside 1 to 9999: chronologia has no writer.
+        # Priberam "dezesseis": "Grafia no Brasil: dezesseis. Grafia em
+        # Portugal: dezasseis."
+        year = pronounce_number(
+            dt.year, lang="pt-BR" if default_region(tag) == "BR" else "pt-PT",
+            gender=GrammaticalGender.MASCULINE)
+        return f"{year} a.C." if bc else year
     if code == "es":
-        return nice_year_es(dt, bc)
+        # BC years and years outside 1 to 9999: chronologia has no writer
+        year = pronounce_number(dt.year, lang="es")
+        return f"{year} a.C." if bc else year
+    if code == "an":
+        # BC years and years outside 1 to 9999, as for gl
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="an"))
+        return f"{year} a.C." if bc else year
     if code == "gl":
-        return nice_year_gl(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the number reading of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="gl"))
+        return f"{year} a.C." if bc else year
     if code == "el":
         return nice_year_el(dt, bc)
     if code == "he":
         return nice_year_he(dt, bc)
     if code == "oc":
-        return nice_year_oc(dt, bc)
+        # BC years and years outside 1 to 9999. Alibèrt (IEAA 2019,
+        # "Principis gramaticals de l'occitan", p. 36): "cent, cent un", so no
+        # "e" after the hundreds.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="oc").replace("mila e ",
+                                                                "mila ", 1))
+        return f"{year} a.C." if bc else year
     if code == "ro":
-        return nice_year_ro(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the number reading of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="ro"))
+        return f"{year} î.Hr." if bc else year
     if code == "ast":
-        return nice_year_ast(dt, bc)
-    if code == "an":
-        return nice_year_an(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the number reading of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="ast"))
+        return f"{year} a.C." if bc else year
     if code == "fi":
         return nice_year_fi(dt, bc)
     if code == "fy":
@@ -1847,13 +1687,27 @@ def nice_year(dt, lang, bc=False, ad=False):
     if code == "et":
         return nice_year_et(dt, bc)
     if code == "eu":
-        return nice_year_eu(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the number reading of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="eu"))
+        return f"{year} k.a." if bc else year
     if code == "pl":
-        return nice_year_pl(dt, bc)
+        # BC years: chronologia has no era writer. Years outside 1 to 9999
+        # take the ordinal of ovos-number-parser.
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="pl", ordinals=True))
+        return f"{year} p.n.e." if bc else year
     if code == "cs":
-        return nice_year_cs(dt, bc)
+        # chronologia writes 1 to 9999
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="cs"))
+        return f"{year} př. n. l." if bc else year
     if code == "sv":
-        return nice_year_sv(dt, bc)
+        # chronologia writes 1 to 9999; "före Kristus" is the CLDR sv eraName
+        year = (delegated_writer("year", tag, dt)
+                or pronounce_number(dt.year, lang="sv").replace(" ", ""))
+        return f"{year} före Kristus" if bc else year
     date_time_format.cache(tag)
     return date_time_format.year_format(dt, tag, bc, ad)
 

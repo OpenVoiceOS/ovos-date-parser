@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_sl import pronounce_number_sl
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_sl(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -31,7 +31,7 @@ def nice_time_sl(dt, speech=True, use_24hour=False, use_ampm=False):
         return string
 
     def _hour_declension(hour):
-        speak = pronounce_number_sl(hour)
+        speak = pronounce_number(hour, lang="sl")
 
         if hour == 1:
             return speak[:-1] + "ih"
@@ -47,17 +47,17 @@ def nice_time_sl(dt, speech=True, use_24hour=False, use_ampm=False):
     # Generate a speakable version of the time
     if use_24hour:
         # "13 nič nič"
-        speak = pronounce_number_sl(int(string[0:2]))
+        speak = pronounce_number(int(string[0:2]), lang="sl")
 
         speak += " "
         if string[3:5] == '00':
             speak += "nič nič"
         else:
             if string[3] == '0':
-                speak += pronounce_number_sl(0) + " "
-                speak += pronounce_number_sl(int(string[4]))
+                speak += pronounce_number(0, lang="sl") + " "
+                speak += pronounce_number(int(string[4]), lang="sl")
             else:
-                speak += pronounce_number_sl(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="sl")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -67,17 +67,17 @@ def nice_time_sl(dt, speech=True, use_24hour=False, use_ampm=False):
 
         hour = dt.hour % 12 or 12  # 12 hour clock and 0 is spoken as 12
         if dt.minute == 0:
-            speak = pronounce_number_sl(hour)
+            speak = pronounce_number(hour, lang="sl")
         elif dt.minute < 30:
-            speak = pronounce_number_sl(
-                dt.minute) + " čez " + pronounce_number_sl(hour)
+            speak = pronounce_number(
+                dt.minute, lang="sl") + " čez " + pronounce_number(hour, lang="sl")
         elif dt.minute == 30:
             next_hour = (dt.hour + 1) % 12 or 12
             speak = "pol " + _hour_declension(next_hour)
         elif dt.minute > 30:
             next_hour = (dt.hour + 1) % 12 or 12
-            speak = pronounce_number_sl(
-                60 - dt.minute) + " do " + _hour_declension(next_hour)
+            speak = pronounce_number(
+                60 - dt.minute, lang="sl") + " do " + _hour_declension(next_hour)
 
         if use_ampm:
             if dt.hour > 11:

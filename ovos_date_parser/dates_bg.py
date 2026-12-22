@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_bg import pronounce_number_bg
+from ovos_number_parser import pronounce_number
 
 
 def nice_time_bg(dt, speech=True, use_24hour=True, use_ampm=False,
@@ -41,16 +41,16 @@ def nice_time_bg(dt, speech=True, use_24hour=True, use_ampm=False,
     # Generate a speakable version of the time
     if use_24hour:
         # "тринадесет двадесет и две"
-        speak = pronounce_number_bg(int(string[0:2]))
+        speak = pronounce_number(int(string[0:2]), lang="bg")
         speak += " "
         if string[3:5] == '00':
             speak += "нула нула"
         else:
             if string[3] == '0':
-                speak += pronounce_number_bg(0) + " "
-                speak += pronounce_number_bg(int(string[4]))
+                speak += pronounce_number(0, lang="bg") + " "
+                speak += pronounce_number(int(string[4]), lang="bg")
             else:
-                speak += pronounce_number_bg(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="bg")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -62,16 +62,16 @@ def nice_time_bg(dt, speech=True, use_24hour=True, use_ampm=False,
         next_hour = (dt.hour + 1) % 12 or 12
         if dt.minute == 0:
             unit = "час" if hour == 1 else "часа"
-            speak = pronounce_number_bg(hour) + " " + unit
+            speak = pronounce_number(hour, lang="bg") + " " + unit
         elif traditional and dt.minute == 15:
-            speak = pronounce_number_bg(hour) + " и четвърт"
+            speak = pronounce_number(hour, lang="bg") + " и четвърт"
         elif traditional and dt.minute == 30:
-            speak = pronounce_number_bg(hour) + " и половина"
+            speak = pronounce_number(hour, lang="bg") + " и половина"
         elif traditional and dt.minute == 45:
-            speak = pronounce_number_bg(next_hour) + " без четвърт"
+            speak = pronounce_number(next_hour, lang="bg") + " без четвърт"
         else:
-            speak = pronounce_number_bg(hour) + " и " + \
-                pronounce_number_bg(dt.minute)
+            speak = pronounce_number(hour, lang="bg") + " и " + \
+                pronounce_number(dt.minute, lang="bg")
 
         if use_ampm:
             if dt.hour > 11:

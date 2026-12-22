@@ -14,11 +14,28 @@ Three engines answer the functions.
 
 | Functions | Answered by |
 |---|---|
-| `extract_datetime`, `extract_duration`, `extract_datetime_spans`, `extract_duration_spans`, `holidays.*`, `extract_timespan` | [chronologia](https://github.com/TigreGotico/chronologia), for the 61 locales in `ovos_date_parser.CHRONOLOGIA_LOCALES` |
+| `extract_datetime`, `extract_duration`, `extract_datetime_spans`, `extract_duration_spans`, `holidays.*`, `extract_timespan` | [chronologia](https://github.com/TigreGotico/chronologia), for the 65 locales in `ovos_date_parser.CHRONOLOGIA_LOCALES` |
 | `extract_datetime` for any other locale | [dateparser](https://dateparser.readthedocs.io), the fallback |
 | `nice_*`, `spoken_*`, `get_date_strings`, `nice_span` | The writers in this package |
 
 `extract_timespan`, `explain`, `AstroDate` and `DateSpan` are chronologia names that this package re-exports. `extract_duration` answers `(None, text)` for a locale outside the set.
+
+### Readings with a second sense
+
+chronologia marks a reading that can have a second sense with one or more `chronologia.Reason` kinds. An example is `LOCATION_NAME`: in "moro na avenida 25 de abril", the date is part of a street name. `extract_datetime` and the holiday functions refuse each reading that carries a kind. They pass `refuse=ovos_date_parser.common.REFUSED_REASONS`, which holds every `Reason`, so a doubtful date stays unread:
+
+```python
+>>> print(extract_datetime("moro na avenida 25 de abril", "pt"))
+None
+```
+
+The re-exported `extract_timespan` refuses nothing by default. To get the marked reading, call it and read `.reasons`:
+
+```python
+>>> from chronologia import extract_timespan
+>>> extract_timespan("moro na avenida 25 de abril", "pt").reasons
+frozenset({<Reason.LOCATION_NAME: 'location_name'>})
+```
 
 Readers and writers resolve the code in different ways, and [languages.md](languages.md#language-tags) gives the steps. A reader accepts a tag in any case, with `_` or `-`, and maps `deu` to `de` and `no` to `nb`. A writer lower-cases the tag.
 
@@ -284,8 +301,7 @@ Catalan can read the clock in several styles. Import the enum and pass it as `va
 
 ```python
 >>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> from ovos_date_parser.dates_ca import TimeVariantCA
+>>> from ovos_date_parser import TimeVariantCA, nice_time
 >>> nice_time(datetime(2023, 1, 15, 15, 30), "ca")
 'les tres i trenta'
 

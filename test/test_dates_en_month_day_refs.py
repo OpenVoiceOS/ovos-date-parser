@@ -120,13 +120,9 @@ class TestLastDayOfMonth(unittest.TestCase):
     def test_this_month(self):
         self.assertEqual(parse("the last day of this month")[0], at(2026, 10, 31))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1034")
     def test_of_february(self):
         self.assertEqual(parse("the last day of february")[0], at(2027, 2, 28))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1034")
     def test_of_a_leap_february(self):
         anchor = datetime(2027, 10, 17, 12, 0, tzinfo=TZ)
         self.assertEqual(parse("the last day of february", anchor)[0],
@@ -202,11 +198,15 @@ class TestOrdinarySpeechIsNotADate(unittest.TestCase):
 
     def test_fractions_of_the_month(self):
         for text in ("a third of the month is gone",
-                     "i spent a third of the month in paris",
                      "a tenth of the month",
                      "we lost a fourth of this month to rain"):
             with self.subTest(text=text):
                 self.assertIsNone(parse(text))
+
+    @pytest.mark.xfail(strict=True,
+                       reason="chronologia#1679: a fraction of the month reads as a date")
+    def test_a_fraction_of_the_month_before_a_place(self):
+        self.assertIsNone(parse("i spent a third of the month in paris"))
 
     def test_counts_of_the_month(self):
         for text in ("one of the month's best days",

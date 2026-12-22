@@ -25,7 +25,7 @@ system, so :func:`nice_time_el` exposes no register parameter.
 
 Copyright: OpenVoiceOS
 """
-from ovos_number_parser.numbers_el import pronounce_number_el
+from ovos_number_parser import pronounce_number
 from ovos_utils.time import now_local
 
 # 0=Monday .. 6=Sunday, matching datetime.weekday()
@@ -85,7 +85,7 @@ _FEM_HOURS = {
 
 def _fem_hour(hour):
     """Feminine spoken form of an hour value (0-23)."""
-    return _FEM_HOURS.get(hour, pronounce_number_el(hour))
+    return _FEM_HOURS.get(hour, pronounce_number(hour, lang="el"))
 
 
 def nice_year_el(dt, bc=False):
@@ -99,7 +99,7 @@ def nice_year_el(dt, bc=False):
     Returns:
         (str): the formatted year
     """
-    year = pronounce_number_el(dt.year)
+    year = pronounce_number(dt.year, lang="el")
     if bc:
         return f"{year} π.Χ."
     return year
@@ -160,7 +160,7 @@ def nice_date_el(dt, now=None, include_weekday=True):
     Returns:
         (str): the formatted date
     """
-    day = pronounce_number_el(dt.day)
+    day = pronounce_number(dt.day, lang="el")
     if now is not None:
         nice = day
         if dt.day == now.day:
@@ -212,9 +212,9 @@ def nice_time_el(dt, speech=True, use_24hour=False, use_ampm=False):
     if use_24hour:
         speak += "μηδέν" if dt.hour == 0 else _fem_hour(dt.hour)
         if dt.minute < 10:
-            speak += " και μηδέν " + pronounce_number_el(dt.minute)
+            speak += " και μηδέν " + pronounce_number(dt.minute, lang="el")
         else:
-            speak += " και " + pronounce_number_el(dt.minute)
+            speak += " και " + pronounce_number(dt.minute, lang="el")
         return speak
 
     # 12-hour spoken form
@@ -240,9 +240,9 @@ def nice_time_el(dt, speech=True, use_24hour=False, use_ampm=False):
         elif minute == -15:
             speak += " παρά τέταρτο"
         elif minute > 0:
-            speak += " και " + pronounce_number_el(minute)
+            speak += " και " + pronounce_number(minute, lang="el")
         else:
-            speak += " παρά " + pronounce_number_el(-minute)
+            speak += " παρά " + pronounce_number(-minute, lang="el")
     elif not use_ampm:
         speak += " ακριβώς"
 

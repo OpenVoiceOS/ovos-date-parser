@@ -28,32 +28,27 @@ class TestIssue312Es(unittest.TestCase):
                                    anchorDate=ANCHOR)
         self.assertIsNotNone(result)
 
-    @SPACED_CLOCK
     def test_tarde_converts_to_24h(self):
         result = extract_datetime("11 55 de la tarde", lang="es",
                                    anchorDate=ANCHOR)
         dt, remainder = result
         self.assertEqual((dt.hour, dt.minute), (23, 55))
 
-    @SPACED_CLOCK
     def test_twelve_oclock_madrugada_is_midnight(self):
         dt, remainder = extract_datetime("12 05 de la madrugada", lang="es",
                                           anchorDate=ANCHOR)
         self.assertEqual((dt.hour, dt.minute), (0, 5))
 
-    @SPACED_CLOCK
     def test_twelve_oclock_noche_is_midnight(self):
         dt, remainder = extract_datetime("12 05 de la noche", lang="es",
                                           anchorDate=ANCHOR)
         self.assertEqual((dt.hour, dt.minute), (0, 5))
 
-    @SPACED_CLOCK
     def test_one_oclock_madrugada_is_unchanged(self):
         dt, remainder = extract_datetime("1 05 de la madrugada", lang="es",
                                           anchorDate=ANCHOR)
         self.assertEqual((dt.hour, dt.minute), (1, 5))
 
-    @SPACED_CLOCK
     def test_twelve_oclock_tarde_is_unchanged(self):
         dt, remainder = extract_datetime("12 05 de la tarde", lang="es",
                                           anchorDate=ANCHOR)

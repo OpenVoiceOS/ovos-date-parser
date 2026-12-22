@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_hr import pronounce_number_hr
+from ovos_number_parser import pronounce_number
 
 
 def _plural_sat_hr(hour):
@@ -50,16 +50,16 @@ def nice_time_hr(dt, speech=True, use_24hour=False, use_ampm=False,
     # Generate a speakable version of the time
     if use_24hour:
         # "trinaest dvadeset dva"
-        speak = pronounce_number_hr(int(string[0:2]))
+        speak = pronounce_number(int(string[0:2]), lang="hr")
         speak += " "
         if string[3:5] == '00':
             speak += "nula nula"
         else:
             if string[3] == '0':
-                speak += pronounce_number_hr(0) + " "
-                speak += pronounce_number_hr(int(string[4]))
+                speak += pronounce_number(0, lang="hr") + " "
+                speak += pronounce_number(int(string[4]), lang="hr")
             else:
-                speak += pronounce_number_hr(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="hr")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -70,14 +70,14 @@ def nice_time_hr(dt, speech=True, use_24hour=False, use_ampm=False,
         hour = dt.hour % 12 or 12  # 12 hour clock and 0 is spoken as 12
         next_hour = (dt.hour + 1) % 12 or 12
         if dt.minute == 0:
-            speak = pronounce_number_hr(hour) + " " + _plural_sat_hr(hour)
+            speak = pronounce_number(hour, lang="hr") + " " + _plural_sat_hr(hour)
         elif traditional and dt.minute == 30:
-            speak = "pola " + pronounce_number_hr(next_hour)
+            speak = "pola " + pronounce_number(next_hour, lang="hr")
         elif traditional and dt.minute == 45:
-            speak = "petnaest do " + pronounce_number_hr(next_hour)
+            speak = "petnaest do " + pronounce_number(next_hour, lang="hr")
         else:
-            speak = pronounce_number_hr(hour) + " i " + \
-                pronounce_number_hr(dt.minute)
+            speak = pronounce_number(hour, lang="hr") + " i " + \
+                pronounce_number(dt.minute, lang="hr")
 
         if use_ampm:
             if dt.hour > 11:

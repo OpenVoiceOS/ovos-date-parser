@@ -1,188 +1,494 @@
 # Changelog
 
-## [0.41.6a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a2) (2026-11-26)
+## [22.0.1a10](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a10) (2026-12-16)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a1...0.41.6a2)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a9...22.0.1a10)
 
 **Merged pull requests:**
 
-- test: es "a las 9, esta noche" reads 21:00 with chronologia 0.43.19a1 [\#709](https://github.com/OpenVoiceOS/ovos-date-parser/pull/709) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: Ukrainian clock and durations come from chronologia; drop dates\_uk.py [\#822](https://github.com/OpenVoiceOS/ovos-date-parser/pull/822) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.1a9](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a9) (2026-12-12)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a8...22.0.1a9)
+
+**Merged pull requests:**
+
+- test: accept hyphenated compounds 21-99 in en nice\_duration [\#818](https://github.com/OpenVoiceOS/ovos-date-parser/pull/818) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.1a8](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a8) (2026-12-12)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a7...22.0.1a8)
+
+**Merged pull requests:**
+
+- test: drop the chronologia\#1033 xfails that 0.62.8a1 fixed [\#819](https://github.com/OpenVoiceOS/ovos-date-parser/pull/819) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.1a7](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a7) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a6...22.0.1a7)
+
+**Merged pull requests:**
+
+- refactor: Catalan clock comes from \_delegate.py; drop dates\_ca.py [\#814](https://github.com/OpenVoiceOS/ovos-date-parser/pull/814) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.1a6](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a6) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a5...22.0.1a6)
+
+**Merged pull requests:**
+
+- refactor: Czech clock and year come from \_delegate.py; drop dates\_cs.py [\#812](https://github.com/OpenVoiceOS/ovos-date-parser/pull/812) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.1a5](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a5) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a4...22.0.1a5)
+
+**Merged pull requests:**
+
+- refactor\(nn\): retire dates\_nn.py, keep its spoken clock byte for byte [\#809](https://github.com/OpenVoiceOS/ovos-date-parser/pull/809) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.1a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a4) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a3...22.0.1a4)
+
+## [22.0.1a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a3) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a2...22.0.1a3)
+
+**Merged pull requests:**
+
+- test: strict xfails for \#684 past instants and \#804 decimal seconds [\#805](https://github.com/OpenVoiceOS/ovos-date-parser/pull/805) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: Swedish clock comes from \_delegate.py; drop dates\_sv.py [\#803](https://github.com/OpenVoiceOS/ovos-date-parser/pull/803) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a1...22.0.1a2)
+
+**Merged pull requests:**
+
+- test: French whole hours read on the 24-hour clock [\#807](https://github.com/OpenVoiceOS/ovos-date-parser/pull/807) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.0a2...22.0.1a1)
+
+**Merged pull requests:**
+
+- fix\(ar\): write the noon period with the alif before the tanween [\#801](https://github.com/OpenVoiceOS/ovos-date-parser/pull/801) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.0a1...22.0.0a2)
+
+**Merged pull requests:**
+
+- docs: quote the Basque sources exactly in the eu clock comments [\#799](https://github.com/OpenVoiceOS/ovos-date-parser/pull/799) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [22.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/21.0.0a1...22.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Basque dates and years come from chronologia; drop dates\_eu.py [\#797](https://github.com/OpenVoiceOS/ovos-date-parser/pull/797) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [21.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/21.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/20.0.0a1...21.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Arabic clock comes from chronologia; drop dates\_ar.py [\#795](https://github.com/OpenVoiceOS/ovos-date-parser/pull/795) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [20.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/20.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/19.0.0a1...20.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Russian clock comes from chronologia; drop dates\_ru.py [\#793](https://github.com/OpenVoiceOS/ovos-date-parser/pull/793) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [19.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/19.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/18.0.0a1...19.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Polish clock and years come from chronologia; drop dates\_pl.py [\#791](https://github.com/OpenVoiceOS/ovos-date-parser/pull/791) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [18.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/18.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/17.0.0a1...18.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Occitan dates, years and clock come from chronologia; drop dates\_oc.py [\#788](https://github.com/OpenVoiceOS/ovos-date-parser/pull/788) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [17.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/17.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/16.0.0a1...17.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Romanian dates, years and clock come from chronologia; drop dates\_ro.py [\#786](https://github.com/OpenVoiceOS/ovos-date-parser/pull/786) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [16.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/16.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/15.0.0a1...16.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Aragonese dates, years and clock come from chronologia; drop dates\_an.py [\#784](https://github.com/OpenVoiceOS/ovos-date-parser/pull/784) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [15.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/15.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/14.0.0a1...15.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Asturian dates, years and clock come from chronologia; drop dates\_ast.py [\#782](https://github.com/OpenVoiceOS/ovos-date-parser/pull/782) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [14.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/14.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/13.0.0a1...14.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Galician dates, years and clock come from chronologia; drop dates\_gl.py [\#780](https://github.com/OpenVoiceOS/ovos-date-parser/pull/780) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [13.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/13.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/12.0.0a1...13.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Italian clock times come from chronologia; drop dates\_it.py [\#777](https://github.com/OpenVoiceOS/ovos-date-parser/pull/777) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [12.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/12.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/11.0.0a1...12.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Portuguese clock times come from chronologia; drop dates\_pt.py [\#775](https://github.com/OpenVoiceOS/ovos-date-parser/pull/775) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [11.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/11.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/10.0.0a2...11.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: German clock times come from chronologia; drop dates\_de.py [\#773](https://github.com/OpenVoiceOS/ovos-date-parser/pull/773) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/10.0.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/10.0.0a1...10.0.0a2)
+
+**Merged pull requests:**
+
+- refactor: Swedish years come from chronologia [\#771](https://github.com/OpenVoiceOS/ovos-date-parser/pull/771) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [10.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/10.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/9.0.0a1...10.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Spanish clock times and names come from chronologia; drop dates\_es.py [\#769](https://github.com/OpenVoiceOS/ovos-date-parser/pull/769) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [9.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/9.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/8.0.0a1...9.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Dutch dates, years and times come from chronologia; drop dates\_nl.py [\#767](https://github.com/OpenVoiceOS/ovos-date-parser/pull/767) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [8.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/8.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/7.0.0a1...8.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: French clock times come from chronologia; drop dates\_fr.py [\#765](https://github.com/OpenVoiceOS/ovos-date-parser/pull/765) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [7.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/7.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/6.0.0a1...7.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Swedish clock times come from chronologia where a source rules [\#759](https://github.com/OpenVoiceOS/ovos-date-parser/pull/759) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [6.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/6.0.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/5.0.0a2...6.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Turkish clock times come from chronologia; drop dates\_tr.py [\#761](https://github.com/OpenVoiceOS/ovos-date-parser/pull/761) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [5.0.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/5.0.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/5.0.0a1...5.0.0a2)
+
+**Merged pull requests:**
+
+- test\(kab\): the minute count takes «n ddqayeq», as chronologia writes it [\#760](https://github.com/OpenVoiceOS/ovos-date-parser/pull/760) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [5.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/5.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/4.0.0a1...5.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Indonesian and Malay clock times come from chronologia; drop dates\_id.py and dates\_ms.py [\#757](https://github.com/OpenVoiceOS/ovos-date-parser/pull/757) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [4.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/4.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/3.0.0a1...4.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Kabyle clock times come from chronologia; drop dates\_kab.py [\#755](https://github.com/OpenVoiceOS/ovos-date-parser/pull/755) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/3.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/2.0.0a1...3.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: English clock times come from chronologia; drop dates\_en.py [\#753](https://github.com/OpenVoiceOS/ovos-date-parser/pull/753) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+**Closed issues:**
+
+- The chronologia floor pin does not import with numtag 4 [\#748](https://github.com/OpenVoiceOS/ovos-date-parser/issues/748)
+
+## [2.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/2.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/1.0.0a1...2.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Norwegian Bokmål clock times come from chronologia; drop dates\_nb.py [\#751](https://github.com/OpenVoiceOS/ovos-date-parser/pull/751) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [1.0.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/1.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.2a2...1.0.0a1)
+
+**Breaking changes:**
+
+- refactor!: Danish clock times come from chronologia; drop dates\_da.py [\#747](https://github.com/OpenVoiceOS/ovos-date-parser/pull/747) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.45.2a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.2a2) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.2a1...0.45.2a2)
+
+**Merged pull requests:**
+
+- refactor: one display path for nice\_time\(speech=False\) [\#745](https://github.com/OpenVoiceOS/ovos-date-parser/pull/745) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.45.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.2a1) (2026-12-06)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.1a2...0.45.2a1)
+
+**Merged pull requests:**
+
+- fix\(deps\): allow ovos-number-parser 1.x [\#743](https://github.com/OpenVoiceOS/ovos-date-parser/pull/743) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.45.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.1a2) (2026-12-05)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.1a1...0.45.1a2)
+
+**Merged pull requests:**
+
+- refactor: drop the legacy tables that chronologia 0.60 makes equal [\#740](https://github.com/OpenVoiceOS/ovos-date-parser/pull/740) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.45.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.1a1) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.0a1...0.45.1a1)
+
+**Merged pull requests:**
+
+- fix: refuse every chronologia Reason in the readers [\#738](https://github.com/OpenVoiceOS/ovos-date-parser/pull/738) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.45.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.44.0a1...0.45.0a1)
+
+**Merged pull requests:**
+
+- feat: French, German, Dutch and Spanish times and more dates from chronologia [\#736](https://github.com/OpenVoiceOS/ovos-date-parser/pull/736) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.44.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.44.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.43.0a1...0.44.0a1)
+
+**Merged pull requests:**
+
+- feat: German nice\_date answers from chronologia [\#734](https://github.com/OpenVoiceOS/ovos-date-parser/pull/734) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.43.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.43.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.42.0a1...0.43.0a1)
+
+**Merged pull requests:**
+
+- feat: es, de and nl dates and years write through chronologia [\#732](https://github.com/OpenVoiceOS/ovos-date-parser/pull/732) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.42.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.42.0a1) (2026-12-04)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.9a3...0.42.0a1)
+
+**Merged pull requests:**
+
+- feat: write the Italian date and year through chronologia [\#730](https://github.com/OpenVoiceOS/ovos-date-parser/pull/730) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.41.9a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.9a3) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.9a2...0.41.9a3)
+
+**Merged pull requests:**
+
+- refactor: write the Italian clock, date and year through chronologia [\#728](https://github.com/OpenVoiceOS/ovos-date-parser/pull/728) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.41.9a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.9a2) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.9a1...0.41.9a2)
+
+**Merged pull requests:**
+
+- refactor\(pt\): write times, dates and years through chronologia.spoken [\#726](https://github.com/OpenVoiceOS/ovos-date-parser/pull/726) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.41.9a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.9a1) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a3...0.41.9a1)
+
+**Merged pull requests:**
+
+- fix: route zh and ja to chronologia [\#724](https://github.com/OpenVoiceOS/ovos-date-parser/pull/724) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.41.8a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a3) (2026-12-03)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a2...0.41.8a3)
+
+**Merged pull requests:**
+
+- refactor: use only the public ovos-number-parser API [\#719](https://github.com/OpenVoiceOS/ovos-date-parser/pull/719) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.41.8a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a2) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a1...0.41.8a2)
+
+## [0.41.8a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a1) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.7a1...0.41.8a1)
+
+**Merged pull requests:**
+
+- test: unmark three rows chronologia 0.55.13a1 reads [\#720](https://github.com/OpenVoiceOS/ovos-date-parser/pull/720) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: route bn and mwr to chronologia [\#715](https://github.com/OpenVoiceOS/ovos-date-parser/pull/715) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.41.7a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.7a1) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a4...0.41.7a1)
+
+**Merged pull requests:**
+
+- fix: stop importing private names from ovos-number-parser [\#717](https://github.com/OpenVoiceOS/ovos-date-parser/pull/717) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.41.6a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a4) (2026-12-02)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a3...0.41.6a4)
+
+## [0.41.6a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a3) (2026-11-28)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a2...0.41.6a3)
+
+## [0.41.6a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a2) (2026-11-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a1...0.41.6a2)
 
 ## [0.41.6a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a1) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.5a3...0.41.6a1)
 
-**Closed issues:**
-
-- Croatian and Bosnian durations use one noun form per unit: "pet sata", "dva minute" [\#698](https://github.com/OpenVoiceOS/ovos-date-parser/issues/698)
-
-**Merged pull requests:**
-
-- fix: Croatian and Bosnian durations use the CLDR plural forms [\#700](https://github.com/OpenVoiceOS/ovos-date-parser/pull/700) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.5a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.5a3) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.5a2...0.41.5a3)
-
-**Merged pull requests:**
-
-- docs: getting started, call path, writers, helpers and writer-coverage plot [\#701](https://github.com/OpenVoiceOS/ovos-date-parser/pull/701) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.5a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.5a2) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.5a1...0.41.5a2)
 
-**Merged pull requests:**
-
-- test: strict xfails for the an, fy, id and ms writer gaps \(\#702\) [\#703](https://github.com/OpenVoiceOS/ovos-date-parser/pull/703) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.5a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.5a1) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.4a3...0.41.5a1)
-
-**Closed issues:**
-
-- Bosnian dates use the Croatian month names \(ožujak for mart\) [\#695](https://github.com/OpenVoiceOS/ovos-date-parser/issues/695)
-
-**Merged pull requests:**
-
-- fix: write Bosnian dates with the Bosnian month and weekday names [\#697](https://github.com/OpenVoiceOS/ovos-date-parser/pull/697) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.4a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a3) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.4a2...0.41.4a3)
 
-**Merged pull requests:**
-
-- refactor: read language tags through linguatag [\#692](https://github.com/OpenVoiceOS/ovos-date-parser/pull/692) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.4a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a2) (2026-11-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.4a1...0.41.4a2)
-
-**Merged pull requests:**
-
-- test: align the chronologia-gap rows with chronologia 0.43.13a5 [\#693](https://github.com/OpenVoiceOS/ovos-date-parser/pull/693) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.4a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.4a1) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.3a1...0.41.4a1)
 
-**Closed issues:**
-
-- Routed remainder keeps the typed case and drops sv "klockan" and "och"; the legacy remainder was lower case and kept both [\#660](https://github.com/OpenVoiceOS/ovos-date-parser/issues/660)
-
-**Merged pull requests:**
-
-- fix: the remainder keeps the case the user typed [\#669](https://github.com/OpenVoiceOS/ovos-date-parser/pull/669) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.3a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.3a1) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.2a3...0.41.3a1)
-
-**Merged pull requests:**
-
-- fix: a range that opens at the anchor answers the date it reaches [\#668](https://github.com/OpenVoiceOS/ovos-date-parser/pull/668) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.2a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.2a3) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.2a2...0.41.2a3)
 
-**Merged pull requests:**
-
-- docs: align docs with the code, STE pass [\#683](https://github.com/OpenVoiceOS/ovos-date-parser/pull/683) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.2a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.2a2) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.2a1...0.41.2a2)
-
-**Merged pull requests:**
-
-- test: strict xfail for nice\_relative\_time of equal instants in de, es, ca [\#685](https://github.com/OpenVoiceOS/ovos-date-parser/pull/685) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.2a1) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a7...0.41.2a1)
 
-**Closed issues:**
-
-- hu extract\_duration: the "hét" guard in \_normalize\_hu fails when ovos-number-parser reads hu through numtag [\#662](https://github.com/OpenVoiceOS/ovos-date-parser/issues/662)
-
-**Merged pull requests:**
-
-- fix: follow chronologia 0.43.0a1 \(daypart before a clock, year-less ordinal day\) [\#686](https://github.com/OpenVoiceOS/ovos-date-parser/pull/686) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.1a7](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a7) (2026-11-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a6...0.41.1a7)
-
-**Merged pull requests:**
-
-- test\(de\): "auf" before the clock is part of the time [\#681](https://github.com/OpenVoiceOS/ovos-date-parser/pull/681) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.1a6](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a6) (2026-11-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a5...0.41.1a6)
 
-**Merged pull requests:**
-
-- test: drop 29 strict xfails that chronologia 0.42.20a1 fixes [\#679](https://github.com/OpenVoiceOS/ovos-date-parser/pull/679) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.1a5](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a5) (2026-11-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a4...0.41.1a5)
-
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#674](https://github.com/OpenVoiceOS/ovos-date-parser/pull/674) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.1a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a4) (2026-11-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a3...0.41.1a4)
 
-**Merged pull requests:**
-
-- refactor: read every duration through chronologia [\#676](https://github.com/OpenVoiceOS/ovos-date-parser/pull/676) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.1a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a3) (2026-11-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a2...0.41.1a3)
-
-**Merged pull requests:**
-
-- refactor: remove the per-language date readers [\#666](https://github.com/OpenVoiceOS/ovos-date-parser/pull/666) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a2) (2026-11-21)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.1a1...0.41.1a2)
 
-**Merged pull requests:**
-
-- test: follow chronologia 0.40 and mark its regressions as strict xfails [\#671](https://github.com/OpenVoiceOS/ovos-date-parser/pull/671) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.1a1) (2026-11-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.0a2...0.41.1a1)
-
-**Merged pull requests:**
-
-- fix: read a language tag by its short code, and no as nb [\#665](https://github.com/OpenVoiceOS/ovos-date-parser/pull/665) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.0a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.0a2) (2026-11-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.0a1...0.41.0a2)
 
-**Merged pull requests:**
-
-- test: flip the chronologia xfails that pass and raise the chronologia floor to 0.35.2a1 [\#663](https://github.com/OpenVoiceOS/ovos-date-parser/pull/663) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.0a1) (2026-11-17)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.40.0a1...0.41.0a1)
-
-**Merged pull requests:**
-
-- feat: route every chronologia locale to chronologia [\#638](https://github.com/OpenVoiceOS/ovos-date-parser/pull/638) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.40.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.40.0a1) (2026-11-17)
 
@@ -192,41 +498,21 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.38.0a1...0.39.0a1)
 
-**Merged pull requests:**
-
-- feat: answer extract\_duration from chronologia for 24 locales [\#652](https://github.com/OpenVoiceOS/ovos-date-parser/pull/652) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.38.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.38.0a1) (2026-11-17)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.37.2a1...0.38.0a1)
-
-**Merged pull requests:**
-
-- feat\(nl\): spoken\_date, spoken\_year and spoken\_time for Dutch [\#654](https://github.com/OpenVoiceOS/ovos-date-parser/pull/654) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.37.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.37.2a1) (2026-11-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.37.1a1...0.37.2a1)
 
-**Merged pull requests:**
-
-- fix: pin the pt-PT holiday remainders chronologia now returns [\#653](https://github.com/OpenVoiceOS/ovos-date-parser/pull/653) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.37.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.37.1a1) (2026-11-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.37.0a1...0.37.1a1)
 
-**Merged pull requests:**
-
-- fix: punctuation after a time no longer hides it [\#647](https://github.com/OpenVoiceOS/ovos-date-parser/pull/647) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.37.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.37.0a1) (2026-11-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.36.4a1...0.37.0a1)
-
-**Merged pull requests:**
-
-- feat\(it\): spoken\_date, spoken\_time and spoken\_year for Italian [\#648](https://github.com/OpenVoiceOS/ovos-date-parser/pull/648) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.36.4a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.4a1) (2026-11-16)
 
@@ -244,17 +530,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.36.1a2...0.36.2a1)
 
-**Merged pull requests:**
-
-- fix: declare ovos-utils and floor ovos-config [\#642](https://github.com/OpenVoiceOS/ovos-date-parser/pull/642) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.36.1a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.1a2) (2026-11-15)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.36.1a1...0.36.1a2)
-
-**Merged pull requests:**
-
-- test\(chronologia\): a part of another day keeps its middle [\#639](https://github.com/OpenVoiceOS/ovos-date-parser/pull/639) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.36.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.36.1a1) (2026-11-15)
 
@@ -264,25 +542,13 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.54a1...0.36.0a1)
 
-**Merged pull requests:**
-
-- feat\(pt\): spoken form of a date, time and year from its fields [\#636](https://github.com/OpenVoiceOS/ovos-date-parser/pull/636) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.35.54a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.54a1) (2026-11-13)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.53a1...0.35.54a1)
 
-**Merged pull requests:**
-
-- fix\(pt\): read "dia 25/12/2023" as a date instead of raising [\#633](https://github.com/OpenVoiceOS/ovos-date-parser/pull/633) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.35.53a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.53a1) (2026-11-13)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.52a1...0.35.53a1)
-
-**Merged pull requests:**
-
-- fix\(pt\): "da noite" starts at 19:00 in 12-hour speech [\#632](https://github.com/OpenVoiceOS/ovos-date-parser/pull/632) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.52a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.52a1) (2026-11-12)
 
@@ -292,26 +558,13 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.50a1...0.35.51a1)
 
-**Merged pull requests:**
-
-- fix\(gl, ast, an\): compare whole dates in nice\_date with `now` [\#609](https://github.com/OpenVoiceOS/ovos-date-parser/pull/609) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.35.50a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.50a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.49a1...0.35.50a1)
 
-**Merged pull requests:**
-
-- fix\(cs\): read a year as a Czech cardinal number [\#613](https://github.com/OpenVoiceOS/ovos-date-parser/pull/613) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.35.49a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.49a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.48a1...0.35.49a1)
-
-**Merged pull requests:**
-
-- fix\(gl, an\): join the date and the time without a doubled article or verb [\#610](https://github.com/OpenVoiceOS/ovos-date-parser/pull/610) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: count one of a unit by its gender in nice\_duration, one space per part [\#604](https://github.com/OpenVoiceOS/ovos-date-parser/pull/604) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.48a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.48a1) (2026-11-12)
 
@@ -337,38 +590,17 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.43a1...0.35.44a1)
 
-**Merged pull requests:**
-
-- fix\(gl\): write weekday and month names with a lowercase initial [\#617](https://github.com/OpenVoiceOS/ovos-date-parser/pull/617) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(sv\): read a year in Swedish hundreds, written as one word [\#616](https://github.com/OpenVoiceOS/ovos-date-parser/pull/616) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(fr\): keep "cent" invariable in a year [\#606](https://github.com/OpenVoiceOS/ovos-date-parser/pull/606) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(it\): accent the compounds of "tre" in years and day names [\#605](https://github.com/OpenVoiceOS/ovos-date-parser/pull/605) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.35.43a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.43a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.42a1...0.35.43a1)
-
-**Merged pull requests:**
-
-- test\(ru\): look up the date fixtures by string keys [\#615](https://github.com/OpenVoiceOS/ovos-date-parser/pull/615) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.42a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.42a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.41a1...0.35.42a1)
 
-**Merged pull requests:**
-
-- fix\(nice\_span\): join month and year as the CLDR yMMMM pattern does [\#612](https://github.com/OpenVoiceOS/ovos-date-parser/pull/612) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.35.41a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.41a1) (2026-11-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.35.40a1...0.35.41a1)
-
-**Merged pull requests:**
-
-- fix\(ast\): elide "de" to "d'" before a month that starts with a vowel [\#611](https://github.com/OpenVoiceOS/ovos-date-parser/pull/611) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix\(cs, pl\): put the genitive month in nice\_day [\#608](https://github.com/OpenVoiceOS/ovos-date-parser/pull/608) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: read the language tag in any letter case in nice\_time, nice\_day, nice\_duration and nice\_relative\_time [\#607](https://github.com/OpenVoiceOS/ovos-date-parser/pull/607) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.35.40a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.35.40a1) (2026-11-12)
 

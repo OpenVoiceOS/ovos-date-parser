@@ -1,11 +1,13 @@
 """The spoken form of a Dutch date, clock time and year.
 
-Expected values follow the rules quoted in the dates_nl module docstring:
-the year reads as a honderdtal before 2000 and with "tweeduizend" after it,
-with a space after "duizend" (Taaladvies.net, "Uitspraak 2020" and
-"Jaartallen voluit": 1250 "twaalfhonderdvijftig", 1694
-"zestienhonderdvierennegentig", 1914 "negentienhonderdveertien", 2020
-"tweeduizend twintig", 3025 "drieduizend vijfentwintig"); the date is day,
+Expected values follow the rules of the chronologia nl writer: the year
+reads as two words from 1110 to 1999 and as a cardinal with "tweeduizend"
+after it, with a space after "duizend" (Taaladvies.net, "Uitspraak 2020":
+1250 "twaalf vijftig", 1694 "zestien vierennegentig", 1914 "negentien
+veertien"; Onze Taal, "Hoe spreek je het jaartal 2026 uit?": "Die verkorte
+vormen zijn bij jaartallen de standaarduitspraak geworden", "tweeduizend
+één"; e-ANS 7.1.1.1.2: "negentienhonderddrie"; 2020 "tweeduizend twintig",
+3025 "drieduizend vijfentwintig"); the date is day,
 month, year with cardinal days (Onze Taal, "Datumnotatie"); the digital clock
 reads "acht uur zeventien" and "zestien uur vijftig" (Taaladvies.net,
 "Kloktijden"); the 12-hour phrase divides the hour in four, with the examples
@@ -45,7 +47,7 @@ class TestSpokenYearNl(unittest.TestCase):
             (1993, "negentienhonderddrieënnegentig"),
             (1998, "negentienhonderdachtennegentig"),
             (1999, "negentienhonderdnegenennegentig"),
-            (2000, "tweeduizend"), (2001, "tweeduizend een"),
+            (2000, "tweeduizend"), (2001, "tweeduizend één"),
             (2006, "tweeduizend zes"), (2012, "tweeduizend twaalf"),
             (2020, "tweeduizend twintig"),
             (2022, "tweeduizend tweeëntwintig"),
@@ -318,8 +320,8 @@ def below_1000(n):
 
 
 def after_duizend(n):
-    """The 1 inside a number takes no accent (Taaladvies, "Klemtoonteken")."""
-    return "een" if n == 1 else below_1000(n)
+    """The 1 after "duizend" takes the accent (Onze Taal, "tweeduizend één")."""
+    return "één" if n == 1 else below_1000(n)
 
 
 def year_oracle(year):
@@ -329,9 +331,9 @@ def year_oracle(year):
         return "duizend" + (" " + after_duizend(year - 1000)
                             if year > 1000 else "")
     if year < 2000:
+        rest = year % 100
         return number_below_100(year // 100) + "honderd" + (
-            "" if year % 100 == 0 else "een" if year % 100 == 1
-            else number_below_100(year % 100))
+            "" if rest == 0 else "een" if rest == 1 else number_below_100(rest))
     thousands = number_below_100(year // 1000) + "duizend"
     return thousands + (" " + after_duizend(year % 1000)
                         if year % 1000 else "")

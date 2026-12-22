@@ -23,7 +23,8 @@ offered; ``nice_time_he`` keeps this single sensible default.
 """
 from datetime import datetime
 
-from ovos_number_parser.numbers_he import pronounce_number_he
+from ovos_number_parser import pronounce_number
+from ovos_number_parser.util import GrammaticalGender
 from ovos_utils.time import now_local
 
 # Python weekday(): 0=Monday .. 6=Sunday
@@ -116,7 +117,7 @@ def nice_year_he(dt, bc=False):
     # counting form, so the gender is requested explicitly here. Whether a
     # year (שנה, feminine) or day-of-month should instead be feminine is a
     # separate Hebrew-dates question, deliberately not changed here.
-    year = pronounce_number_he(dt.year, feminine=False)
+    year = pronounce_number(dt.year, lang="he", gender=GrammaticalGender.MASCULINE)
     if bc:
         return f"{year} לפני הספירה"
     return year
@@ -155,7 +156,7 @@ def nice_date_he(dt: datetime, now: datetime = None, include_weekday=True):
     Returns:
         (str): the formatted date
     """
-    day = pronounce_number_he(dt.day, feminine=False)
+    day = pronounce_number(dt.day, lang="he", gender=GrammaticalGender.MASCULINE)
     if now is not None:
         if dt.year == now.year and dt.month == now.month:
             if dt.day == now.day:

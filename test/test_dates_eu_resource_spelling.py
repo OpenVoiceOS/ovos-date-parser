@@ -9,7 +9,7 @@ import os
 import unittest
 from datetime import datetime
 
-from ovos_number_parser.numbers_eu import pronounce_number_eu
+from ovos_number_parser import pronounce_number
 
 import ovos_date_parser
 from ovos_date_parser import nice_date
@@ -36,7 +36,7 @@ class TestBasqueResourceSpelling(unittest.TestCase):
         for day in range(1, 32):
             with self.subTest(day=day):
                 self.assertEqual(self.resource["date"][str(day)],
-                                 pronounce_number_eu(day))
+                                 pronounce_number(day, lang="eu"))
 
     def test_nice_date_september(self):
         spoken = nice_date(datetime(2024, 9, 28), "eu", include_weekday=False)

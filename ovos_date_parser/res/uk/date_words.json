@@ -6,5 +6,19 @@
   "day": "день",
   "minutes": "хвилин",
   "hours": "годин",
-  "second": "секунда"
+  "second": "секунда",
+  "duration_rounding": "truncate",
+  "duration_plural_rule": {
+    "one": {"integer": {"last_digit": [1], "not_last_two": [11]}},
+    "few": {"integer": {"last_digit": [2, 3, 4], "not_last_two": [12, 13, 14]}}
+  },
+  "duration_plural_forms": {
+    "day": {"one": "день", "few": "дні", "other": "днів"},
+    "hour": {"one": "година", "few": "години", "other": "годин"},
+    "minute": {"one": "хвилина", "few": "хвилини", "other": "хвилин"},
+    "second": {"one": "секунда", "few": "секунди", "other": "секунд"}
+  },
+  "duration_feminine_units": ["hour", "minute", "second"],
+  "feminine_numerals": {"один": "одна", "два": "дві"},
+  "source": "duration_*: the plural categories one, few and other of CLDR 44 plurals.xml for uk (one: i % 10 = 1 and i % 100 != 11; few: i % 10 = 2..4 and i % 100 != 12..14); Batiuk, 'Уживання числівників для позначення часу і дат', zno.if.ua: 'одна година, дві години, п'ять годин, двадцять одна хвилина, двадцять чотири години'; година, хвилина and секунда are feminine, so the cardinal before them is 'одна', 'дві'; день is masculine. duration_rounding: the old writer dropped the fraction of a second. nice_relative_time does not read the duration keys."
 }

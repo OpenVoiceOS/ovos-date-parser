@@ -24,7 +24,7 @@ classifiers = [
 dependencies = [
     "python-dateutil>=2.6",
     "quebra_frases>=0.3.7",
-    "ovos-number-parser>=0.31.4a9,<1.0.0",
+    "ovos-number-parser>=0.32.2a2,<2.0.0",
     "dateparser",
     "ovos-config>=0.0.12",
     # now_local, DAYS_IN_1_YEAR and LOG; releases before 0.0.33a6 have no ovos_utils.time
@@ -50,7 +50,13 @@ dependencies = [
     # and the holiday clock tests pin.
     # 0.42.25a1 reads de "auf" before "<hour> Uhr" as part of the clock, which
     # the "setze den timer auf zwölf uhr nachts" rows pin.
-    "chronologia>=0.43.19a1",
+    # 0.55.25a1 is the first alpha with the Italian writer and without the
+    # broken reader of 0.55.22a3 to 0.55.24a1.
+    # 0.60.1a1 writes the German year in the numtag year form and the
+    # Spanish article of a standalone time.
+    # 0.62.8a1 keeps the morning band of "mañana temprano".
+    # 0.63.0a1 has the Ukrainian clock the uk routing relies on.
+    "chronologia>=0.63.0a1",
 ]
 dynamic = ["version"]
 

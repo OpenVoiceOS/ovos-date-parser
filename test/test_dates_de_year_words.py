@@ -55,7 +55,7 @@ class TestGermanYearWords(unittest.TestCase):
     def test_nice_date(self):
         self.assertEqual(nice_date(datetime(2024, 3, 12), "de",
                                    include_weekday=False),
-                         "zwölfter März, zweitausendvierundzwanzig")
+                         "zwölfter März zweitausendvierundzwanzig")
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ References:
     * https://et.wikipedia.org/wiki/Kellaaeg
 """
 
-from ovos_number_parser.numbers_et import pronounce_number_et
+from ovos_number_parser import pronounce_number
 
 
 # ---------------------------------------------------------------------------
@@ -39,7 +39,7 @@ def nice_year_et(dt, bc=False):
     Estonian reads years as whole cardinals ("tuhat üheksasada
     kaheksakümmend neli" for 1984), not as decade pairs.
     """
-    year = pronounce_number_et(dt.year)
+    year = pronounce_number(dt.year, lang="et")
     if bc:
         return year + " enne Kristust"
     return year
@@ -47,8 +47,8 @@ def nice_year_et(dt, bc=False):
 
 def _speak_minutes_et(minute):
     if minute < 10:
-        return " null " + pronounce_number_et(minute)
-    return " " + pronounce_number_et(minute)
+        return " null " + pronounce_number(minute, lang="et")
+    return " " + pronounce_number(minute, lang="et")
 
 
 def nice_time_et(dt, speech=True, use_24hour=False, use_ampm=False):
@@ -78,7 +78,7 @@ def nice_time_et(dt, speech=True, use_24hour=False, use_ampm=False):
         return string
 
     if use_24hour:
-        speak = "kell " + pronounce_number_et(dt.hour)
+        speak = "kell " + pronounce_number(dt.hour, lang="et")
         if dt.minute:
             speak += _speak_minutes_et(dt.minute)
         return speak
@@ -91,7 +91,7 @@ def nice_time_et(dt, speech=True, use_24hour=False, use_ampm=False):
     hour = dt.hour % 12
     if hour == 0:
         hour = 12
-    speak = "kell " + pronounce_number_et(hour)
+    speak = "kell " + pronounce_number(hour, lang="et")
     if dt.minute:
         speak += _speak_minutes_et(dt.minute)
     if use_ampm:

@@ -37,7 +37,7 @@ def test_the_writer_speaks_its_number(lang, write, number):
 
 
 @pytest.mark.parametrize("lang,write,number", [
-    ("an", lambda lang: nice_year(WHEN, lang), 2026),
+    ("an", lambda lang: nice_date(WHEN, lang), 25),
     ("fy", lambda lang: nice_year(WHEN, lang), 2026),
     ("id", lambda lang: nice_duration(FIVE_MINUTES, lang), 5),
     ("ms", lambda lang: nice_duration(FIVE_MINUTES, lang), 5),

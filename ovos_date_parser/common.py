@@ -2,22 +2,29 @@ import datetime
 import json
 import os.path
 import re
-import unicodedata
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Optional
 
+from chronologia import Reason
 from linguatag import closest_lang, standardize_lang
 
 from ovos_number_parser import pronounce_number
 
+#: every chronologia Reason: a reading with a second sense stays unread
+REFUSED_REASONS = frozenset(Reason)
 
-#: the languages that have a writer: a ``dates_<code>`` module or a ``res`` folder
+
+#: the languages that have a writer: a ``dates_<code>`` module or a ``res``
+#: folder with a ``date_time.json`` or a ``date_words.json``
 _PACKAGE = Path(__file__).parent
 _WRITER_LANGS = frozenset(
     {path.stem.removeprefix("dates_") for path in _PACKAGE.glob("dates_*.py")}
-    | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_time.json")})
+    | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_time.json")}
+    | {path.parent.name for path in (_PACKAGE / "res").glob("*/date_words.json")}
+    # chronologia writes these, and no file of the package names them
+    | {"an"})
 
 
 @lru_cache(maxsize=4096)
@@ -41,6 +48,51 @@ def _load_words(code: str) -> dict:
         raise NotImplementedError(f"Unsupported language: {code} - please translate {p}")
     with open(p) as f:
         return json.load(f)
+
+
+@lru_cache(maxsize=None)
+def _display_data() -> dict:
+    with open(_PACKAGE / "res" / "display_time.json") as f:
+        return json.load(f)
+
+
+def _display_time(dt: datetime.datetime, use_24hour: bool, use_ampm: bool,
+                  ampm_words: Optional[tuple], pad_hour: bool = False) -> str:
+    """The clock as digits. ``ampm_words`` is (am, pm); None means the
+    language shows the 24-hour clock only."""
+    if use_24hour or ampm_words is None:
+        return f"{dt.hour:02d}:{dt.minute:02d}"
+    hour = dt.hour % 12 or 12
+    text = f"{hour:02d}" if pad_hour else str(hour)
+    text += f":{dt.minute:02d}"
+    if use_ampm:
+        text += " " + ampm_words[dt.hour >= 12]
+    return text
+
+
+def display_time(dt: datetime.datetime, lang: str, use_24hour: bool,
+                 use_ampm: bool) -> Optional[str]:
+    """The display form of ``dt`` for a language in ``res/display_time.json``,
+    or None when the language keeps its own writer."""
+    data = _display_data()
+    code = writer_lang(lang)
+    if code not in data:
+        return None
+    entry = data[code]
+    if entry is None:
+        return _display_time(dt, use_24hour, use_ampm, None)
+    if "periods" in entry:
+        # the day period follows the clock on both clocks: "03:15 uhr morgens"
+        hour = dt.hour if use_24hour else dt.hour % 12 or 12
+        pad = use_24hour or entry.get("pad_hour", True)
+        text = f"{hour:02d}" if pad else str(hour)
+        text += f":{dt.minute:02d}{entry['suffix']}"
+        if use_ampm and (not use_24hour or entry.get("periods_on_24h", True)):
+            text += " " + [word for start, word in entry["periods"]
+                           if start <= dt.hour][-1]
+        return text
+    return _display_time(dt, use_24hour, use_ampm,
+                         (entry["am"], entry["pm"]), entry["pad_hour"])
 
 
 def _words(lang: str) -> dict:
@@ -71,40 +123,47 @@ def _plural_category(number, rule: dict) -> str:
     ("integer") and one on the visible fraction digits ("fraction"). A
     condition lists the last digits and the last two digits that put the
     operand in the category, as in the CLDR plural rules of hr and bs:
-    ``{"one": {"integer": {"last_digit": [1], "not_last_two": [11]}}}``.
+    ``{"one": {"integer": {"last_digit": [1], "not_last_two": [11]}}}``,
+    or the operands it holds exactly: ``{"integer": {"equals": [1]}}``.
     A number with a spoken fraction takes the fraction condition."""
     whole, fraction = _operands(number)
     part, operand = ("integer", whole) if fraction is None else ("fraction", fraction)
     for category, conditions in rule.items():
         cond = conditions.get(part)
-        if cond and operand % 10 in cond["last_digit"] \
-                and operand % 100 not in cond["not_last_two"]:
+        if cond and (operand in cond.get("equals", ())
+                     or operand % 10 in cond.get("last_digit", ())
+                     and operand % 100 not in cond.get("not_last_two", ())):
             return category
     return "other"
 
 
-def _unit_word(unit: str, count, lang: str) -> str:
+def _unit_word(unit: str, count, lang: str, prefix: str = "") -> str:
     """The noun of ``unit`` for ``count``. A language whose date_words.json
     has a "plural_rule" and "plural_forms" takes the form of the count's
     plural category; the others take the singular for 1 and the plural
-    otherwise."""
+    otherwise. With ``prefix`` "duration_", the "duration_plural_rule" and
+    "duration_plural_forms" of the language come first."""
     words = _words(lang)
-    if "plural_rule" in words:
-        category = _plural_category(count, words["plural_rule"])
-        return words["plural_forms"][unit][category]
+    for key in (prefix, ""):
+        if key + "plural_rule" in words:
+            category = _plural_category(count, words[key + "plural_rule"])
+            return words[key + "plural_forms"][unit][category]
     return words[unit if count == 1 else unit + "s"]
 
 
-def _agree(number_words: str, unit: str, count, lang: str) -> str:
-    """Give the last word of a spelled whole ``count`` the gender of ``unit``,
+def _agree(number_words: str, unit: str, count, lang: str,
+           prefix: str = "") -> str:
+    """Give the words of a spelled whole ``count`` the gender of ``unit``,
     from the "feminine_units" and "feminine_numerals" of date_words.json. A
-    count with a fraction keeps the words ``pronounce_number`` gives."""
+    count with a fraction keeps the words ``pronounce_number`` gives. With
+    ``prefix`` "duration_", the "duration_feminine_units" of the language
+    come first."""
     words = _words(lang)
-    if unit not in words.get("feminine_units", ()) or _operands(count)[1] is not None:
+    units = words.get(prefix + "feminine_units", words.get("feminine_units", ()))
+    if unit not in units or _operands(count)[1] is not None:
         return number_words
-    head, _, last = number_words.rpartition(" ")
-    last = words["feminine_numerals"].get(last, last)
-    return f"{head} {last}" if head else last
+    feminine = words["feminine_numerals"]
+    return " ".join(feminine.get(word, word) for word in number_words.split(" "))
 
 
 def nice_relative_time_generic(lang, when, relative_to):
@@ -131,23 +190,40 @@ def nice_relative_time_generic(lang, when, relative_to):
             return f"{nice} " + _translate_word("seconds", lang)
 
     if seconds < 90:
-        nice = _agree(pronounce_number(seconds, lang=lang), "second", seconds, lang)
-        return f"{nice} " + _unit_word("second", seconds, lang)
+        return _relative_count(seconds, "second", lang)
 
     minutes = int((delta.total_seconds() + 30) // 60)  # +30 to round minutes
     if minutes < 90:
-        nice = _agree(pronounce_number(minutes, lang=lang), "minute", minutes, lang)
-        return f"{nice} " + _unit_word("minute", minutes, lang)
+        return _relative_count(minutes, "minute", lang)
 
     hours = int((minutes + 30) // 60)  # +30 to round hours
     if hours < 36:
-        nice = _agree(pronounce_number(hours, lang=lang), "hour", hours, lang)
-        return f"{nice} " + _unit_word("hour", hours, lang)
+        return _relative_count(hours, "hour", lang)
 
     # TODO: "2 weeks", "3 months", "4 years", etc
     days = int((hours + 12) // 24)  # +12 to round days
-    nice = _agree(pronounce_number(days, lang=lang), "day", days, lang)
-    return f"{nice} " + _unit_word("day", days, lang)
+    return _relative_count(days, "day", lang)
+
+
+def _relative_count(count, unit: str, lang: str) -> str:
+    """``count`` of ``unit`` as ``nice_relative_time`` says it. A language
+    whose date_words.json has "relative_units" takes that one noun for every
+    count, and its "relative_one" template for the count 1."""
+    words = _words(lang)
+    if "relative_units" in words:
+        noun = words["relative_units"][unit]
+        if count == 1:
+            return words["relative_one"].format(unit=noun)
+        return f"{pronounce_number(count, lang=lang)} {noun}"
+    nice = _agree(pronounce_number(count, lang=lang), unit, count, lang)
+    return f"{nice} " + _unit_word(unit, count, lang)
+
+
+def suffixed(word: str, key: str, lang: str) -> str:
+    """``word`` with the suffix that the "``key``" table of date_words.json
+    gives for its last letter, or for "" when the letter has no row."""
+    endings = _words(lang)[key]
+    return word + endings.get(word[-1], endings[""])
 
 
 #: One of a unit takes the form that agrees with the unit's gender, not the
@@ -172,6 +248,7 @@ _ONE_BEFORE_UNIT = {
     "gl": {"day": "un", "hour": "unha", "minute": "un", "second": "un"},
     "it": {"day": "un", "hour": "un'", "minute": "un", "second": "un"},
     "nb": {"minute": "ett", "second": "ett"},
+    "pl": {"hour": "jedna", "minute": "jedna", "second": "jedna"},
     "pt": {"day": "um", "hour": "uma", "minute": "um", "second": "um"},
     "sk": {"day": "jeden", "hour": "jedna", "minute": "jedna", "second": "jedna"},
     "sl": {"day": "en", "hour": "ena", "minute": "ena", "second": "ena"},
@@ -185,6 +262,17 @@ def _count(number, unit, lang):
     if number == 1 and one:
         return one
     return pronounce_number(number, lang)
+
+
+def duration_count(count: int, unit: str, lang: str) -> str:
+    """``count`` of ``unit`` as ``nice_duration`` says it. A count in the
+    "duration_unspoken_counts" of date_words.json is said by the noun alone."""
+    word = _unit_word(unit, count, lang, "duration_")
+    if count in _words(lang).get("duration_unspoken_counts", ()):
+        return word
+    number = _agree(_count(count, unit, lang), unit, count, lang, "duration_")
+    # an elided "un'" joins its noun with no space
+    return number + word if number.endswith("'") else f"{number} {word}"
 
 
 def nice_duration_generic(lang, duration, speech=True):
@@ -208,8 +296,14 @@ def nice_duration_generic(lang, duration, speech=True):
 
     # Do traditional rounding: 2.5->3, 3.5->4, plus this
     # helps in a few cases of where calculations generate
-    # times like 2:59:59.9 instead of 3:00.
-    duration += 0.5
+    # times like 2:59:59.9 instead of 3:00. A language with
+    # "duration_rounding": "truncate" drops the fraction.
+    try:
+        truncate = _words(lang).get("duration_rounding") == "truncate"
+    except NotImplementedError:  # no date_words.json: the display still works
+        truncate = False
+    if not truncate:
+        duration += 0.5
 
     days = int(duration // 86400)
     hours = int(duration // 3600 % 24)
@@ -217,16 +311,11 @@ def nice_duration_generic(lang, duration, speech=True):
     seconds = int(duration % 60)
 
     if speech:
-        parts = []
-        for count, unit in ((days, "day"), (hours, "hour"),
-                            (minutes, "minute"), (seconds, "second")):
-            if count > 0:
-                number = _agree(_count(count, unit, lang), unit, count, lang)
-                word = _unit_word(unit, count, lang)
-                # an elided "un'" joins its noun with no space
-                parts.append(number + word if number.endswith("'")
-                             else f"{number} {word}")
-        out = " ".join(parts)
+        parts = [duration_count(count, unit, lang)
+                 for count, unit in ((days, "day"), (hours, "hour"),
+                                     (minutes, "minute"), (seconds, "second"))
+                 if count > 0]
+        out = _words(lang).get("duration_joiner", " ").join(parts) if parts else ""
     else:
         # M:SS, MM:SS, H:MM:SS, Dd H:MM:SS format
         out = ""
@@ -242,72 +331,3 @@ def nice_duration_generic(lang, duration, speech=True):
         out += str(seconds)
 
     return out
-
-
-#: The most words a spelled number in a remainder is read back from:
-#: "un millón doscientos mil trescientos cuarenta y cinco" is eight.
-_LONGEST_SPELLED_NUMBER = 8
-
-
-def restore_typed_words(remainder: str, text: str,
-                        to_digits: Optional[Callable[[str], str]] = None
-                        ) -> str:
-    """Give the words of a remainder back the spelling the user typed.
-
-    A parser lower-cases the sentence, strips its accents, turns hyphens into
-    spaces and drops punctuation before it reads it, so the remainder holds
-    words the user did not type. Each run of remainder words that matches one
-    of the typed words, in order, is replaced by that word. Case stays lower.
-
-    A parser that turns spelled numbers into digits before it reads passes its
-    converter as ``to_digits``. A digit in the remainder then takes back the
-    longest run of typed words that the converter turns into that digit, so
-    "tres" stays "tres" and "veinte y tres" stays three words.
-    """
-    def bare(word):
-        return "".join(c for c in unicodedata.normalize("NFD", word)
-                       if not unicodedata.combining(c) and c not in "'_")
-
-    typed = []
-    for chunk in text.lower().split():
-        chunk = "".join(c for c in chunk if c not in ".,;?!ºª")
-        parts = [bare(part) for part in chunk.split("-") if bare(part)]
-        if parts:
-            typed.append((chunk, parts))
-
-    words = remainder.split()
-    out = []
-    pos = 0
-    i = 0
-    while i < len(words):
-        for j in range(pos, len(typed)):
-            chunk, parts = typed[j]
-            if [bare(w) for w in words[i:i + len(parts)]] == parts:
-                out.append(chunk)
-                i += len(parts)
-                pos = j + 1
-                break
-            if to_digits is not None and words[i].isdigit():
-                run = _spelled_run(words[i], typed, j, to_digits)
-                if run:
-                    out.append(" ".join(chunk for chunk, _ in typed[j:j + run]))
-                    i += 1
-                    pos = j + run
-                    break
-        else:
-            out.append(words[i])
-            i += 1
-    return " ".join(out)
-
-
-def _spelled_run(digits: str, typed: list, start: int,
-                 to_digits: Callable[[str], str]) -> int:
-    """How many typed words from ``start`` spell ``digits``, longest first.
-
-    Zero when no run spells it.
-    """
-    for size in range(min(_LONGEST_SPELLED_NUMBER, len(typed) - start), 0, -1):
-        phrase = " ".join(chunk for chunk, _ in typed[start:start + size])
-        if to_digits(phrase) == digits:
-            return size
-    return 0

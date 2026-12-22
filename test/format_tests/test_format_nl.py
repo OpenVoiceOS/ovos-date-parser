@@ -29,9 +29,9 @@ class TestNiceDateFormat_nl(unittest.TestCase):
                                13, 22, 3, tzinfo=default_timezone())
 
         self.assertEqual(nice_time(dt, lang="nl-nl"),
-                         "tweeëntwintig over één")
+                         "acht voor halftwee")
         self.assertEqual(nice_time(dt, lang="nl-nl", use_ampm=True),
-                         "tweeëntwintig over één 's middags")
+                         "acht voor halftwee 's middags")
         self.assertEqual(nice_time(dt, lang="nl-nl", speech=False),
                          "1:22")
         self.assertEqual(nice_time(dt, lang="nl-nl", speech=False,
@@ -149,9 +149,9 @@ class TestNiceDateFormat_nl(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                19, 40, 49, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="nl-nl"),
-                         "twintig voor acht")
+                         "tien over halfacht")
         self.assertEqual(nice_time(dt, lang="nl-nl", use_ampm=True),
-                         "twintig voor acht 's avonds")
+                         "tien over halfacht 's avonds")
         self.assertEqual(nice_time(dt, lang="nl-nl", speech=False),
                          "7:40")
         self.assertEqual(nice_time(dt, lang="nl-nl", speech=False,
@@ -178,7 +178,7 @@ class TestNiceDateFormat_nl(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                1, 35, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="nl-nl"),
-                         "vijfentwintig voor twee")
+                         "vijf over halftwee")
 
         dt = datetime.datetime(2017, 1, 31,
                                1, 45, 00, tzinfo=default_timezone())
@@ -198,20 +198,20 @@ class TestNiceDateFormat_nl(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                5, 30, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="nl-nl", use_ampm=True),
-                         "half zes 's nachts")
+                         "halfzes 's nachts")
 
     def test_half_uur_nl(self):
         # Dutch "half vier" counts down to the coming hour: 3:30, not 4:30
         dt = datetime.datetime(2017, 1, 31, 3, 30, 0,
                                tzinfo=default_timezone())
-        self.assertEqual(nice_time(dt, lang="nl-nl"), "half vier")
+        self.assertEqual(nice_time(dt, lang="nl-nl"), "halfvier")
         self.assertEqual(nice_time(dt, lang="nl-nl", speech=False), "3:30")
 
         dt = datetime.datetime(2017, 1, 31, 15, 30, 0,
                                tzinfo=default_timezone())
-        self.assertEqual(nice_time(dt, lang="nl-nl"), "half vier")
+        self.assertEqual(nice_time(dt, lang="nl-nl"), "halfvier")
         self.assertEqual(nice_time(dt, lang="nl-nl", use_ampm=True),
-                         "half vier 's middags")
+                         "halfvier 's middags")
 
     def test_quarter_forms_nl(self):
         dt = datetime.datetime(2017, 1, 31, 7, 15, 0,

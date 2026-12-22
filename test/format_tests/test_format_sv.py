@@ -255,9 +255,9 @@ class TestNiceDateFormat_sv(unittest.TestCase):
                          "tolv femton")
 
         dt = datetime.datetime(2017, 1, 31, 19, 40, 49, tzinfo=default_timezone())
-        self.assertEqual(nice_time(dt, lang="sv-se"), "tjugo minuter i åtta")
+        self.assertEqual(nice_time(dt, lang="sv-se"), "tjugo i åtta")
         self.assertEqual(nice_time(dt, lang="sv-se", use_ampm=True),
-                         "tjugo minuter i åtta på kvällen")
+                         "tjugo i åtta på kvällen")
         self.assertEqual(nice_time(dt, lang="sv-se", speech=False),
                          "07:40")
         self.assertEqual(nice_time(dt, lang="sv-se", speech=False,
@@ -282,7 +282,7 @@ class TestNiceDateFormat_sv(unittest.TestCase):
 
         dt = datetime.datetime(2017, 1, 31, 1, 35, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="sv-se"),
-                         "tjugofem minuter i två")
+                         "fem över halv två")
 
         dt = datetime.datetime(2017, 1, 31, 1, 45, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="sv-se"), "kvart i två")

@@ -6,7 +6,7 @@ hand-derived from the fixed anchor, Saturday 17 October 2026 12:00. A lone
 spoken hour takes the next twelve-hour reading after the anchor (ruling 17),
 so "alle tre" is 15:00 that day.
 """
-import inspect
+from importlib.resources import files
 import json
 import re
 import unittest
@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 import ovos_date_parser
-from ovos_date_parser import dates_it, extract_datetime
+from ovos_date_parser import extract_datetime
 
 ANCHOR = datetime(2026, 10, 17, 12, 0, tzinfo=ZoneInfo("Europe/Lisbon"))
 
@@ -42,8 +42,6 @@ HOUR_RANGE = _defect("https://github.com/TigreGotico/chronologia/issues/1032")
 # A part of the day said before the clock ("stasera alle otto") names the
 # half of the day the hour is in.
 DAYPART_THEN_CLOCK = _defect("https://github.com/TigreGotico/chronologia/issues/1002")
-# "stasera dieci meno un quarto" gives no reading.
-DAYPART_THEN_MENO = _defect("https://github.com/TigreGotico/chronologia/issues/1234")
 # "le", "dalle" and "delle" carry the clock as "alle" does.
 ARTICLE_CLOCK = _defect("https://github.com/TigreGotico/chronologia/issues/1032")
 # "presto" and "tardi" beside an hour.
@@ -78,8 +76,8 @@ def test_a_date_beside_presto_or_tardi_is_still_read():
     ("domani alle 7", datetime(2026, 10, 18, 7)),
     _row("domani alle 7 presto", datetime(2026, 10, 18, 6), marks=EARLY_LATE),
     # either word before the hour changes nothing
-    _row("domani presto alle 7", datetime(2026, 10, 18, 7), marks=EARLY_LATE),
-    _row("domani tardi alle 7", datetime(2026, 10, 18, 7), marks=EARLY_LATE),
+    _row("domani presto alle 7", datetime(2026, 10, 18, 7)),
+    _row("domani tardi alle 7", datetime(2026, 10, 18, 7)),
 ])
 def test_presto_and_tardi_beside_an_hour(text, expected):
     assert _dt(text) == expected
@@ -91,8 +89,12 @@ def _vocabulary():
     for path in res.glob("*.json"):
         text = path.read_text(encoding="utf8")
         words.update(re.findall(r"[^\W\d_]+", text.lower()))
-    source = inspect.getsource(dates_it)
-    words.update(re.findall(r"['\"]([^\W\d_]+)['\"]", source.lower()))
+    # the clock words that nice_time writes
+    data = json.loads(files("chronologia").joinpath(
+        "locale", "it", "spoken.json").read_text(encoding="utf8"))
+    data.pop("source")
+    words.update(re.findall(r"[^\W\d_]+", json.dumps(data, ensure_ascii=False).lower()))
+    words.update(("zero", "trenta", "tre", "quarti", "della"))
     return sorted(words)
 
 
@@ -244,9 +246,7 @@ def test_meno_without_a_clock_hour_has_no_time(text):
 @pytest.mark.parametrize("text,expected", [
     ("alle dieci meno cinque", datetime(2026, 10, 17, 21, 55)),
     ("le tre meno un quarto", datetime(2026, 10, 17, 14, 45)),
-    pytest.param("stasera dieci meno un quarto",
-                 datetime(2026, 10, 17, 21, 45),
-                 marks=DAYPART_THEN_MENO),
+    ("stasera dieci meno un quarto", datetime(2026, 10, 17, 21, 45)),
     ("ore 3 meno 10", datetime(2026, 10, 17, 14, 50)),
 ])
 def test_meno_after_a_clock_hour(text, expected):

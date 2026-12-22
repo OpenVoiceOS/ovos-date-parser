@@ -115,7 +115,6 @@ class TestAbsoluteClockTimes(unittest.TestCase):
         # band is 00:00 to 05:00, so its middle is 02:30 the next day
         self.assertEqual(extract("heute nacht")[0], dt(2117, 9, 4, 2, 30))
 
-    @pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1033")
     def test_morning_tomorrow_with_clock(self):
         self.assertEqual(extract("morgen früh um 6 uhr")[0], dt(2117, 9, 4, 6))
 
@@ -148,8 +147,6 @@ class TestRelativeDays(unittest.TestCase):
         self.assertEqual(res.strftime("%A"), "Friday")
         self.assertLess(res.replace(tzinfo=None), ANCHOR)
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1034")
     def test_days_offset_with_clock(self):
         self.assertEqual(extract("in 3 tagen um 15 uhr")[0], dt(2117, 9, 6, 15))
 

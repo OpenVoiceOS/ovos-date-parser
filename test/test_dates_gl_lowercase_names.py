@@ -24,7 +24,7 @@ class TestGalicianLowercaseNames(unittest.TestCase):
         for month, name in enumerate(MONTHS, 1):
             self.assertEqual(nice_month(datetime(2018, month, 5), "gl"), name)
             self.assertEqual(nice_day(datetime(2018, month, 5), "gl-ES"),
-                             f"5 {name}")
+                             f"5 de {name}")
 
     def test_weekday_names(self):
         # 2018-03-05 is a Monday
@@ -34,9 +34,9 @@ class TestGalicianLowercaseNames(unittest.TestCase):
     def test_names_inside_a_date(self):
         dt = datetime(2018, 3, 5, 16, 20)
         self.assertEqual(nice_date(dt, "gl"),
-                         "luns, cinco de marzo de dous mil e dezaoito")
+                         "luns, cinco de marzo de dous mil dezaoito")
         self.assertTrue(nice_date_time(dt, "gl").startswith(
-            "luns, cinco de marzo de dous mil e dezaoito "))
+            "luns, cinco de marzo de dous mil dezaoito "))
 
 
 if __name__ == "__main__":

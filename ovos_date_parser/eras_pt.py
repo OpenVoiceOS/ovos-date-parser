@@ -15,7 +15,7 @@ scanner.
 """
 from functools import lru_cache
 
-from ovos_number_parser.numbers_pt import PT_PT
+from ovos_number_parser import numbers_to_digits
 
 from ovos_date_parser.eras_scan import (EraPatterns, extract_era_date,
                                         load_era_patterns)
@@ -42,4 +42,4 @@ def extract_era_date_pt(text: str):
     :func:`ovos_date_parser.eras_scan.extract_era_date` for the contract.
     """
     return extract_era_date(text, _era_patterns_pt(),
-                            normalize=PT_PT.numbers_to_digits)
+                            normalize=lambda s: numbers_to_digits(s, "pt-PT"))

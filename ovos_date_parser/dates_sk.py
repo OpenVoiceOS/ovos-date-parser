@@ -1,4 +1,4 @@
-from ovos_number_parser.numbers_sk import pronounce_number_sk
+from ovos_number_parser import pronounce_number
 
 
 # feminine genitive ordinals, used by the traditional "pol" idiom
@@ -54,20 +54,20 @@ def nice_time_sk(dt, speech=True, use_24hour=True, use_ampm=False,
         speak = ""
         # Either "0 8 sto" or "13 sto"
         if string[0] == '0':
-            speak += pronounce_number_sk(int(string[0])) + " "
-            speak += pronounce_number_sk(int(string[1]))
+            speak += pronounce_number(int(string[0]), lang="sk") + " "
+            speak += pronounce_number(int(string[1]), lang="sk")
         else:
-            speak = pronounce_number_sk(int(string[0:2]))
+            speak = pronounce_number(int(string[0:2]), lang="sk")
 
         speak += " "
         if string[3:5] == '00':
             speak += "sto"
         else:
             if string[3] == '0':
-                speak += pronounce_number_sk(0) + " "
-                speak += pronounce_number_sk(int(string[4]))
+                speak += pronounce_number(0, lang="sk") + " "
+                speak += pronounce_number(int(string[4]), lang="sk")
             else:
-                speak += pronounce_number_sk(int(string[3:5]))
+                speak += pronounce_number(int(string[3:5]), lang="sk")
         return speak
     else:
         if dt.hour == 0 and dt.minute == 0:
@@ -78,13 +78,13 @@ def nice_time_sk(dt, speech=True, use_24hour=True, use_ampm=False,
         hour = dt.hour % 12 or 12  # 12 hour clock and 0 is spoken as 12
         next_hour = (dt.hour + 1) % 12 or 12
         if traditional and dt.minute == 15:
-            speak = "štvrť na " + pronounce_number_sk(next_hour)
+            speak = "štvrť na " + pronounce_number(next_hour, lang="sk")
         elif traditional and dt.minute == 30:
             speak = "pol " + _ORDINAL_FEM_GEN_SK[next_hour]
         elif traditional and dt.minute == 45:
-            speak = "trištvrte na " + pronounce_number_sk(next_hour)
+            speak = "trištvrte na " + pronounce_number(next_hour, lang="sk")
         else:
-            speak = pronounce_number_sk(hour)
+            speak = pronounce_number(hour, lang="sk")
 
             if dt.minute == 0:
                 if not use_ampm:
@@ -92,7 +92,7 @@ def nice_time_sk(dt, speech=True, use_24hour=True, use_ampm=False,
             else:
                 if dt.minute < 10:
                     speak += " nula"
-                speak += " " + pronounce_number_sk(dt.minute)
+                speak += " " + pronounce_number(dt.minute, lang="sk")
 
         if use_ampm:
             if dt.hour > 11:

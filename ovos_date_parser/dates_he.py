@@ -158,13 +158,13 @@ def nice_date_he(dt: datetime, now: datetime = None, include_weekday=True):
     """
     day = pronounce_number(dt.day, lang="he", gender=GrammaticalGender.MASCULINE)
     if now is not None:
-        if dt.year == now.year and dt.month == now.month:
-            if dt.day == now.day:
-                return "היום"
-            if dt.day == now.day + 1:
-                return "מחר"
-            if dt.day == now.day - 1:
-                return "אתמול"
+        days = dt.toordinal() - now.toordinal()
+        if days == 0:
+            return "היום"
+        if days == 1:
+            return "מחר"
+        if days == -1:
+            return "אתמול"
         nice = day
         if dt.month != now.month or dt.year != now.year:
             nice = nice + " ב" + nice_month_he(dt)

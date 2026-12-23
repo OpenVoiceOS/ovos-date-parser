@@ -154,8 +154,9 @@ def nice_date_el(dt, now=None, include_weekday=True):
         dt (datetime): date to format (assumed already in local timezone)
         now (datetime): reference date; when supplied the returned date is
             shortened (the year is dropped when it matches ``now``'s year,
-            the month when it matches ``now``'s month, and same-day dates
-            collapse to 'σήμερα').
+            the month when the month and the year match, and the day of
+            ``now``, the next and the previous one are 'σήμερα', 'αύριο'
+            and 'χθες').
         include_weekday (bool): prepend the weekday name. Defaults to True.
     Returns:
         (str): the formatted date
@@ -163,13 +164,14 @@ def nice_date_el(dt, now=None, include_weekday=True):
     day = pronounce_number(dt.day, lang="el")
     if now is not None:
         nice = day
-        if dt.day == now.day:
+        days = dt.toordinal() - now.toordinal()
+        if days == 0:
             return "σήμερα"
-        if dt.day == now.day + 1:
+        if days == 1:
             return "αύριο"
-        if dt.day == now.day - 1:
+        if days == -1:
             return "χθες"
-        if dt.month != now.month:
+        if dt.month != now.month or dt.year != now.year:
             nice = nice + " " + MONTHS_GEN_EL[dt.month]
         if dt.year != now.year:
             nice = nice + " " + nice_year_el(dt)

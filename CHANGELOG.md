@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.2a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.2a2) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.2a1...22.0.2a2)
+
+**Merged pull requests:**
+
+- test: pin the values that chronologia 0.66.3a1 reads right [\#830](https://github.com/OpenVoiceOS/ovos-date-parser/pull/830) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a11...22.0.2a1)
@@ -397,10 +405,6 @@
 ## [0.41.8a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a1) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.7a1...0.41.8a1)
-
-**Merged pull requests:**
-
-- test: unmark three rows chronologia 0.55.13a1 reads [\#720](https://github.com/OpenVoiceOS/ovos-date-parser/pull/720) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.7a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.7a1) (2026-12-02)
 

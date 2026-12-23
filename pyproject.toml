@@ -58,7 +58,8 @@ dependencies = [
     # 0.63.0a1 has the Ukrainian clock the uk routing relies on.
     # 0.66.3a1 reads fa "پس فردا", nb "i morgen tidlig", sv "en kvart timme"
     # and de "um 9 Uhr eine Stunde vor", which the tests pin.
-    "chronologia>=0.66.3a1",
+    # 0.66.7a1 reads the fa verb prefix "می" as no month.
+    "chronologia>=0.66.7a1",
 ]
 dynamic = ["version"]
 

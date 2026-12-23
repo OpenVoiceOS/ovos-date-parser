@@ -248,8 +248,6 @@ def test_extractdatetime_open_fa(text, expected, remainder):
 # "می" before a verb is the prefix of the present and the past continuous
 # ("می کشد", "it takes"; "می خوام", "I want"), not a month name.
 @pytest.mark.parametrize("text", ["این فیلم طول می کشد", "می خوام برم"])
-@pytest.mark.xfail(strict=True,
-                   reason="https://github.com/TigreGotico/chronologia/issues/989")
 def test_the_verb_prefix_mi_is_no_month(text):
     assert extract_datetime(text, ANCHOR) is None
 

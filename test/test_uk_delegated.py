@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from ovos_date_parser import nice_date_time, nice_duration, nice_time
+from ovos_date_parser import nice_date_time, nice_duration, nice_relative_time, nice_time
 
 _UNITS = ["нуль", "один", "два", "три", "чотири", "п'ять", "шість", "сім",
           "вісім", "дев'ять", "десять", "одинадцять", "дванадцять",
@@ -169,3 +169,15 @@ def test_duration_source_forms(seconds, text):
 def test_duration_display():
     assert nice_duration(5000, "uk", speech=False) == "1:23:20"
     assert nice_duration(500000, "uk", speech=False) == "5d 18:53:20"
+
+
+@pytest.mark.parametrize("delta, expected", [
+    (timedelta(seconds=2), "дві секунди"),
+    (timedelta(minutes=21), "двадцять одна хвилина"),
+    (timedelta(hours=2), "дві години"),
+    (timedelta(minutes=12), "дванадцять хвилин"),
+    (timedelta(days=2), "два дні"),
+])
+def test_relative_time_agreement(delta, expected):
+    now = datetime(2026, 12, 16, 10)
+    assert nice_relative_time(now + delta, now, "uk") == expected

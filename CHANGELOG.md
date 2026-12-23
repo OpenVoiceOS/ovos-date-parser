@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.2a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.2a3) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.2a2...22.0.2a3)
+
+**Merged pull requests:**
+
+- test: the Persian verb prefix is no month name [\#832](https://github.com/OpenVoiceOS/ovos-date-parser/pull/832) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.2a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.2a2) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.2a1...22.0.2a2)

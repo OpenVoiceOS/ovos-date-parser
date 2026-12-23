@@ -26,3 +26,22 @@ def test_whole_seconds(lang, seconds, expected):
 ])
 def test_whole_seconds_without_a_decimal(lang, seconds, expected):
     assert nice_relative_time(REF + timedelta(seconds=seconds), REF, lang) == expected
+
+
+#: CLDR 48: the gender of duration-second in units.json, and the "1:" rule of
+#: that gender in the %spellout-cardinal rules of rbnf. Bokmål "sekund" is
+#: neuter in Bokmålsordboka.
+@pytest.mark.parametrize("lang,expected", [
+    ("pl", "jedna sekunda"),
+    ("sk", "jedna sekunda"),
+    ("bg", "една секунда"),
+    ("de", "eine Sekunde"),
+    ("fr", "une seconde"),
+    ("it", "un secondo"),
+    ("es", "un segundo"),
+    ("pt", "um segundo"),
+    ("nb", "ett sekund"),
+    ("en", "one second"),
+])
+def test_one_second_agrees_with_the_unit(lang, expected):
+    assert nice_relative_time(REF + timedelta(seconds=1), REF, lang) == expected

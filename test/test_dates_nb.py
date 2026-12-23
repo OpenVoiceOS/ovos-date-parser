@@ -285,8 +285,8 @@ class TestRealSentencesNb(unittest.TestCase):
         dt, _ = self._dt("jeg reiser 15. august 2021")
         self.assertEqual(dt.date(), datetime(2021, 8, 15).date())
 
-    @pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1033")
     def test_tomorrow_morning_qualifier(self):
+        # the middle of the CLDR nb morning, 06:00-10:00
         dt, _ = self._dt("vekk meg i morgen tidlig")
         self.assertEqual(dt, datetime(2017, 6, 28, 8, 0))
 

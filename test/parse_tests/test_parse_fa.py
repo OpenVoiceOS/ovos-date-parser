@@ -221,15 +221,10 @@ ANCHOR = datetime(2017, 6, 27, 13, 4, tzinfo=default_timezone())
     pytest.param("الان ساعت اینه", "2017-06-27 13:04:00", "ساعت اینه",
                  marks=pytest.mark.xfail(
                      strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
-    pytest.param("پس فردا", "2017-06-29 00:00:00", "",
-                 marks=pytest.mark.xfail(
-                     strict=True,
-                     reason="https://github.com/TigreGotico/chronologia/issues/992")),
+    # CLDR fa, day field: "پس‌فردا" is two days from today
+    pytest.param("پس فردا", "2017-06-29 00:00:00", ""),
     pytest.param("آب و هوا پس فردا چطوره؟", "2017-06-29 00:00:00",
-                 "آب و هوا چطوره",
-                 marks=pytest.mark.xfail(
-                     strict=True,
-                     reason="https://github.com/TigreGotico/chronologia/issues/992")),
+                 "آب و هوا چطوره"),
     # the middle of the 12:00-19:00 afternoon band
     pytest.param("هوای امروز بعد از ظهر چطوره؟", "2017-06-27 15:30:00",
                  "هوای چطوره",

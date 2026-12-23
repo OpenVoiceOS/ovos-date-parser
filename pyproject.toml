@@ -56,7 +56,9 @@ dependencies = [
     # Spanish article of a standalone time.
     # 0.62.8a1 keeps the morning band of "mañana temprano".
     # 0.63.0a1 has the Ukrainian clock the uk routing relies on.
-    "chronologia>=0.63.0a1",
+    # 0.66.3a1 reads fa "پس فردا", nb "i morgen tidlig", sv "en kvart timme"
+    # and de "um 9 Uhr eine Stunde vor", which the tests pin.
+    "chronologia>=0.66.3a1",
 ]
 dynamic = ["version"]
 

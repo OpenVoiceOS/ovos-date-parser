@@ -716,6 +716,8 @@ QUARTERS_OF_AN_HOUR_IN_THE_LAYER = [
      datetime(2026, 12, 24, 23, 15), ""),
     ("de-DE", "eine viertel Stunde vor Weihnachten",
      datetime(2026, 12, 24, 23, 45), ""),
+    ("sv-SE", "en kvart timme före jul",
+     datetime(2026, 12, 24, 23, 45), ""),
     # chronologia counts its one hour from 09:00; the quarter is 08:45
     ("es-ES", "recuérdame un cuarto de hora antes de navidad a las 9",
      datetime(2026, 12, 25, 8, 45), "recuérdame"),
@@ -762,8 +764,6 @@ def test_extract_datetime_reads_a_quarter_of_an_hour(lang, utterance,
     # a whole number left over is no part of the count "an hour"
     ("en-US", "remind me 2 an hour before christmas",
      "remind me 2 an hour before"),
-    # "en kvart" is one number of 0.25, and "kvart" is counted again
-    ("sv-SE", "en kvart timme före jul", "en kvart timme före"),
     # chronologia reads "media hora" and leaves "un cuarto y"
     ("es-ES", "un cuarto y media hora antes de navidad",
      "un cuarto y media hora antes de"),
@@ -1000,10 +1000,8 @@ CLOCK_BEFORE_THE_OFFSET = [
      (datetime(2026, 12, 25, 8, 0), "remind me")),
     ("en-US", "at 9am a day and a half before christmas",
      (datetime(2026, 12, 23, 21, 0), "")),
-    # chronologia reads "um 9 Uhr eine" as 09:01 and leaves the hour with
-    # no count, so the holiday is read alone
     ("de-DE", "um 9 Uhr eine Stunde vor Weihnachten",
-     (datetime(2026, 12, 25, 0, 0), "um 9 Uhr eine Stunde vor")),
+     (datetime(2026, 12, 25, 8, 0), "")),
     # chronologia reads "half of two weeks" after a clock as two weeks, so
     # the holiday is read alone
     ("en-US", "at 9am half of two weeks before christmas",

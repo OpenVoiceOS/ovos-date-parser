@@ -83,11 +83,12 @@ phrase. The value is a `date` when a `datetime` can hold it and an `AstroDate`
 otherwise. `load_era_patterns(lang, locale_dir=...)` builds the pattern table
 of a language from its `.voc` phrase files.
 
-Six languages have a ready function: `extract_era_date_en`, `extract_era_date_pt`,
-`extract_era_date_es`, `extract_era_date_fr`, `extract_era_date_de` and
-`extract_era_date_it`. Each takes the text and answers like `extract_era_date`.
-The pattern tables are the lazy names `ERA_PATTERNS_EN`, `ERA_PATTERNS_PT`,
-`ERA_PATTERNS_ES`, `ERA_PATTERNS_FR`, `ERA_PATTERNS_DE` and `ERA_PATTERNS_IT`.
+Seven languages have a ready function: `extract_era_date_en`, `extract_era_date_pt`,
+`extract_era_date_es`, `extract_era_date_fr`, `extract_era_date_de`,
+`extract_era_date_it` and `extract_era_date_da`. Each takes the text and answers
+like `extract_era_date`. The pattern tables are the lazy names `ERA_PATTERNS_EN`,
+`ERA_PATTERNS_PT`, `ERA_PATTERNS_ES`, `ERA_PATTERNS_FR`, `ERA_PATTERNS_DE`,
+`ERA_PATTERNS_IT` and `ERA_PATTERNS_DA`.
 
 ```python
 >>> from ovos_date_parser import extract_era_date_en, extract_era_date_pt, extract_era_date, load_era_patterns

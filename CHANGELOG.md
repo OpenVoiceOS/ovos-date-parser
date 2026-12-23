@@ -1,5 +1,22 @@
 # Changelog
 
+## [22.0.2a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.2a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a11...22.0.2a1)
+
+**Closed issues:**
+
+- uk: nice\_relative\_time writes «два секунд» and «двадцять один хвилин» [\#823](https://github.com/OpenVoiceOS/ovos-date-parser/issues/823)
+
+**Merged pull requests:**
+
+- ci: publish the alpha when a fork pull request is merged [\#827](https://github.com/OpenVoiceOS/ovos-date-parser/pull/827) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(uk\): use plural and gender agreement in relative time [\#826](https://github.com/OpenVoiceOS/ovos-date-parser/pull/826) ([hunkyukang](https://github.com/hunkyukang))
+
+## [22.0.1a11](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a11) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a10...22.0.1a11)
+
 ## [22.0.1a10](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.1a10) (2026-12-16)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.1a9...22.0.1a10)
@@ -373,10 +390,6 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a2...0.41.8a3)
 
-**Merged pull requests:**
-
-- refactor: use only the public ovos-number-parser API [\#719](https://github.com/OpenVoiceOS/ovos-date-parser/pull/719) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.8a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a2) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a1...0.41.8a2)
@@ -392,10 +405,6 @@
 ## [0.41.7a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.7a1) (2026-12-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.6a4...0.41.7a1)
-
-**Merged pull requests:**
-
-- fix: stop importing private names from ovos-number-parser [\#717](https://github.com/OpenVoiceOS/ovos-date-parser/pull/717) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.6a4](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.6a4) (2026-12-02)
 

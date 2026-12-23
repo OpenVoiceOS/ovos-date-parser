@@ -1,5 +1,17 @@
 # Changelog
 
+## [22.0.3a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.3a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.2a3...22.0.3a1)
+
+**Closed issues:**
+
+- nice\_date in Greek and Hebrew: wrong or missing today, tomorrow and yesterday when the month changes [\#834](https://github.com/OpenVoiceOS/ovos-date-parser/issues/834)
+
+**Merged pull requests:**
+
+- fix: Greek and Hebrew dates compare whole calendar days [\#835](https://github.com/OpenVoiceOS/ovos-date-parser/pull/835) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.2a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.2a3) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.2a2...22.0.2a3)
@@ -390,17 +402,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.9a1...0.41.9a2)
 
-**Merged pull requests:**
-
-- refactor\(pt\): write times, dates and years through chronologia.spoken [\#726](https://github.com/OpenVoiceOS/ovos-date-parser/pull/726) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.41.9a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.9a1) (2026-12-03)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.41.8a3...0.41.9a1)
-
-**Merged pull requests:**
-
-- fix: route zh and ja to chronologia [\#724](https://github.com/OpenVoiceOS/ovos-date-parser/pull/724) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.41.8a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.41.8a3) (2026-12-03)
 

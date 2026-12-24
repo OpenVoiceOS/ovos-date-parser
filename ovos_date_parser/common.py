@@ -183,6 +183,8 @@ def nice_relative_time_generic(lang, when, relative_to):
 
     seconds = delta.total_seconds()
     if seconds < 1:
+        # "now" of ast, az, ca, cs, da, de, es, eu, fa, gl, hu, it, nl, pl, ru,
+        # sl, sv and uk: CLDR 48 dateFields.json, second, relative-type-0
         try:
             return _translate_word("now", lang)
         except NotImplementedError:
@@ -215,7 +217,7 @@ def _relative_count(count, unit: str, lang: str) -> str:
         if count == 1:
             return words["relative_one"].format(unit=noun)
         return f"{pronounce_number(count, lang=lang)} {noun}"
-    nice = _agree(pronounce_number(count, lang=lang), unit, count, lang)
+    nice = _agree(_count(count, unit, lang), unit, count, lang)
     return f"{nice} " + _unit_word(unit, count, lang)
 
 

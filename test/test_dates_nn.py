@@ -144,8 +144,6 @@ class TestAdversarialNn(unittest.TestCase):
     def test_whitespace_only(self):
         self.assertIsNone(extract_datetime("   ", "nn", anchorDate=ANCHOR))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/990")
     def test_gibberish_no_date(self):
         self.assertIsNone(
             extract_datetime("hei korleis går det", "nn", anchorDate=ANCHOR))

@@ -166,7 +166,7 @@ nice_time(dt, "ca", use_24hour=True, variant=TimeVariantCA.BELL)           # "un
 
 ### `nice_date(dt, lang, now=None, include_weekday=True)`
 
-Write a date as words. `now` is a reference date. With it, the text drops fields that the two dates share. Yesterday, today and tomorrow also get their own words, except in `an` and `fy`. `include_weekday=False` drops the weekday.
+Write a date as words. `now` is a reference date. With it, the text can drop the month and the year when the two dates share them. Yesterday, today and tomorrow also get their own words, except in `an` and `fy`. `include_weekday=False` drops the weekday.
 
 ```python
 from datetime import datetime

@@ -1,85 +1,50 @@
 # ovos-date-parser: agent guide
 
-<!-- agent-hint
-covers: the purpose, repository map, setup, test commands and hard rules for a change to ovos-date-parser
-source: ovos_date_parser/__init__.py:CHRONOLOGIA_LOCALES, test/test_reader_lang.py, test/test_deprecated_readers.py, test/test_lang_parity.py
-generated: no
-verify: grep -oP '^\| \x60\K[^\x60,]*' AGENTS.md | grep -v '<' | xargs ls -d > /dev/null || exit 1
-see: docs/index.md, docs/how-it-works.md, docs/api.md, docs/writers.md, docs/languages.md, docs/adding-a-language.md
--->
-
-Read this file before you change anything in the repository.
-
-`ovos-date-parser` reads date, time and duration phrases and writes values
-back as words. Reading goes to [chronologia](https://github.com/TigreGotico/chronologia).
-Writing lives in this package.
+`ovos-date-parser` reads date, time and duration phrases through [chronologia](https://github.com/TigreGotico/chronologia) and writes values back as words. Read [docs/index.md](docs/index.md) for the pages.
 
 ## Repository map
 
-The public code:
-
 | Path | Holds |
 |---|---|
-| `ovos_date_parser/__init__.py` | The public functions, the reader routing (`CHRONOLOGIA_LOCALES`, `_reader_lang`), the dispatch of every `nice_*` function and the deprecated reader names |
+| `ovos_date_parser/__init__.py` | The public functions, `CHRONOLOGIA_LOCALES`, the dispatch of each `nice_*` function and the deprecated reader names |
+| `ovos_date_parser/_delegate.py` | The `DELEGATED` table, the calls to `chronologia.spoken`, and the Catalan, Arabic and Basque clocks |
+| `ovos_date_parser/common.py` | The writer set, `writer_lang` and the shared duration and relative-time writers |
 | `ovos_date_parser/duration.py` | `DurationResolution` and `convert_duration` |
 | `ovos_date_parser/spoken.py` | `spoken_time`, `spoken_date` and `spoken_year` for nl, it and pt |
-| `ovos_date_parser/holidays.py` | Named holidays, answered through chronologia |
-
-The writers, the data and the re-exports:
-
-| Path | Holds |
-|---|---|
-| `ovos_date_parser/dates_<code>.py` | The writers of one language: `nice_time_<code>` and the date family |
-| `ovos_date_parser/res/<code>/` | `date_time.json` for the generic date writer, `date_words.json` for the generic duration writer |
-| `ovos_date_parser/locale/<code>/*.voc` | Phrase files that overlay chronologia's, file by file |
-| `ovos_date_parser/astrodate.py`, `eras.py`, `calendars.py`, `cycles.py`, `regnal.py`, `roman.py` | Import paths that re-export chronologia |
-
-The tests, the docs and the scripts:
-
-| Path | Holds |
-|---|---|
-| `test/` | The tests. Writers in `test/format_tests/`, reader routing in `test/test_chronologia_*.py` |
-| `docs/` | The documentation. [docs/index.md](docs/index.md) sets the reading order |
-| `docs/plots/` | The script that builds the plot in `docs/img/` |
+| `ovos_date_parser/holidays.py` | Named holidays through chronologia |
+| `ovos_date_parser/dates_<code>.py` | The writer functions of one language |
+| `ovos_date_parser/res/` | The data of the shared writers and the display strings |
+| `ovos_date_parser/locale/<code>/*.voc` | Phrase files that replace chronologia's, file by file |
+| `test/` | The tests. Writer tests are in `test/format_tests/` and `test/test_dates_*.py` |
+| `docs/` | The documentation and `check_examples.py` |
 | `examples/` | Runnable scripts |
 
-## Setup
+## Setup and tests
 
 ```bash
-unset VIRTUAL_ENV
 uv venv .venv
-uv pip install -p .venv/bin/python --prerelease=allow -e . pytest matplotlib
+uv pip install --python .venv/bin/python --prerelease=allow -e . pytest pytest-timeout pytest-cov
+.venv/bin/python -m pytest test
+.venv/bin/python -m pytest test --cov=ovos_date_parser
+python3 docs/check_examples.py
 ```
 
-Use [uv](https://docs.astral.sh/uv/), never pip. Build the venv inside the
-checkout. matplotlib is for the plot script only.
+- `.github/workflows/build_tests.yml` runs `test/` and the OpenVoiceOS docs check.
+- `.github/workflows/coverage.yml` runs `test/` with coverage of `ovos_date_parser`.
+- No workflow runs `docs/check_examples.py`. Run it after a change to the code or the docs.
 
-## Tests
+## Rules that a test or a workflow enforces
 
-```bash
-PYTHONPATH=$PWD .venv/bin/python -m pytest test/test_reader_lang.py test/test_deprecated_readers.py
-PYTHONPATH=$PWD .venv/bin/python -m pytest test
-```
+1. An import of the package writes nothing to `HOME`, does not import `ovos_config` and builds no phrase table (`test/test_import_side_effects.py`).
+2. The version block of `version.py` holds four integer literals, and each `res/` JSON file is package data (`test/test_packaging.py`). Each imported distribution is a declared dependency.
+3. Each locale of `CHRONOLOGIA_LOCALES` reads through chronologia (`test/test_chronologia_routing.py`). A reading defect belongs in chronologia.
+4. Each language of the last `LANGS` list in `test/test_lang_parity.py` writes each function of that test.
+5. The deprecated reader names warn and name the next major version (`test/test_deprecated_readers.py`).
+6. The release workflow `.github/workflows/release_workflow.yml` sets `version.py`. Do not edit it by hand.
 
-Run the first line while you work. Run the second before you push.
+## Rules of the docs
 
-## Rules
-
-1. Dates and durations read through chronologia. The ja and zh fallbacks have readers in this package. A reading defect belongs in chronologia. A language joins the reading set only through `CHRONOLOGIA_LOCALES` ([adding-a-language](docs/adding-a-language.md)).
-
-2. A writer takes every word from a source. Name the source of every table beside it, as the Basque clock tables in `_delegate.py` do. Take expected strings in tests from a source, never from the output of the code ([adding-a-language](docs/adding-a-language.md#writing-add-a-nice_-module)).
-
-3. A writer that you add has a branch in `nice_time` in `__init__.py`. It has a branch in another `nice_*` function only when no `res/<code>/` file serves it. It has a branch in `nice_duration` only when the shared writer cannot say the language ([adding-a-language](docs/adding-a-language.md#writing-add-a-nice_-module)).
-
-   `test/test_lang_parity.py` checks the 26 languages in its last `LANGS` assignment. It skips bg, bs, el, et, fi, he, hr, nb, nn and tr, and the four languages that write less (an, fy, id and ms).
-
-4. A per-language reader name such as `extract_datetime_pt` is a deprecated name that warns and carries a computed removal version ([api](docs/api.md#deprecated-reader-names)). Do not add a reader of its own to a `dates_<code>.py` module.
-
-5. Rebuild the plot with `.venv/bin/python docs/plots/writer_coverage.py` when a
-   writer gains or loses a function ([how-it-works](docs/how-it-works.md)).
-
-6. Never edit `ovos_date_parser/version.py`. The workflow `.github/workflows/release_workflow.yml` bumps it.
-
-## Documentation
-
-The [index](docs/index.md) lists every page in reading order.
+- A writer takes each word from a source. Put the source beside the table, and in [docs/delegating-writers.md](docs/delegating-writers.md) for a delegated language.
+- Take each expected string of a test from a source, not from the output of the code.
+- An example output in the docs is a value that a test asserts. Add the pair to `PINS` in `docs/check_examples.py`.
+- To add a language, follow [docs/adding-a-language.md](docs/adding-a-language.md).

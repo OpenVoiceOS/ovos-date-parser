@@ -1,37 +1,22 @@
-# Delegating a writer to chronologia
+# Delegated writers
 
 <!-- agent-hint
-covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_ro_delegated.py, test/test_oc_delegated.py, test/test_pl_delegated.py, test/test_ru_delegated.py, test/test_ar_delegated.py, test/test_uk_delegated.py
+covers: how nice_time, nice_date, nice_date_time and nice_year give a language to chronologia.spoken, the argument mapping, the rules of each language with their sources, and the steps to delegate one more language
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py, ovos_date_parser/spoken.py, test/test_pt_chronologia_delegation.py
 generated: no
-verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE', 'sv-SE', 'sv-FI', 'gl-ES', 'ast-ES', 'an-ES', 'ro-RO', 'ro-MD', 'oc-FR', 'pl-PL'}; assert 'de-DE' in _STANDALONE_DATES"
-see: how-it-works.md, writers.md, adding-a-language.md
+verify: python3 docs/check_examples.py
+see: how-it-works.md, writers.md, adding-a-language.md, languages.md
 -->
 
-Portuguese, Italian, Spanish, German, Dutch, French, Galician, Asturian,
-Aragonese, Romanian, Occitan, Polish, Russian, Ukrainian and Arabic write through
-`chronologia.spoken` where its text equals the legacy text, or where a cited
-rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
-holds the mapping. The legacy writers of the other languages stay as the answer for every shape that chronologia does not write the
-same way, or that no source rules. This page explains the mapping and the
-steps to delegate another language.
+This page says which writers call `chronologia.spoken`, and it gives the rules of each language with their sources. The module `ovos_date_parser/_delegate.py` holds the `DELEGATED` table and the mapping. A language calls chronologia where the chronologia text is the legacy text, or where a cited rule sets the chronologia text. The legacy writer answers each other case.
 
 ## How a call is routed
 
-`nice_time` (with `speech=True`), `nice_date` and `nice_year` ask
-`delegated_writer` first for every language. The table decides which
-language and region it answers for.
+`nice_time` (with `speech=True`), `nice_date` and `nice_year` call `delegated_writer` first for each language.
 
-`chronologia_tag(shape, lang)` returns the tag to give chronologia, or None.
-It returns None when no tag of the language has a chronologia writer, and when
-the language and region are not in `DELEGATED[shape]`. A region that
-chronologia does not write (`pt-AO`) takes the language reading, as the
-legacy writers do.
+`chronologia_tag(shape, lang)` gives the tag for chronologia, or `None`. It answers `None` when no chronologia writer serves the tag, and when the region is in the table for another shape but not for this shape. A region that is in no row of the table, such as `pt-AO`, takes the reading of its language.
 
-`delegated_writer(shape, lang, dt, ...)` turns the legacy arguments into one
-`chronologia.spoken` call. It returns None when the call raises
-`UnsupportedForm`. The caller then runs the legacy function. The text of a
-delegated shape is the same as the legacy text, character for character.
+`delegated_writer(shape, lang, dt, ...)` turns the arguments into a `chronologia.spoken` call. It answers `None` when the call raises `UnsupportedForm`. For a date or a year, it also answers `None` outside the years 1 to 9999 and for a BC year. The caller then runs the legacy writer.
 
 ## Mapping of the arguments
 
@@ -41,6 +26,8 @@ delegated shape is the same as the legacy text, character for character.
 | `nice_time(dt, lang, use_24hour=True)`, minute 0 | `spoken_time(tag, hour, 0)` | `time_24h_hour` |
 | `nice_time(dt, lang)` | `spoken_time(tag, hour, minute, clock="12h", style="phrase")` | `time_phrase` |
 | `nice_time(dt, lang, use_ampm=True)` | `spoken_time(tag, hour, minute, clock="12h", style="phrase", period=True)` | `time_period` |
+| `nice_time` for Kabyle (`_TWELVE_HOUR_ONLY`) | the 12-hour phrase for each clock, with "d " before it (`_CLOCK_PREFIX`) | `time_phrase`, `time_period` |
+| `nice_time` for a region in `_TIME_STYLES` (English, German, Indonesian, Malay, Turkish) | `style="digits"`; for English and German, `"phrase"` at the minutes 15, 30 and 45. For English, the writer adds "a.m." or "p.m." (`_AMPM_MARKS`) | the time shapes |
 | `nice_time(dt, lang, ...)` for a region in `_STANDALONE_TIMES` (Spanish) | the time call above with `standalone=True`: chronologia puts "la" before "una", "las" before the other hours, and no article when the time names the hour after an article ("diez para las doce") | the time shapes |
 | `nice_time(dt, lang)` at a clock time in `_LEGACY_TEXT` (Dutch 00:00, Danish, Swedish and others) | none: the fixed text | not delegated |
 | `nice_time(dt, lang, speech=False)` | none: display text | not delegated |
@@ -48,7 +35,7 @@ delegated shape is the same as the legacy text, character for character.
 | `nice_year(dt, lang, bc=True)`, or a year outside 1 to 9999 | none | not delegated |
 | `nice_date(dt, lang)` | `spoken_date(tag, weekday=w)`, then `", "`, then `spoken_date(tag, day=d, month=m, year=y)` | `date` |
 | `nice_date_time(dt, lang, <reference date>, ...)` for a language that has no own branch (Italian) | the date part as `nice_date`, the time part as `nice_time`; the language template joins them ("alle") | `date`, then the time shapes |
-| `nice_date(dt, lang, <reference date>)` | the same call with the fields of the date that differ from the reference date: always the day, the month when the month or year differs, the year when the year differs. A language in `_PAST_NAMES_MONTH` (Italian, German, French) also names the month for a day on or before the reference day in the same month. A language in `_ALWAYS_NAMES_MONTH` (Dutch) names the month of every day | `date` |
+| `nice_date(dt, lang, <reference date>)` | the same call with the fields of the date that differ from the reference date: always the day, the month when the month or year differs, the year when the year differs. A language in `_PAST_NAMES_MONTH` (Italian, German, French, Basque) also names the month for a day on or before the reference day in the same month. A language in `_ALWAYS_NAMES_MONTH` (Dutch) names the month of every day | `date` |
 | `nice_date(dt, lang)` for a region in `_STANDALONE_DATES` (German, French) | one call `spoken_date(tag, day=d, month=m, year=y, weekday=w, standalone=True)`: the German day takes the strong ordinal, and the French weekday takes no comma after it | `date` |
 | `nice_date(..., include_weekday=False)` | the date part only | `date` |
 | `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: the words of the table `_RELATIVE_DAYS` ("ontem", "hoje", "amanhã"; "ayer", "hoy", "mañana"), or the legacy writer for the other languages | not delegated |
@@ -64,24 +51,39 @@ turned into it.
 
 ## Delegated shapes by language
 
-| Shape | Portuguese | Italian | Spanish | German | Dutch | French | Galician | Asturian | Aragonese | Romanian | Occitan | Polish | Russian |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` (minutes of the hours 0 and 12 stay) | `pl-PL` (the hour 0 stays) | legacy |
-| `time_24h_hour` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` ("en punto" stays) | `ro-RO`, `ro-MD` | `oc-FR` ("zèro zèro" stays) | `pl-PL` | legacy |
-| `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy |
-| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (minutes 0, 10, 15, 30, 40, 45) | `ro-RO`, `ro-MD` | `oc-FR` (00:15 and 12:15 stay) | `pl-PL` (whole hours and minutes 15, 30, 45) | `ru-RU` (minutes not 0; not 0:31 to 0:59 and 12:31 to 12:59) |
-| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (as `time_phrase`, no day period) | `ro-RO`, `ro-MD` | `oc-FR` (period of the moment) | `pl-PL` (as `time_phrase`, no day period) | `ru-RU` (as `time_phrase`) |
-| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` | legacy (the year is chronologia's) | legacy |
-| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` | `pl-PL` (`nice_year` only) | legacy |
+A cell gives the regions that `DELEGATED` routes to chronologia for the shape. "Clock" covers the shapes `time_24h`, `time_24h_hour`, `time_phrase` and `time_period`. A language section below can keep the legacy text for some cases of a routed shape.
 
-For Spanish, German, French, Galician, Asturian, Aragonese, Romanian, Occitan and Polish,
-`ovos_date_parser.spoken`
-stays on the
-legacy path. It refuses them. For Dutch, `ovos_date_parser.spoken` routes the
-date, the time and the year to chronologia.
+| Language | Clock | `time_clock` | `date` | `year` |
+|---|---|---|---|---|
+| Portuguese | `pt-BR`, `pt-PT` | `pt-BR`, `pt-PT` | `pt-BR`, `pt-PT` | `pt-BR`, `pt-PT` |
+| Spanish | `es-AR`, `es-ES`, `es-MX` | no | `es-AR`, `es-ES`, `es-MX` | `es-AR`, `es-ES`, `es-MX` |
+| French | `fr-BE`, `fr-CA`, `fr-CH`, `fr-FR` | no | `fr-BE`, `fr-CA`, `fr-FR` | `fr-BE`, `fr-CA`, `fr-FR` |
+| Italian | `it-CH`, `it-IT` | `it-CH`, `it-IT` | `it-CH`, `it-IT` | `it-CH`, `it-IT` |
+| German | `de-AT`, `de-CH`, `de-DE` | no | `de-AT`, `de-CH`, `de-DE` | `de-AT`, `de-CH`, `de-DE` |
+| Dutch | `nl-BE`, `nl-NL` | no | `nl-BE`, `nl-NL` | `nl-BE`, `nl-NL` |
+| Danish | `da-DK` | no | no | no |
+| Kabyle | `kab-DZ` | no | no | no |
+| Aragonese | `an-ES` | no | `an-ES` | `an-ES` |
+| Asturian | `ast-ES` | no | `ast-ES` | `ast-ES` |
+| Czech | `cs-CZ` | no | no | `cs-CZ` |
+| English | `en-AU`, `en-CA`, `en-GB`, `en-IE`, `en-IN`, `en-NZ`, `en-US`, `en-ZA` | no | no | no |
+| Basque | no | no | `eu-ES` | `eu-ES` |
+| Galician | `gl-ES` | no | `gl-ES` | `gl-ES` |
+| Indonesian | `id-ID` | no | no | no |
+| Malay | `ms-MY` | no | no | no |
+| Norwegian Bokmål | `nb-NO` | no | no | no |
+| Norwegian Nynorsk | `nn-NO` | no | no | no |
+| Occitan | `oc-FR` | no | `oc-FR` | `oc-FR` |
+| Polish | `pl-PL` | no | no | `pl-PL` |
+| Romanian | `ro-MD`, `ro-RO` | no | `ro-MD`, `ro-RO` | `ro-MD`, `ro-RO` |
+| Russian | `ru-RU` | no | no | no |
+| Swedish | `sv-FI`, `sv-SE` | no | no | `sv-FI`, `sv-SE` |
+| Turkish | `tr-TR` | no | no | no |
+| Ukrainian | `uk-UA` | no | no | no |
 
-For Italian, every shape routes to chronologia. A tag that chronologia does
-not write (`it-SM`) takes the language reading.
+The Catalan and Arabic clocks are functions of `_delegate.py` (`time_ca`, `time_ar`). They call chronologia for parts of the text, and `DELEGATED` has no row for them.
+
+`ovos_date_parser.spoken` writes Dutch, Italian and Portuguese only. The sections below give the rules of the languages that have them. For each other language of the table, `_delegate.py` holds the rules and their sources.
 
 ## Portuguese
 
@@ -123,9 +125,8 @@ reads as `pt-BR`; every other Portuguese tag (`pt`, `pt-AO`, `pt-MZ`) reads as
 An Italian year is one word. Accademia della Crusca, consulenza 86
 (Serianni): "l'undici ottobre millenovecentoottantanove", "il primo febbraio
 duemilatré". The chronologia reading ("millenovecentottantotto",
-"duemilaventiquattro") is the text of `nice_year` and `nice_date`. The comma
-that stood before the year in a date does not remain: "giovedì, ventotto
-marzo duemilaventiquattro". The day 1 stays "primo".
+"duemilaventiquattro") is the text of `nice_year` and `nice_date`. A date has
+no comma before the year: "giovedì, ventotto marzo duemilaventiquattro". The day 1 stays "primo".
 
 ## The Italian clock
 
@@ -193,7 +194,7 @@ chronologia. These rules set the text:
   the next hour takes the period of that hour: "las ocho menos veinte de la
   noche" at 19:40. At 00:00 the text is "las doce de la noche" (DPD, "hora"
   2.2, "los números del 0 (para las doce de la noche)").
-- The spoken hour 12 keeps "de la mañana", as the legacy writer wrote it (DPD,
+- The spoken hour 12 keeps "de la mañana", as the legacy writer does (DPD,
   "hora" 2.1: "doce de la mañana, del día o del mediodía"; "mediodía": "doce
   de la mañana"). The table `_PERIOD_TEXT` replaces the "del mediodía" of
   chronologia. No source rules "del mediodía" for 12:01 to 12:59 or for "las
@@ -235,7 +236,7 @@ The date, the year and the spoken `nice_time` of `de-DE`, `de-AT` and
   month in the same month. As in Italian, it names the month of a day on or
   before the reference day in the same month.
 - The 12-hour time reads the hour, "Uhr" and the minutes, as the legacy
-  writer did ("zehn Uhr fünf"; Duden, "Uhr": "elf Uhr sieben"). The quarter
+  writer does ("zehn Uhr fünf"; Duden, "Uhr": "elf Uhr sieben"). The quarter
   and the half hour read as phrases: "Viertel nach zehn", "halb elf",
   "Viertel vor elf" (DWDS, "Viertel" and "halb"). The table `_TIME_STYLES`
   sets these styles. The legacy "viertel elf" and "dreiviertel elf" are
@@ -432,7 +433,7 @@ A tag of the language `an` reads as `an-ES`. These rules set the text:
   a): "mierques, abril"). December is "aviento" (Biquipedia "Mes", Unicode
   CLDR an).
 - The year has no "y" after the hundreds (Ortografía 7.4, "ciento diez") or
-  after "mil" (the test of ovos-date-parser #292, "dos mil vinte"). 14 is
+  after "mil" ("dos mil vinte", which `test/test_an_delegated.py` pins). 14 is
   "catorce" (Omniglot, "Numbers in Aragonese").
 - `nice_day` writes "5 de chunyo", "15 d'agosto" or "chunyo 5" (Ortografía
   2.6, "l'11 d'agosto"; 8.2, "a 30 de chinero de 2021"), and "5" without the
@@ -686,19 +687,20 @@ These shapes keep the legacy text:
    and `use_ampm`, every day of two years with and without a reference date, the years 1
    to 2100, and the `spoken` call shapes. Run it on `origin/dev`, and write one
    JSON line for each call with the text or the error.
-3. Add X to the sets of `DELEGATED` in `_delegate.py`, and make the
-   branch of `nice_time`, `nice_date`, `nice_year` and `nice_date_time` in
-   `__init__.py` for X like the one for Portuguese. Run the dump again and
-   compare the files.
+3. Add X to the sets of `DELEGATED` in `_delegate.py`. `nice_time`,
+   `nice_date` and `nice_year` then call chronologia for X. Add a branch in
+   `__init__.py` only for the cases that chronologia does not write, as the
+   Portuguese branches of `nice_date`, `nice_year` and `nice_date_time` do.
+   Run the dump again and compare the files.
 4. A difference is allowed only when the legacy text breaks a cited rule. Write
-   the rule in the commit. For any other difference, remove the region from
+   the rule and its source on this page. For any other difference, remove the region from
    that shape in `DELEGATED`. The legacy function keeps that shape.
 5. Delete from `dates_X.py` the functions that no remaining shape calls. Keep
    every name that `ovos_date_parser` exports.
-6. Add `test/test_X_chronologia_delegation.py` with the same tests as
-   `test/test_pt_chronologia_delegation.py`:
-   20 times equal to `spoken_time`, one stub that proves chronologia is
-   called, and one test for each shape that stays legacy.
+6. Add `test/test_X_chronologia_delegation.py` with the same kinds of test as
+   `test/test_pt_chronologia_delegation.py`: a list of times equal to
+   `spoken_time`, one stub that proves chronologia is called, and one test for
+   each shape that stays legacy.
 
 ---
-[← Language writers](writers.md) · [Home](../README.md)
+[← Prev](writers.md) · [Home](index.md) · [Next →](adding-a-language.md)

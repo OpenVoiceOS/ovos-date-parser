@@ -40,7 +40,7 @@ extract_datetime("how many days until christmas", "en-US", datetime(2026, 9, 25,
 
 For a locale outside `CHRONOLOGIA_LOCALES`, dateparser reads the text and logs a warning. It takes the time zone and `date_format` from the OpenVoiceOS configuration, and it does not use `default_time`.
 
-A named holiday, such as "christmas" or "next easter", is a date too. The French "noel", without its accent, gives the same date as "noël". When the reader finds no date, this package asks chronologia for a holiday. The holiday phrase leaves the text, and the other words stay.
+A named holiday, such as "christmas" or "next easter", is a date too. The French text "noel", without its accent, gives the same date as "noël". When the reader finds no date, this package asks chronologia for a holiday. The holiday phrase leaves the text, and the other words stay.
 
 chronologia marks a reading that can have a second sense with a `chronologia.Reason` kind. `extract_datetime` and the holiday functions pass `refuse=ovos_date_parser.common.REFUSED_REASONS`, which holds each kind. So such a reading stays unread. The re-exported `extract_timespan` refuses nothing by default.
 

@@ -34,21 +34,6 @@ def gap(issue, lang, text, duration, remainder=""):
 
 
 ROWS = [
-    # a decimal point in the count
-    gap(1204, "es", "7.5 segundos", timedelta(seconds=7.5)),
-    gap(1204, "fa", "7.5 ثانیه", timedelta(seconds=7.5)),
-    gap(1204, "de", "weck mich in 3 wochen, 497 tagen und 391.6 sekunden",
-        timedelta(weeks=3, days=497, seconds=391.6), "weck mich in"),
-    # a century or a millennium
-    gap(1203, "es", "1 siglo", calendar(years=100)),
-    gap(1203, "es", "5 siglos", calendar(years=500)),
-    gap(1203, "es", "1 milenio", calendar(years=1000)),
-    gap(1203, "es", "5 milenios", calendar(years=5000)),
-    # a suffix on the unit noun
-    gap(1211, "sv", "starta en 9 minuters timer", timedelta(minutes=9),
-        "starta en timer"),
-    # a unit the locale does not know
-    gap(1211, "kab", "tlatin tasint", timedelta(seconds=30)),
     # a compound number
     gap(1239, "kab", "sin mraw n tesdidin", timedelta(minutes=12)),
     # the dual and the count written after the unit
@@ -69,6 +54,20 @@ ROWS = [
 
 
 READ_ROWS = [
+    # a decimal point in the count
+    ("es", "7.5 segundos", timedelta(seconds=7.5), ""),
+    ("fa", "7.5 ثانیه", timedelta(seconds=7.5), ""),
+    ("de", "weck mich in 3 wochen, 497 tagen und 391.6 sekunden",
+     timedelta(weeks=3, days=497, seconds=391.6), "weck mich in"),
+    # a century or a millennium
+    ("es", "1 siglo", calendar(years=100), ""),
+    ("es", "5 siglos", calendar(years=500), ""),
+    ("es", "1 milenio", calendar(years=1000), ""),
+    ("es", "5 milenios", calendar(years=5000), ""),
+    # the genitive "minuters" of the unit noun
+    ("sv", "starta en 9 minuters timer", timedelta(minutes=9),
+     "starta en timer"),
+    ("kab", "tlatin tasint", timedelta(seconds=30), ""),
     # a compound number
     ("kab", "mraw d yiwen n tesdidin", timedelta(minutes=11), ""),
     ("kab", "mraw d sin n tesdidin", timedelta(minutes=12), ""),
@@ -136,12 +135,18 @@ TOKEN_ROWS = [
     # the consumed span is unknown, so a word diff places the token
     gap(1242, "en", "boil it 5 minutes 5 times", "boil it <d> 5 times"),
     gap(1242, "pt", "mexe 5 minutos 5 vezes", "mexe <d> 5 vezes"),
-    gap(1242, "fr", "minuteur d'une heure", "minuteur <d>"),
-    gap(1242, "ca", "temporitzador d'una hora", "temporitzador <d>"),
 ]
 
 
 @pytest.mark.parametrize("lang,text,marked,remainder", TOKEN_ROWS)
-def test_the_token_marks_the_place_of_a_repeated_or_elided_length(
+def test_the_token_marks_the_place_of_a_repeated_length(
         lang, text, marked, remainder):
+    assert extract_duration(text, lang, replace_token="<d>")[1] == marked
+
+
+@pytest.mark.parametrize("lang,text,marked", [
+    ("fr", "minuteur d'une heure", "minuteur <d>"),
+    ("ca", "temporitzador d'una hora", "temporitzador <d>"),
+])
+def test_the_token_marks_the_place_of_an_elided_length(lang, text, marked):
     assert extract_duration(text, lang, replace_token="<d>")[1] == marked

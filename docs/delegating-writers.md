@@ -103,8 +103,9 @@ reads as `pt-PT`. These rules set the text:
 - The 12-hour phrase of `pt-BR` keeps the shape of `pt-PT` at the minutes 0,
   15, 30, 35, 40, 45, 50 and 55 ("meia-noite e um quarto", "uma menos
   vinte", "três em ponto"). The table `_PHRASE_REGION` takes the `pt-PT`
-  reading there. No source rules the quarter hours and the minutes before
-  the hour for Brazil. "Em ponto" is Brazilian too (Caldas Aulete, "ponto":
+  reading there. No saved source rules the minutes 15, 35, 40, 45, 50 and
+  55 for Brazil. For 45, Said Ali 1966 p. 49 has the example "às duas horas
+  e três quartos". "Em ponto" is Brazilian too (Caldas Aulete, "ponto":
   "Chegou às dez horas em ponto"). At 12:30 the sources disagree: Cunha &
   Cintra 2017 p. 385 gives "meio-dia e meio" for Brazil, and the Senado
   Federal "Manual de Comunicação" says "Use meio-dia e meia (e não meio-dia e
@@ -759,6 +760,7 @@ These shapes keep the legacy text:
 - Rat für deutsche Rechtschreibung. Amtliches Regelwerk der deutschen Rechtschreibung.
 - Real Academia Galega. Dicionario. Entries "cento" and "hora". <https://academia.gal/dicionario>
 - ruslanguage.ru. How to tell the time in Russian. <https://ruslanguage.ru/blog/how-to-tell-the-time-in-russian/>
+- Said Ali, M. 1966. Gramática Elementar da Língua Portuguêsa, 9th edition. Melhoramentos.
 - Senado Federal. Manual de Comunicação, Hora. <https://www12.senado.leg.br/manualdecomunicacao/estilos/hora>
 - Taaladvies.net (Nederlandse Taalunie). Half zes / halfzes. <https://taaladvies.net/half-zes-of-halfzes/>
 - Taaladvies.net (Nederlandse Taalunie). Kloktijden. <https://taaladvies.net/kloktijden-acht-uur-zeventien-of-zeventien-over-acht-of-dertien-voor-halfnegen/>

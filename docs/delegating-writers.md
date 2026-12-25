@@ -586,6 +586,10 @@ A tag of the language `ru` reads as `ru-RU`. These rules set the text:
   Russian": "Сейчас четверть десятого", "Сейчас пять минут второго",
   "Сейчас без двадцати пяти минут пять"; masterrussian.com "How To Tell Time
   In Russian": "без пяти минут два (1:55)".
+- The next hour after "без" is "час" for the hour 1: "без четверти час" at
+  12:45, "без одной минуты час" at 12:59 and "без двадцати одной минуты час"
+  at 0:39. ruslanguage.ru: "Сейчас без четверти час"; masterrussian.com:
+  "say the word час for 1 hour".
 
 These shapes keep the legacy text:
 
@@ -593,9 +597,6 @@ These shapes keep the legacy text:
   "полдень".
 - The 24-hour clock: "ноль девять ровно", "тринадцать ноль два". The digits
   of chronologia ("девять ноль-ноль") have no saved source.
-- 0:31 to 0:59 and 12:31 to 12:59 read as digits ("двенадцать сорок"), and
-  0:45 and 12:45 read "без четверти час". chronologia cannot write "час"
-  after "без".
 - The day period bounds: "ночи" before 4, "утра" before 12, "дня" before
   18, "вечера" after. chronologia has the same bounds.
 - The date and the year: `res/ru/date_time.json`.

@@ -38,11 +38,11 @@ This page says which writers call `chronologia.spoken`, and it gives the rules o
 | `nice_date(dt, lang, <reference date>)` | the same call with the fields of the date that differ from the reference date: always the day, the month when the month or year differs, the year when the year differs. A language in `_PAST_NAMES_MONTH` (Italian, German, French, Basque) also names the month for a day on or before the reference day in the same month. A language in `_ALWAYS_NAMES_MONTH` (Dutch) names the month of every day | `date` |
 | `nice_date(dt, lang)` for a region in `_STANDALONE_DATES` (German, French) | one call `spoken_date(tag, day=d, month=m, year=y, weekday=w, standalone=True)`: the German day takes the strong ordinal, and the French weekday takes no comma after it | `date` |
 | `nice_date(..., include_weekday=False)` | the date part only | `date` |
-| `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: the words of the table `_RELATIVE_DAYS` ("ontem", "hoje", "amanhã"; "ayer", "hoy", "mañana"), or the legacy writer for the other languages | not delegated |
-| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`_at_pt` in `__init__.py`) for Portuguese, "a" for Spanish and Asturian, "á" or "ás" for Galician, "la ora" for Romanian, "a las" for Occitan, a comma (12-hour clock) or "a las" (24-hour clock) for Aragonese, the inessive case of the time for Basque, and the `date_time` template of `res/<lang>/date_time.json` for the other delegated languages that have this file (for example "um" in German, "om" in Dutch, no word in French) | built from the shapes above |
+| `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: the words of the table `_RELATIVE_DAYS` ("ontem", "hoje", "amanhã"; "ayer", "hoy", "mañana"), or the legacy writer for the other languages. Aragonese has no such words, so it keeps the shortened date of the row above | not delegated, except `date` for Aragonese |
+| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`_at_pt` in `__init__.py`) for Portuguese, "a" for Spanish and Asturian, "á" or "ás" for Galician, "la ora" for Romanian, "a las" for Occitan, a comma (12-hour clock) or "a las" (24-hour clock) for Aragonese, the inessive case of the time for Basque, and the `date_time` template of `res/<lang>/date_time.json` for the other delegated languages that have this file (for example "um" in German, "om" in Dutch, no word in French). For Russian, the time is the legacy clock text (`legacy_time_ru`), not the text of `nice_time` | built from the shapes above |
 | `spoken.spoken_time(lang, ...)`, style `digits` or `units` | `spoken_time` with the same arguments | `time_clock`; `time_phrase` for Dutch, which refuses `units` with `UnsupportedForm` |
 | `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments; for Portuguese, `delegated_writer` as for `nice_time` | `time_phrase` (`time_period` for Portuguese with `period=True`); `time_clock` for Italian |
-| `spoken.spoken_date`, `spoken.spoken_year` | the same call | `date`, `year` |
+| `spoken.spoken_date`, `spoken.spoken_year` | the same call; for Dutch, the year is a separate `spoken_year` call, and the years 1110 to 1999 with last two digits of 10 or more join two `spoken_year` calls with "honderd" | `date`, `year` |
 
 The checks of `ovos_date_parser.spoken` (range, weekday, refused case) run
 before the call, so the error type and text do not change. `UnsupportedForm`
@@ -87,9 +87,10 @@ The Catalan, Arabic and Basque clocks are functions of `_delegate.py` (`time_ca`
 
 ## Portuguese
 
-Every Portuguese shape comes from chronologia. A tag with the region `BR`
-reads as `pt-BR`; every other Portuguese tag (`pt`, `pt-AO`, `pt-MZ`) reads as
-`pt-PT`. These rules set the text:
+The spoken clock, the date and the year of Portuguese come from chronologia,
+except for the cases that name another source below. A tag with the region
+`BR` reads as `pt-BR`; every other Portuguese tag (`pt`, `pt-AO`, `pt-MZ`)
+reads as `pt-PT`. These rules set the text:
 
 - 24-hour speech on a whole hour takes the noun: "treze horas", "uma hora"
   (Cunha & Cintra via Ciberdúvidas 32700, "às seis horas do dia primeiro de
@@ -171,8 +172,9 @@ These shapes keep the legacy text:
 The year, the date and the time of `es-ES`, `es-MX` and `es-AR` answer from
 chronologia. These rules set the text:
 
-- The day 1 is "primero" in America and "uno" in Spain (DPD, "primero" 3, and
-  "fecha"): "miércoles, primero de mayo" for `es-MX` and `es-AR`.
+- The day 1 is "primero" for `es-MX` and `es-AR` ("miércoles, primero de
+  mayo") and "uno" for `es-ES` (DPD, "primero" 3, and "fecha"). Each other
+  tag, such as `es-CO`, takes the reading of `es-ES`.
 - The minutes before the hour: "las doce menos diez" in Spain, "diez para las
   doce" in `es-MX` (DPD, "hora" 2.1.1). `es-AR` says "menos", as chronologia
   writes it.

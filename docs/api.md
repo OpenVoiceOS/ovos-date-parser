@@ -246,7 +246,7 @@ from ovos_date_parser import nice_relative_time
 nice_relative_time(datetime(2026, 3, 12, 9, 0), datetime(2026, 3, 10, 9, 0), "pt")   # 'dois dias'
 ```
 
-An instant less than one second after `relative_to`, and each instant before it, gets the word for "now". [Languages](languages.md#limits) lists the languages that raise `KeyError` there.
+An instant less than one second after `relative_to`, and each instant before it, gets the word of the key `now` in `date_words.json`. [Languages](languages.md#limits) lists the languages that raise `KeyError` there.
 
 ### `nice_span(span, lang="en-us")`
 

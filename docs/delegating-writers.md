@@ -81,7 +81,7 @@ A cell gives the regions that `DELEGATED` routes to chronologia for the shape. "
 | Turkish | `tr-TR` | no | no | no |
 | Ukrainian | `uk-UA` | no | no | no |
 
-The Catalan, Arabic and Basque clocks are functions of `_delegate.py` (`time_ca`, `time_ar`, `time_eu`). They call chronologia for parts of the text, and `DELEGATED` has no clock entry for them. For Basque, chronologia writes the 24-hour clock except the hours 0 and 2.
+The Catalan, Arabic and Basque clocks are functions of `_delegate.py` (`time_ca`, `time_ar`, `time_eu`). They call chronologia for parts of the text, and `DELEGATED` has no clock entry for them. For Basque, `time_eu` takes the 24-hour clock from chronologia, except the hours 0 and 2.
 
 `ovos_date_parser.spoken` writes Dutch, Italian and Portuguese only. The sections below give the rules of the languages that have them. For each other language of the table, `_delegate.py` holds the rules and their sources.
 
@@ -102,9 +102,10 @@ reads as `pt-PT`. These rules set the text:
   hora" in `pt-BR`.
 - The 12-hour phrase of `pt-BR` keeps the shape of `pt-PT` at the minutes 0,
   15, 30, 35, 40, 45, 50 and 55 ("meia-noite e um quarto", "uma menos
-  vinte", "três em ponto"). chronologia `pt-BR` has no source for these
-  forms, and no source rules them for Brazil. The table `_PHRASE_REGION`
-  takes the `pt-PT` reading there. At 12:30 the sources disagree: Cunha &
+  vinte", "três em ponto"). The table `_PHRASE_REGION` takes the `pt-PT`
+  reading there. No source rules the quarter hours and the minutes before
+  the hour for Brazil. "Em ponto" is Brazilian too (Caldas Aulete, "ponto":
+  "Chegou às dez horas em ponto"). At 12:30 the sources disagree: Cunha &
   Cintra 2017 p. 385 gives "meio-dia e meio" for Brazil, and the Senado
   Federal "Manual de Comunicação" says "Use meio-dia e meia (e não meio-dia e
   meio)". The text stays "meio-dia e meia".
@@ -601,8 +602,10 @@ These shapes keep the legacy text:
   18, "вечера" after. chronologia has the same bounds.
 - The date and the year: `res/ru/date_time.json`.
 - `nice_date_time` keeps the legacy clock text after "в" ("в девять
-  двадцать один"). The phrases do not take the case that "в" asks for ("в
-  половине седьмого"), and no saved source gives these forms.
+  двадцать один"). The phrases do not take the case that "в" asks for: the
+  half hour is "в половине седьмого" (Кузнецов, "половина": "Прийти в
+  половине восьмого"). No saved source gives the counted minutes ("пять
+  минут десятого") after "в".
 - A phrase that names the next hour takes the day period of the clock time:
   "без одной минуты двенадцать утра" at 11:59.
 - `nice_duration` reads `duration_plural_rule`, `duration_plural_forms`,
@@ -732,6 +735,7 @@ These shapes keep the legacy text:
 - Cunha, C. and Cintra, L. 2017. Nova Gramática do Português Contemporâneo. Edições João Sá da Costa.
 - Dafinoiu, C., Nedelcu, V., Pascale, L. and Opreanu, L. 2020. Limba română pentru străini: nivel A1-A2. <https://dri.univ-ovidius.ro/en/images/2022-2023/Handbook%20-%20Romanian%20Language%20for%20Foreign%20Citizens%2C%20level%20A1-A2.pdf>
 - Dicio, Dicionário Online de Português. Entry on "zero". <https://www.dicio.com.br/>
+- Dicionário Caldas Aulete digital. Entry "ponto".
 - Digitales Wörterbuch der deutschen Sprache (DWDS). Entries "dreiviertel" (with the openthesaurus synonym line), "halb", "Jänner", "Uhr" and "Viertel". <https://www.dwds.de/wb/dreiviertel>, <https://www.dwds.de/wb/halb>, <https://www.dwds.de/wb/Uhr>, <https://www.dwds.de/wb/Viertel>
 - Duden online. Entries "Mitternacht" and "Uhr". <https://www.duden.de/rechtschreibung/Uhr>
 - e-ANS, Algemene Nederlandse Spraakkunst. Sections 7.1.1.1.2, <https://e-ans.ivdnt.org/topics/pid/topic-16981467104435191>, and 7.1.3.1, <https://e-ans.ivdnt.org/>
@@ -743,6 +747,7 @@ These shapes keep the legacy text:
 - Gramota.ru. Question 243028.
 - Jebelean, E. 2023. RLSdent: Manual de Limba română pentru studenții străini de la Medicină Dentară. <https://www.umft.ro/wp-content/uploads/2023/10/RLSdent-final-EBOOK_Manual-de-Limba-romana-pentru-studentii-straini-de-la-Medicina-Dentara.pdf>
 - Krieb-Stoian, S. 2026. Limba română pentru străini: Gramatica de bază. <https://ebooks.unitbv.ro/wp-content/uploads/woocommerce_uploads/2026/04/978-606-19-1823-2-work-sv7t6q.pdf>
+- Кузнецов, С. А. Большой толковый словарь русского языка. Entry "половина". <https://gramota.ru/poisk?query=половина&mode=slovari>
 - masterrussian.com. How To Tell Time In Russian.
 - oc.wikipedia. Lengadocian, revision 2493718. <https://oc.wikipedia.org/w/index.php?oldid=2493718>
 - Office québécois de la langue française. Banque de dépannage linguistique, pages 21242 and 23163. <https://vitrinelinguistique.oqlf.gouv.qc.ca/21242/>, <https://vitrinelinguistique.oqlf.gouv.qc.ca/23163/>

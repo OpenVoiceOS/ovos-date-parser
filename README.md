@@ -56,7 +56,7 @@ Runnable scripts are in [`examples/`](examples/).
 
 ## Related projects
 
-- [chronologia](https://github.com/TigreGotico/chronologia) reads the dates, times and durations for this library. It replaces the readers of this library, so new code can call it directly.
+- [chronologia](https://github.com/TigreGotico/chronologia) reads the dates, times and durations for this library. `chronologia.spoken` writes many of the spoken forms. chronologia replaces this library, so new code can call it directly.
 - [ovos-number-parser](https://github.com/OpenVoiceOS/ovos-number-parser) supplies number words to the writers. [numtag](https://github.com/TigreGotico/numtag) replaces it.
 
 ## License

@@ -92,7 +92,7 @@ The reading set is `CHRONOLOGIA_LOCALES` in `ovos_date_parser/__init__.py`. The 
 
 [linguatag](https://github.com/TigreGotico/linguatag) reads each tag. A tag reads the same in any letter case, with `_` or `-`, and with white space around it.
 
-A reader standardizes the tag, and then replaces its language with the closest locale of `CHRONOLOGIA_LOCALES`, when linguatag finds one. So `deu` reads as `de`, `iw` as `he`, and `no` as `nb`. chronologia has no `bs` locale, so a Bosnian tag reads as the closest locale of the set.
+A reader standardizes the tag, and then replaces its language with the closest locale of `CHRONOLOGIA_LOCALES`, when linguatag finds one. So `deu` reads as `de`, `iw` as `he`, and `no` as `nb`. `CHRONOLOGIA_LOCALES` has no `bs`, so a Bosnian tag reads as the closest locale of the set.
 
 A writer picks the closest language of the writer set with `writer_lang`. So `PT_BR` reaches Portuguese, `no` and `nob` reach Bokmål, `arz` reaches Arabic and `lb` reaches German. Bosnian has its own writer data, and its clock follows the Croatian writer. A tag that no writer language is close to, such as `fil` or `nbl`, has no writer.
 

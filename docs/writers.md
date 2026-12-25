@@ -16,8 +16,18 @@ The top-level `nice_*` functions choose the writer. [Delegated writers](delegati
 
 A language can have a module `dates_<code>.py`, a folder `res/<code>/` of data, or both. `an` has neither: chronologia, `_delegate.py` and `__init__.py` write it.
 
+The priority languages come first. Hindi, Bengali and Marwari have no writer.
+
 | Code | Language | Module | Data in `res/` | Functions of the module |
 |---|---|---|---|---|
+| `pt` | Portuguese | none | `date_words.json` | none |
+| `es` | Spanish | none | `date_words.json` | none |
+| `fr` | French | none | `date_time.json`, `date_words.json` | none |
+| `it` | Italian | none | `date_time.json`, `date_words.json` | none |
+| `de` | German | none | `date_time.json`, `date_words.json` | none |
+| `nl` | Dutch | none | `date_time.json`, `date_words.json` | none |
+| `da` | Danish | none | `date_time.json`, `date_words.json` | none |
+| `kab` | Kabyle | none | `date_time.json`, `date_words.json` | none |
 | `an` | Aragonese | none | none | none |
 | `ar` | Arabic | none | `date_time.json`, `date_words.json` | none |
 | `ast` | Asturian | none | `date_words.json` | none |
@@ -26,31 +36,23 @@ A language can have a module `dates_<code>.py`, a folder `res/<code>/` of data, 
 | `bs` | Bosnian | none | `date_time.json`, `date_words.json` | none |
 | `ca` | Catalan | none | `date_time.json`, `date_words.json` | none |
 | `cs` | Czech | none | `date_time.json`, `date_words.json` | none |
-| `da` | Danish | none | `date_time.json`, `date_words.json` | none |
-| `de` | German | none | `date_time.json`, `date_words.json` | none |
 | `el` | Greek | `dates_el.py` | `date_words.json` | `nice_date_el`, `nice_date_time_el`, `nice_day_el`, `nice_month_el`, `nice_time_el`, `nice_weekday_el`, `nice_year_el` |
 | `en` | English | none | `date_time.json`, `date_words.json` | none |
-| `es` | Spanish | none | `date_words.json` | none |
 | `et` | Estonian | `dates_et.py` | `date_time.json`, `date_words.json` | `nice_time_et`, `nice_year_et` |
 | `eu` | Basque | none | `date_time.json`, `date_words.json` | none |
 | `fa` | Persian | `dates_fa.py` | `date_time.json`, `date_words.json` | `nice_time_fa` |
 | `fi` | Finnish | `dates_fi.py` | `date_time.json`, `date_words.json` | `nice_time_fi`, `nice_year_fi` |
-| `fr` | French | none | `date_time.json`, `date_words.json` | none |
 | `fy` | Western Frisian | `dates_fy.py` | none | `nice_date_fy`, `nice_date_time_fy`, `nice_day_fy`, `nice_month_fy`, `nice_part_of_day_fy`, `nice_time_fy`, `nice_weekday_fy`, `nice_year_fy` |
 | `gl` | Galician | none | `date_words.json` | none |
 | `he` | Hebrew | `dates_he.py` | `date_words.json` | `nice_date_he`, `nice_date_time_he`, `nice_day_he`, `nice_month_he`, `nice_time_he`, `nice_weekday_he`, `nice_year_he` |
 | `hr` | Croatian | `dates_hr.py` | `date_time.json`, `date_words.json` | `nice_time_hr` |
 | `hu` | Hungarian | `dates_hu.py` | `date_time.json`, `date_words.json` | `nice_time_hu` |
 | `id` | Indonesian | none | `date_words.json` | none |
-| `it` | Italian | none | `date_time.json`, `date_words.json` | none |
-| `kab` | Kabyle | none | `date_time.json`, `date_words.json` | none |
 | `ms` | Malay | none | `date_words.json` | none |
 | `nb` | Norwegian Bokmål | none | `date_time.json`, `date_words.json` | none |
-| `nl` | Dutch | none | `date_time.json`, `date_words.json` | none |
 | `nn` | Norwegian Nynorsk | none | `date_time.json`, `date_words.json` | none |
 | `oc` | Occitan | none | `date_words.json` | none |
 | `pl` | Polish | none | `date_time.json`, `date_words.json` | none |
-| `pt` | Portuguese | none | `date_words.json` | none |
 | `ro` | Romanian | none | `date_time.json`, `date_words.json` | none |
 | `ru` | Russian | none | `date_time.json`, `date_words.json` | none |
 | `sk` | Slovak | `dates_sk.py` | `date_time.json`, `date_words.json` | `nice_time_sk` |
@@ -74,7 +76,7 @@ from ovos_date_parser import TimeVariantCA, nice_time
 nice_time(datetime(2024, 3, 5, 9, 15), "ca", variant=TimeVariantCA.BELL)   # 'un quart de deu del matí'
 ```
 
-Basque takes the year, and the date with a year from 1 to 9999, from chronologia. `nice_date_time` gives the time in the inessive case.
+Basque takes from chronologia the year, the date with a year from 1 to 9999, and the 24-hour clock except the hours 0 and 2. `nice_date_time` gives the time in the inessive case.
 
 ## The shared writers
 
@@ -103,7 +105,7 @@ The first rule whose `match` fits the number wins. `cs` and `pl` add `month_form
 
 `res/<code>/date_words.json` holds the unit words of the duration and relative-time writers, and in some languages a word for the present moment under the key `now`. It can also hold plural and agreement rules.
 
-`res/display_time.json` holds the clock strings of `nice_time` with `speech=False`.
+`res/display_time.json` holds the format of the digit clock of `nice_time` with `speech=False`: the hour padding, the AM and PM marks or the day-period words, and a suffix. `null` means the 24-hour clock only. `az` has no entry, and `nice_time_az` writes its digits.
 
 `res/<code>/date_time_test.json` holds cases that tests in `test/` read. Each case gives `datetime_param` and the expected text `assertEqual`.
 

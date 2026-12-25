@@ -56,7 +56,7 @@ get_date_ordinal(100, date(2026, 7, 16), DateTimeResolution.DAY_OF_YEAR)   # dat
 
 ## Era phrases
 
-An era phrase names a year of a calendar era, such as "44 BC". `extract_era_date(text, patterns, normalize=None)` returns `(value, remainder, resolution)`, or `None`. The value is a `date`, or an `AstroDate` when a `date` cannot hold it. `load_era_patterns(lang, locale_dir=...)` builds the patterns of a language from `.voc` phrase files.
+An era phrase names a year of a calendar era, such as "44 BC". `extract_era_date(text, patterns, normalize=None)` returns `(value, remainder, resolution)`, or `None`. The value is a `date`, or an `AstroDate` when a `date` cannot hold it. A Unix time gives a `datetime` in UTC. `load_era_patterns(lang, locale_dir=...)` builds the patterns of a language from `.voc` phrase files.
 
 Six languages have a ready function: `extract_era_date_en`, `extract_era_date_pt`, `extract_era_date_es`, `extract_era_date_fr`, `extract_era_date_de` and `extract_era_date_it`. Their pattern tables are `ERA_PATTERNS_EN`, `ERA_PATTERNS_PT`, `ERA_PATTERNS_ES`, `ERA_PATTERNS_FR`, `ERA_PATTERNS_DE` and `ERA_PATTERNS_IT`.
 

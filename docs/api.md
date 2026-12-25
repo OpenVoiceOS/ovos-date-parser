@@ -44,7 +44,7 @@ A named holiday, such as "christmas" or "next easter", is a date too. When the r
 
 chronologia marks a reading that can have a second sense with a `chronologia.Reason` kind. `extract_datetime` and the holiday functions pass `refuse=ovos_date_parser.common.REFUSED_REASONS`, which holds each kind. So such a reading stays unread. The re-exported `extract_timespan` refuses nothing by default.
 
-A range that ends at a holiday or a date, such as "until easter", can answer the anchor. See [issue 659](https://github.com/OpenVoiceOS/ovos-date-parser/issues/659).
+A range that opens at the anchor, such as "until easter", answers the date that it reaches, and the opening word stays in the text: Easter and "until".
 
 ### `extract_duration(text, lang, *, resolution=DurationResolution.TIMEDELTA, replace_token="")`
 
@@ -149,7 +149,7 @@ nice_time(dt, "en", use_24hour=True)                  # 'thirteen twenty-two'
 
 - `speech=False` gives digits.
 - `use_24hour` selects the 24-hour clock.
-- `use_ampm` adds the day period in 12-hour mode.
+- `use_ampm` adds the day period in 12-hour mode. It has no effect on the spoken clocks of `an` and `pl`.
 - `variant` selects a register for `ca`, `sk`, `hr`, `bs` and `bg`. Other languages ignore it.
 
 For Catalan, `variant` takes a `TimeVariantCA` member (`DEFAULT`, `BELL`, `FULL_BELL`, `SPANISH_LIKE`), its name, or an alias such as `"standard"`, `"central"` or `"quarts"`. An unknown value reads as `DEFAULT`. For `sk`, `hr`, `bs` and `bg`, `"traditional"` or `"analog"` reads the quarter hours as phrases on the 12-hour clock.
@@ -187,7 +187,7 @@ nice_date_time(datetime(2024, 3, 28, 15, 30), "de-DE", datetime(2025, 1, 1))
 # 'Donnerstag, achtundzwanzigster März zweitausendvierundzwanzig um halb vier'
 ```
 
-For `pt`, `es`, `ast`, `gl` and `ro`, a call without `now` uses the current date as the reference.
+For `pt`, `es`, `ast`, `gl`, `ro`, `el` and `he`, a call without `now` uses the current date as the reference.
 
 ### `nice_day(dt, lang, date_format='DMY', include_month=True)`
 
@@ -213,7 +213,7 @@ Write the name of the month.
 
 ### `nice_year(dt, lang, bc=False, ad=False)`
 
-Write a year as words. `bc=True` adds the marker for the years before the Christian era. `ad=True` adds the marker for the Christian era in a language whose data has an `ad` entry, such as Danish. When both are set, `bc` wins. An `AstroDate` before the year 1 with `bc=True` reads as its era year.
+Write a year as words. `bc=True` adds the marker for the years before the Christian era. Kabyle has no marker in its data, so its text does not change. `ad=True` adds the marker for the Christian era in a language whose data has an `ad` entry, such as Danish. When both are set, `bc` wins. An `AstroDate` before the year 1 with `bc=True` reads as its era year.
 
 ```python
 from datetime import datetime
@@ -259,7 +259,7 @@ nice_span(DateSpan(AstroDate(2026, 7, 21), AstroDate(2026, 7, 22)), "en")     # 
 nice_span(DateSpan(AstroDate(1800, 1, 1), AstroDate(1900, 1, 1)), "en")       # 'the 19th century'
 ```
 
-English labels each width. Other languages label the time, day, week, month and year widths. Arabic and Hebrew also label the decades from the 1920s to the 1990s. Each other width raises `NotImplementedError`. An argument that is not a `DateSpan` raises `TypeError`. In English, `extract_timespan` reads a label back to the same span for a width of a day or more, for years from 1000 AD and from 32 BC back.
+English labels each width. Other languages label the time, day, week, month and year widths. Arabic and Hebrew also label the decades from the 1920s to the 1990s. Each other width raises `NotImplementedError`. An argument that is not a `DateSpan` raises `TypeError`. In `en`, `extract_timespan` reads the label of one calendar day, week, month, year, decade, century or millennium back to the same span, for years from 1000 AD and for BC years. A BC week and the decade "the 0s BC" do not read back. A week starts on Sunday in `en-US`. The label comes from the width only, so a span of another length gets the label of the next larger unit: a quarter reads as its year.
 
 ### `get_date_strings(dt, lang, date_format=None, time_format="full")`
 

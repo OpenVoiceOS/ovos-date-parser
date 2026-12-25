@@ -81,7 +81,7 @@ A cell gives the regions that `DELEGATED` routes to chronologia for the shape. "
 | Turkish | `tr-TR` | no | no | no |
 | Ukrainian | `uk-UA` | no | no | no |
 
-The Catalan and Arabic clocks are functions of `_delegate.py` (`time_ca`, `time_ar`). They call chronologia for parts of the text, and `DELEGATED` has no row for them.
+The Catalan, Arabic and Basque clocks are functions of `_delegate.py` (`time_ca`, `time_ar`, `time_eu`). They call chronologia for parts of the text, and `DELEGATED` has no clock entry for them. For Basque, chronologia writes the 24-hour clock except the hours 0 and 2.
 
 `ovos_date_parser.spoken` writes Dutch, Italian and Portuguese only. The sections below give the rules of the languages that have them. For each other language of the table, `_delegate.py` holds the rules and their sources.
 
@@ -192,8 +192,10 @@ chronologia. These rules set the text:
   Unicode CLDR es: "de la madrugada" from 00:01 to 05:59, "de la mañana" to
   11:59, "de la tarde" to 19:59, "de la noche" from 20:00. A phrase that names
   the next hour takes the period of that hour: "las ocho menos veinte de la
-  noche" at 19:40. At 00:00 the text is "las doce de la noche" (DPD, "hora"
-  2.2, "los números del 0 (para las doce de la noche)").
+  noche" at 19:40. At 00:00 the text is "las doce de la madrugada", from the
+  table `_LEGACY_TEXT` (CLDR es, morning1 from 00:00; DPD, "hora" 2.1, "de la
+  madrugada (desde la medianoche hasta que amanece)"). DPD "hora" 2.2 has
+  "las doce de la noche" only as a gloss of the number 0.
 - The spoken hour 12 keeps "de la mañana", as the legacy writer does (DPD,
   "hora" 2.1: "doce de la mañana, del día o del mediodía"; "mediodía": "doce
   de la mañana"). The table `_PERIOD_TEXT` replaces the "del mediodía" of
@@ -236,17 +238,21 @@ The date, the year and the spoken `nice_time` of `de-DE`, `de-AT` and
   month in the same month. As in Italian, it names the month of a day on or
   before the reference day in the same month.
 - The 12-hour time reads the hour, "Uhr" and the minutes, as the legacy
-  writer does ("zehn Uhr fünf"; Duden, "Uhr": "elf Uhr sieben"). The quarter
-  and the half hour read as phrases: "Viertel nach zehn", "halb elf",
-  "Viertel vor elf" (DWDS, "Viertel" and "halb"). The table `_TIME_STYLES`
-  sets these styles. The legacy "viertel elf" and "dreiviertel elf" are
-  regional forms (DWDS, "dreiviertel": "dreiviertel (eins) österr.,
-  süddt.").
-- 00:00 is "Mitternacht" (Duden, "Mitternacht"), and the other minutes of
-  the hour 0 read "null Uhr" ("null Uhr elf"; Duden, "Mitternacht": "null
-  Uhr, vierundzwanzig Uhr, zwölf Uhr nachts"). The table `_HOUR_ZERO_TEXT`
-  holds the hour word. 12:00 is "zwölf Uhr", and 12:01 to 12:59 read
-  "zwölf Uhr" (DWDS, "Uhr": "Punkt zwölf Uhr mittags").
+  writer does ("zehn Uhr fünf"; Duden, "Uhr": "elf Uhr sieben").
+- The quarter and the half hour read as phrases: "viertel elf" at 10:15,
+  "halb elf" at 10:30 and "Viertel vor elf" at 10:45 (DWDS, "halb"; DWDS,
+  "Uhr": "(ein) Viertel vor sechs"). `de-AT` says "dreiviertel elf" at 10:45
+  (openthesaurus, "dreiviertel (eins)": "österr., süddt."). The table
+  `_TIME_STYLES` sets the phrase style, and the table `_QUARTER_WORDS` holds
+  "viertel" and "dreiviertel". openthesaurus marks both "viertel nach
+  (zwölf)" and "viertel (eins)" as regional, so the text at the first quarter
+  is the legacy one.
+- 00:00 is "Mitternacht" (Duden, "Mitternacht"). The other minutes of the
+  hour 0 read "null Uhr" ("null Uhr elf"; Duden, "Mitternacht": "null Uhr,
+  vierundzwanzig Uhr, zwölf Uhr nachts"), and the table `_HOUR_ZERO_TEXT`
+  holds the hour word. 12:00 is "zwölf Uhr", and the other minutes of the
+  hour 12 start with "zwölf Uhr" (DWDS, "Uhr": "Punkt zwölf Uhr mittags").
+  The quarter and half-hour phrases replace both forms at 15, 30 and 45.
 - The day period takes the bands of Unicode CLDR de: "nachts" to 04:59,
   "morgens" to 09:59, "vormittags" to 11:59, "mittags" to 12:59,
   "nachmittags" to 17:59, "abends" from 18:00. The hours 22 and 23 keep
@@ -631,10 +637,10 @@ These shapes keep the legacy text:
 - The hour 0 of the 24-hour clock: "нуль нуль рівно", "нуль нуль двадцять
   один". The page gives no reading of it.
 - The date and the year: `res/uk/date_time.json`.
-- `nice_duration` reads `duration_plural_rule`, `duration_plural_forms`,
-  `duration_feminine_units` and `duration_rounding` of
-  `res/uk/date_words.json`: "одна хвилина", "дві години", "два дні",
-  "двадцять один день". CLDR uk gives "{0} дні" for 2 to 4 days.
+- `nice_duration` reads `plural_rule`, `plural_forms`, `feminine_units`,
+  `feminine_numerals` and `duration_rounding` of `res/uk/date_words.json`:
+  "одна хвилина", "дві години", "два дні", "двадцять один день". CLDR uk
+  gives "{0} дні" for 2 to 4 days.
 - `speech=False` reads `res/display_time.json`.
 
 ## Arabic
@@ -701,6 +707,61 @@ These shapes keep the legacy text:
    `test/test_pt_chronologia_delegation.py`: a list of times equal to
    `spoken_time`, one stub that proves chronologia is called, and one test for
    each shape that stays legacy.
+
+## References
+
+- Academia Aragonesa de la Lengua. Ortografía de l'aragonés. <https://www.academiaaragonesadelalengua.org/sites/default/files/ficheros-pdf/ortografia-aragones.pdf>
+- Academia de la Llingua Asturiana. 2001. Gramática de la Llingua Asturiana, 3rd edition. <https://alladixital.org/wp-content/uploads/2022/08/Gramatica-de-la-Llingua-Asturiana.pdf>
+- Académie française. Dictionnaire de l'Académie française, 9th edition. <https://www.dictionnaire-academie.fr/>
+- Académie française. Questions de langue: Nombres (écriture, accord). <https://www.academie-francaise.fr/questions-de-langue>
+- Accademia della Crusca. Consulenza linguistica 86, L'articolo con le date e le cifre (Serianni). <https://accademiadellacrusca.it/it/consulenza/x/86>
+- Accademia della Crusca. Items 48, 24272 (quotes Zingarelli and GDLI) and 2968. <https://accademiadellacrusca.it/>
+- Acordo Ortográfico da Língua Portuguesa. 1990. Portal da Língua Portuguesa.
+- Alibèrt. 2019. Principis gramaticals de l'occitan. IEAA.
+- Ankara Üniversitesi. Act de vorbire: Exprimarea timpului. <https://acikders.ankara.edu.tr/pluginfile.php/151630/mod_resource/content/1/Exprimarea%20timpului.%20Ceasul.pdf>
+- Arabic Without Walls (UC Davis). Chapter 9, grammar note "What time is it?". <https://arabicwithoutwalls.ucdavis.edu/chapter9/grammar_note9.html>
+- Batiuk. Уживання числівників для позначення часу і дат. <https://zno.if.ua/?p=3551>
+- Biquipedia. Mes. <https://an.wikipedia.org/wiki/Mes>
+- Carrera, A. 2010. Elements bàsics de llengua occitana. Generalitat de Catalunya. <https://llengua.gencat.cat/web/.content/documents/publicacions/altres/arxius/elementsbasicslloccitana.pdf>
+- Ciberdúvidas. Answer 32700, Numerais em datas. <https://ciberduvidas.iscte-iul.pt/consultorio/perguntas/numerais-em-datas/32700>
+- Conseil supérieur de la langue française. 1990. Les rectifications de l'orthographe. Journal officiel, Documents administratifs 100. <https://www.academie-francaise.fr/sites/academie-francaise.fr/files/rectifications_1990.pdf>
+- Cunha, C. and Cintra, L. 2017. Nova Gramática do Português Contemporâneo. Edições João Sá da Costa.
+- Dafinoiu, C., Nedelcu, V., Pascale, L. and Opreanu, L. 2020. Limba română pentru străini: nivel A1-A2. <https://dri.univ-ovidius.ro/en/images/2022-2023/Handbook%20-%20Romanian%20Language%20for%20Foreign%20Citizens%2C%20level%20A1-A2.pdf>
+- Dicio, Dicionário Online de Português. Entry on "zero". <https://www.dicio.com.br/>
+- Digitales Wörterbuch der deutschen Sprache (DWDS). Entries "dreiviertel" (with the openthesaurus synonym line), "halb", "Jänner", "Uhr" and "Viertel". <https://www.dwds.de/wb/dreiviertel>, <https://www.dwds.de/wb/halb>, <https://www.dwds.de/wb/Uhr>, <https://www.dwds.de/wb/Viertel>
+- Duden online. Entries "Mitternacht" and "Uhr". <https://www.duden.de/rechtschreibung/Uhr>
+- e-ANS, Algemene Nederlandse Spraakkunst. Sections 7.1.1.1.2, <https://e-ans.ivdnt.org/topics/pid/topic-16981467104435191>, and 7.1.3.1, <https://e-ans.ivdnt.org/>
+- EGAP. A calidade da redacción administrativa. <https://egap.xunta.gal/recursos/pdf/[1_1334658193]A_CALIDADE_DA_REDACCION_ADMINISTRATIVA_PERSOAL_ADMON_LOCAL.pdf>
+- elon.io. Telling exact time (wpół do, za, po). <https://elon.io/learn-polish/lesson/telling-exact-time-(wp%C3%B3%C5%82-do-za-po)>
+- FLiP, Dúvidas Linguísticas. DID 1881, concordâncias com unidades (II). <https://www.flip.pt/Duvidas-Linguisticas/Duvida-Linguistica/DID/1881/>
+- Gobierno de Aragón. El aragonés en el aula 1. <https://lenguasdearagon.org/wp-content/uploads/2017/01/El-aragonés-en-el-aula-1.pdf>
+- Gottschewski. Die Uhrzeit (teaching sheet, University of Tokyo). <https://deutsch.c.u-tokyo.ac.jp/~Gottschewski/audimelius/Uhrzeiten.pdf>
+- Gramota.ru. Question 243028.
+- Jebelean, E. 2023. RLSdent: Manual de Limba română pentru studenții străini de la Medicină Dentară. <https://www.umft.ro/wp-content/uploads/2023/10/RLSdent-final-EBOOK_Manual-de-Limba-romana-pentru-studentii-straini-de-la-Medicina-Dentara.pdf>
+- Krieb-Stoian, S. 2026. Limba română pentru străini: Gramatica de bază. <https://ebooks.unitbv.ro/wp-content/uploads/woocommerce_uploads/2026/04/978-606-19-1823-2-work-sv7t6q.pdf>
+- masterrussian.com. How To Tell Time In Russian.
+- oc.wikipedia. Lengadocian, revision 2493718. <https://oc.wikipedia.org/w/index.php?oldid=2493718>
+- Office québécois de la langue française. Banque de dépannage linguistique, pages 21242 and 23163. <https://vitrinelinguistique.oqlf.gouv.qc.ca/21242/>, <https://vitrinelinguistique.oqlf.gouv.qc.ca/23163/>
+- Omniglot. Numbers in Aragonese. <https://www.omniglot.com/language/numbers/aragonese.htm>
+- Onze Taal. Hoe spreek je 2026 uit? <https://onzetaal.nl/taalloket/hoe-spreek-je-jaartal-uit>
+- PWN, Poradnia językowa. Answers 19038 and 22882. <https://sjp.pwn.pl/poradnia>
+- RAE and ASALE. Diccionario panhispánico de dudas. Entries "fecha", "hora", "mediodía", "primero" and "uno". <https://www.rae.es/dpd/fecha>, <https://www.rae.es/dpd/hora>, <https://www.rae.es/dpd/uno>
+- RAG and ILG. 2012. Normas ortográficas e morfolóxicas do idioma galego, 23rd edition. <https://publicacions.academia.gal/index.php/rag/catalog/book/252>
+- Rat für deutsche Rechtschreibung. Amtliches Regelwerk der deutschen Rechtschreibung.
+- Real Academia Galega. Dicionario. Entries "cento" and "hora". <https://academia.gal/dicionario>
+- ruslanguage.ru. How to tell the time in Russian. <https://ruslanguage.ru/blog/how-to-tell-the-time-in-russian/>
+- Senado Federal. Manual de Comunicação, Hora. <https://www12.senado.leg.br/manualdecomunicacao/estilos/hora>
+- Taaladvies.net (Nederlandse Taalunie). Half zes / halfzes. <https://taaladvies.net/half-zes-of-halfzes/>
+- Taaladvies.net (Nederlandse Taalunie). Kloktijden. <https://taaladvies.net/kloktijden-acht-uur-zeventien-of-zeventien-over-acht-of-dertien-voor-halfnegen/>
+- Taaladvies.net (Nederlandse Taalunie). Uitspraak 2020. <https://taaladvies.net/uitspraak-2020-twintig-twintig-of-tweeduizend-twintig/>
+- TLFi, Trésor de la langue française informatisé. Entries "heure" and "un". <https://www.cnrtl.fr/definition/heure>, <https://www.cnrtl.fr/definition/un>
+- Treccani. Entries "mattina", "mezzanotte", "mezzogiorno", "notte" and "ora". <https://www.treccani.it/>
+- Unicode Consortium. Unicode Common Locale Data Repository (CLDR). <https://cldr.unicode.org/>
+- Universidade de Vigo. 2013. En galego sen dúbida. ISBN 978-84-8158-645-9.
+- Wikipedia (ast). Arahal, revision 4853426. <https://ast.wikipedia.org/w/index.php?oldid=4853426>
+- Wikipedia (en). Date and time notation in Poland. <https://en.wikipedia.org/wiki/Date_and_time_notation_in_Poland>
+- Xunta de Galicia. 2001. Decreto 45/2001. <https://www.cultura.gal/sites/default/files/documents/normativa/decreto_45_2001_decreto_do_camino_de_santiago.pdf>
+- Xunta de Galicia. 2020. Decreto 13/2020, Diario Oficial de Galicia 28. <https://www.xunta.gal/dog/Publicados/2020/20200211/AnuncioG0244-100220-2_gl.html>
 
 ---
 [← Prev](writers.md) · [Home](index.md) · [Next →](adding-a-language.md)

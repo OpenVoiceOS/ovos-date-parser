@@ -39,9 +39,9 @@ This page says which writers call `chronologia.spoken`, and it gives the rules o
 | `nice_date(dt, lang)` for a region in `_STANDALONE_DATES` (German, French) | one call `spoken_date(tag, day=d, month=m, year=y, weekday=w, standalone=True)`: the German day takes the strong ordinal, and the French weekday takes no comma after it | `date` |
 | `nice_date(..., include_weekday=False)` | the date part only | `date` |
 | `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: the words of the table `_RELATIVE_DAYS` ("ontem", "hoje", "amanhã"; "ayer", "hoy", "mañana"), or the legacy writer for the other languages | not delegated |
-| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`_at_pt` in `__init__.py`) for Portuguese, "a" for Spanish, the `date_time` template of `res/<lang>/date_time.json` for the others ("um", "om", no word for French) | built from the shapes above |
-| `spoken.spoken_time(lang, ...)`, style `digits` or `units` | `spoken_time` with the same arguments | `time_clock` |
-| `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments; for Portuguese, `delegated_writer` as for `nice_time` | `time_phrase` |
+| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`_at_pt` in `__init__.py`) for Portuguese, "a" for Spanish and Asturian, "á" or "ás" for Galician, "la ora" for Romanian, "a las" for Occitan, a comma (12-hour clock) or "a las" (24-hour clock) for Aragonese, the inessive case of the time for Basque, and the `date_time` template of `res/<lang>/date_time.json` for the other delegated languages that have this file (for example "um" in German, "om" in Dutch, no word in French) | built from the shapes above |
+| `spoken.spoken_time(lang, ...)`, style `digits` or `units` | `spoken_time` with the same arguments | `time_clock`; `time_phrase` for Dutch, which refuses `units` with `UnsupportedForm` |
+| `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments; for Portuguese, `delegated_writer` as for `nice_time` | `time_phrase` (`time_period` for Portuguese with `period=True`); `time_clock` for Italian |
 | `spoken.spoken_date`, `spoken.spoken_year` | the same call | `date`, `year` |
 
 The checks of `ovos_date_parser.spoken` (range, weekday, refused case) run
@@ -208,8 +208,7 @@ chronologia. These rules set the text:
 
 These shapes stay legacy:
 
-- `ovos_date_parser.spoken`, and the words "ayer", "hoy" and "mañana" (the
-  table `_RELATIVE_DAYS`).
+- The words "ayer", "hoy" and "mañana" (the table `_RELATIVE_DAYS`).
 - A BC year and a year outside 1 to 9999: the cardinal of ovos-number-parser,
   with "a.C." after a BC year.
 
@@ -264,8 +263,7 @@ The date, the year and the spoken `nice_time` of `de-DE`, `de-AT` and
 
 These shapes stay legacy:
 
-- `ovos_date_parser.spoken`, a BC year and the words "heute", "morgen" and
-  "gestern".
+- A BC year and the words "heute", "morgen" and "gestern".
 
 ## Dutch
 
@@ -273,11 +271,15 @@ The date, the year and the time of `nl-NL` and `nl-BE` answer from
 chronologia. These rules set the text:
 
 - No comma stands before the year in a date, as in Italian: "donderdag,
-  achtentwintig maart tweeduizend vierentwintig". The date names the month of
-  every day, as the legacy date does.
+  achtentwintig maart tweeduizend vierentwintig". A date in the year 2100,
+  3100 up to 9100 keeps the legacy comma: "zondag, achtentwintig maart,
+  eenentwintighonderd". The date names the month of every day, as the legacy
+  date does.
 - `ovos_date_parser.spoken` reads the years 1110 to 1999 with "honderd" in one
   word, "negentienhonderdveertien" (Taaladvies, "Uitspraak 2020"). `nice_year`
-  and `nice_date` read them as two words, "negentien veertien".
+  and `nice_date` read them as two words when the last two digits are 10 or
+  more, "negentien veertien". They read them as one word when the last two
+  digits are 00 to 09, "negentienhonderdnegen".
 - `nice_year` and `nice_date` keep the legacy text for 2100, 3100 up to 9100:
   "eenentwintighonderd" (e-ANS, 7.1.1.1.2). The spoken functions write "tweeduizend
   honderd".
@@ -297,7 +299,7 @@ These shapes stay legacy:
   chronologia's "middernacht" (CLDR nl dayPeriods).
 - A BC year and the words "vandaag", "morgen" and "gisteren".
 
-The years 1101 to 1109 and the like, 2100 to 2999 and the like, and the years
+The years 1101 to 1109 and the like, 2101 to 2999 and the like, and the years
 1, 1001, 2001 and so on answer from chronologia: "elfhonderdeen" (e-ANS
 7.1.1.1.2, "negentienhonderddrie"), "tweeduizend honderdvijftig" (Taaladvies,
 "Uitspraak 2020": the cardinal reading outside the hundreds) and "tweeduizend
@@ -343,8 +345,7 @@ These shapes stay legacy:
   ("mille neuf cent huitante"). "huitante" is the form of Vaud, Fribourg and
   Valais only (Dictionnaire de l'Académie française, 9th edition), so the
   legacy text stays ("mille-neuf-cent-quatre-vingt").
-- `ovos_date_parser.spoken`, a BC year and the words "aujourd'hui", "demain"
-  and "hier".
+- A BC year and the words "aujourd'hui", "demain" and "hier".
 
 ## Galician
 

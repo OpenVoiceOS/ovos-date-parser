@@ -149,7 +149,7 @@ nice_time(dt, "en", use_24hour=True)                  # 'thirteen twenty-two'
 
 - `speech=False` gives digits.
 - `use_24hour` selects the 24-hour clock.
-- `use_ampm` adds the day period in 12-hour mode. It has no effect on the spoken clocks of `an` and `pl`.
+- `use_ampm` adds the day period in 12-hour mode. It has no effect on the spoken clocks of `an` and `pl`, or on the Catalan registers `BELL`, `FULL_BELL` and `SPANISH_LIKE`.
 - `variant` selects a register for `ca`, `sk`, `hr`, `bs` and `bg`. Other languages ignore it.
 
 For Catalan, `variant` takes a `TimeVariantCA` member (`DEFAULT`, `BELL`, `FULL_BELL`, `SPANISH_LIKE`), its name, or an alias such as `"standard"`, `"central"` or `"quarts"`. An unknown value reads as `DEFAULT`. For `sk`, `hr`, `bs` and `bg`, `"traditional"` or `"analog"` reads the quarter hours as phrases on the 12-hour clock.

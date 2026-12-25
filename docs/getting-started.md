@@ -57,11 +57,11 @@ print(nice_time(datetime(2017, 1, 31, 13, 22), "en"))  # one twenty-two
 print(nice_duration(61, "en"))  # one minute one second
 ```
 
-`nice_date`, `nice_date_time`, `nice_year` and `nice_relative_time` work the same way. See the [API reference](api.md#formatting).
+`nice_date`, `nice_date_time` and `nice_year` work the same way. `nice_relative_time` takes the reference time as its second argument and the language as its third argument, `lang`. See the [API reference](api.md#formatting).
 
 ## Step 5: Change the language
 
-Each call takes a language code as its second argument. The languages that read and the languages that write are two different sets. [Languages](languages.md) lists both.
+Each call in the snippets of this page takes a language code as its second argument. The languages that read and the languages that write are two different sets. [Languages](languages.md) lists both.
 
 ```python
 from datetime import datetime

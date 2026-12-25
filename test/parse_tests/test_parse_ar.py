@@ -322,7 +322,7 @@ _SPOKEN_MINUTES = pytest.mark.xfail(
 @pytest.mark.parametrize("hour,minute", [
     (9, 30), (9, 15), (8, 45),
     pytest.param(15, 25, marks=_SPOKEN_MINUTES), (7, 0),
-    pytest.param(23, 45, marks=_SPOKEN_MINUTES), (12, 0),
+    (23, 45), (12, 0),
     pytest.param(1, 5, marks=_SPOKEN_MINUTES),
 ])
 def test_nice_time_round_trip(hour, minute):

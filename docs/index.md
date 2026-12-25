@@ -1,27 +1,30 @@
 # Documentation index
 
 <!-- agent-hint
-covers: the list of every page under docs/ in reading order
-source: docs/*.md
+covers: the list of each page under docs/ in reading order
+source: ovos_date_parser/__init__.py, ovos_date_parser/common.py, docs/check_examples.py
 generated: no
-verify: diff <(ls docs/*.md | sed 's#docs/##' | grep -v '^index.md$' | sort) <(grep -o '^| \[[^]]*\]([a-z-]*\.md)' docs/index.md | sed 's/.*(\(.*\))/\1/' | sort)
+verify: python3 docs/check_examples.py
 see: ../README.md, ../AGENTS.md
 -->
 
-These pages describe `ovos-date-parser`, a library that reads date, time and duration phrases through chronologia and writes them back as words. How-to pages come first, then the explanation, then the reference pages. The [README](../README.md) holds the install steps and a first example.
+`ovos-date-parser` reads date, time and duration phrases in 65 locales and writes values as words in 40 languages.
 
-| Page | What you get |
+The [README](../README.md) holds the install command and a first example. The pages below are in reading order.
+
+| Page | What you get there |
 |---|---|
-| [Getting started](getting-started.md) | Install, then read a date and a duration, write a time, a date and a duration, and change the language, in five steps |
-| [Adding a language](adding-a-language.md) | A check for what a language lacks, then a path for reading and a path for writing |
-| [How it works](how-it-works.md) | The call path of each function, which calls pass to chronologia, and a plot of which function each writer implements |
-| [API reference](api.md) | Every public function with its signature, defaults and real output, and the engine that answers it |
-| [Language writers](writers.md) | The functions and data of each of the 40 writer languages, the shared writers and the format of the `res/` files |
-| [Languages](languages.md) | The languages that read, the languages that write, how a tag resolves, and notes on single writers |
-| [Delegating a writer](delegating-writers.md) | How the Portuguese writers call chronologia, the mapping of the arguments, and the steps to delegate another language |
-| [Calendar helpers](helpers.md) | Calendar ranges and seasons, the era and scoped-date scanners, and the names that chronologia owns |
+| [Getting started](getting-started.md) | Five steps from the install to a date in a second language |
+| [How it works](how-it-works.md) | The path of a call and the engine behind each function |
+| [API reference](api.md) | Each public function, its signature, its defaults and its errors |
+| [Calendar helpers](helpers.md) | Calendar ranges, seasons, era phrases, scoped dates and the chronologia names |
+| [Languages](languages.md) | One table of the languages that read and write, the tag rules and the limits |
+| [Language writers](writers.md) | The module, the data files and the functions of each of the 40 writers |
+| [Delegated writers](delegating-writers.md) | Which writers call chronologia, and the rules of each language with their sources |
+| [Adding a language](adding-a-language.md) | The reading path, the writing path and the tests |
 
-The script that builds the plot is [`plots/writer_coverage.py`](plots/writer_coverage.py). Runnable scripts are in [`examples/`](../examples/).
+The script [`check_examples.py`](check_examples.py) compares the tables and the example outputs of these pages with the source and the tests. It needs Python only:
 
----
-[Home](../README.md) · [Getting started →](getting-started.md)
+```bash
+python3 docs/check_examples.py
+```

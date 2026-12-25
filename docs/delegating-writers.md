@@ -1,37 +1,22 @@
-# Delegating a writer to chronologia
+# Delegated writers
 
 <!-- agent-hint
-covers: how nice_time, nice_date, nice_date_time and nice_year hand a language to chronologia.spoken, the argument mapping, the shapes that stay legacy, and the steps to delegate one more language
-source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py (DateTimeFormat), ovos_date_parser/spoken.py, ovos_date_parser/__init__.py, test/test_pt_chronologia_delegation.py, test/test_it_chronologia_delegation.py, test/test_es_chronologia_delegation.py, test/test_de_chronologia_delegation.py, test/test_nl_chronologia_delegation.py, test/test_fr_chronologia_delegation.py, test/test_nl_delegated.py, test/test_es_delegated.py, test/test_de_delegated.py, test/test_pt_delegated.py, test/test_gl_delegated.py, test/test_ast_delegated.py, test/test_an_delegated.py, test/test_ro_delegated.py, test/test_oc_delegated.py, test/test_pl_delegated.py, test/test_ru_delegated.py, test/test_ar_delegated.py, test/test_uk_delegated.py
+covers: how nice_time, nice_date, nice_date_time and nice_year give a language to chronologia.spoken, the argument mapping, the rules of each language with their sources, and the steps to delegate one more language
+source: ovos_date_parser/_delegate.py, ovos_date_parser/__init__.py, ovos_date_parser/spoken.py, test/test_pt_chronologia_delegation.py
 generated: no
-verify: .venv/bin/python -I -c "from ovos_date_parser._delegate import DELEGATED, _STANDALONE_DATES; assert DELEGATED['year'] == {'pt-PT', 'pt-BR', 'it-IT', 'it-CH', 'nl-NL', 'nl-BE', 'es-ES', 'es-MX', 'es-AR', 'de-DE', 'de-AT', 'de-CH', 'fr-FR', 'fr-CA', 'fr-BE', 'sv-SE', 'sv-FI', 'gl-ES', 'ast-ES', 'an-ES', 'ro-RO', 'ro-MD', 'oc-FR', 'pl-PL'}; assert 'de-DE' in _STANDALONE_DATES"
-see: how-it-works.md, writers.md, adding-a-language.md
+verify: python3 docs/check_examples.py
+see: how-it-works.md, writers.md, adding-a-language.md, languages.md
 -->
 
-Portuguese, Italian, Spanish, German, Dutch, French, Galician, Asturian,
-Aragonese, Romanian, Occitan, Polish, Russian, Ukrainian and Arabic write through
-`chronologia.spoken` where its text equals the legacy text, or where a cited
-rule sets the chronologia text. The module `ovos_date_parser/_delegate.py`
-holds the mapping. The legacy writers of the other languages stay as the answer for every shape that chronologia does not write the
-same way, or that no source rules. This page explains the mapping and the
-steps to delegate another language.
+This page says which writers call `chronologia.spoken`, and it gives the rules of each language with their sources. The module `ovos_date_parser/_delegate.py` holds the `DELEGATED` table and the mapping. A language calls chronologia where the chronologia text is the legacy text, or where a cited rule sets the chronologia text. The legacy writer answers each other case.
 
 ## How a call is routed
 
-`nice_time` (with `speech=True`), `nice_date` and `nice_year` ask
-`delegated_writer` first for every language. The table decides which
-language and region it answers for.
+`nice_time` (with `speech=True`), `nice_date` and `nice_year` call `delegated_writer` first for each language.
 
-`chronologia_tag(shape, lang)` returns the tag to give chronologia, or None.
-It returns None when no tag of the language has a chronologia writer, and when
-the language and region are not in `DELEGATED[shape]`. A region that
-chronologia does not write (`pt-AO`) takes the language reading, as the
-legacy writers do.
+`chronologia_tag(shape, lang)` gives the tag for chronologia, or `None`. It answers `None` when no chronologia writer serves the tag, and when the region is in the table for another shape but not for this shape. A region that is in no row of the table, such as `pt-AO`, takes the reading of its language.
 
-`delegated_writer(shape, lang, dt, ...)` turns the legacy arguments into one
-`chronologia.spoken` call. It returns None when the call raises
-`UnsupportedForm`. The caller then runs the legacy function. The text of a
-delegated shape is the same as the legacy text, character for character.
+`delegated_writer(shape, lang, dt, ...)` turns the arguments into a `chronologia.spoken` call. It answers `None` when the call raises `UnsupportedForm`. For a date or a year, it also answers `None` outside the years 1 to 9999 and for a BC year. The caller then runs the legacy writer.
 
 ## Mapping of the arguments
 
@@ -41,6 +26,8 @@ delegated shape is the same as the legacy text, character for character.
 | `nice_time(dt, lang, use_24hour=True)`, minute 0 | `spoken_time(tag, hour, 0)` | `time_24h_hour` |
 | `nice_time(dt, lang)` | `spoken_time(tag, hour, minute, clock="12h", style="phrase")` | `time_phrase` |
 | `nice_time(dt, lang, use_ampm=True)` | `spoken_time(tag, hour, minute, clock="12h", style="phrase", period=True)` | `time_period` |
+| `nice_time` for Kabyle (`_TWELVE_HOUR_ONLY`) | the 12-hour phrase for each clock, with "d " before it (`_CLOCK_PREFIX`) | `time_phrase`, `time_period` |
+| `nice_time` for a region in `_TIME_STYLES` (English, German, Indonesian, Malay, Turkish) | `style="digits"`; for English and German, `"phrase"` at the minutes 15, 30 and 45. For English, the writer adds "a.m." or "p.m." (`_AMPM_MARKS`) | the time shapes |
 | `nice_time(dt, lang, ...)` for a region in `_STANDALONE_TIMES` (Spanish) | the time call above with `standalone=True`: chronologia puts "la" before "una", "las" before the other hours, and no article when the time names the hour after an article ("diez para las doce") | the time shapes |
 | `nice_time(dt, lang)` at a clock time in `_LEGACY_TEXT` (Dutch 00:00, Danish, Swedish and others) | none: the fixed text | not delegated |
 | `nice_time(dt, lang, speech=False)` | none: display text | not delegated |
@@ -48,14 +35,14 @@ delegated shape is the same as the legacy text, character for character.
 | `nice_year(dt, lang, bc=True)`, or a year outside 1 to 9999 | none | not delegated |
 | `nice_date(dt, lang)` | `spoken_date(tag, weekday=w)`, then `", "`, then `spoken_date(tag, day=d, month=m, year=y)` | `date` |
 | `nice_date_time(dt, lang, <reference date>, ...)` for a language that has no own branch (Italian) | the date part as `nice_date`, the time part as `nice_time`; the language template joins them ("alle") | `date`, then the time shapes |
-| `nice_date(dt, lang, <reference date>)` | the same call with the fields of the date that differ from the reference date: always the day, the month when the month or year differs, the year when the year differs. A language in `_PAST_NAMES_MONTH` (Italian, German, French) also names the month for a day on or before the reference day in the same month. A language in `_ALWAYS_NAMES_MONTH` (Dutch) names the month of every day | `date` |
+| `nice_date(dt, lang, <reference date>)` | the same call with fewer fields: always the day, the month when the month or year differs, the year when the year differs. A language in `_PAST_NAMES_MONTH` (Italian, German, French, Basque) also names the month for a day on or before the reference day in the same month. A language in `_ALWAYS_NAMES_MONTH` (Dutch) names the month of every day | `date` |
 | `nice_date(dt, lang)` for a region in `_STANDALONE_DATES` (German, French) | one call `spoken_date(tag, day=d, month=m, year=y, weekday=w, standalone=True)`: the German day takes the strong ordinal, and the French weekday takes no comma after it | `date` |
 | `nice_date(..., include_weekday=False)` | the date part only | `date` |
-| `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: the words of the table `_RELATIVE_DAYS` ("ontem", "hoje", "amanhã"; "ayer", "hoy", "mañana"), or the legacy writer for the other languages | not delegated |
-| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`_at_pt` in `__init__.py`) for Portuguese, "a" for Spanish, the `date_time` template of `res/<lang>/date_time.json` for the others ("um", "om", no word for French) | built from the shapes above |
-| `spoken.spoken_time(lang, ...)`, style `digits` or `units` | `spoken_time` with the same arguments | `time_clock` |
-| `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments; for Portuguese, `delegated_writer` as for `nice_time` | `time_phrase` |
-| `spoken.spoken_date`, `spoken.spoken_year` | the same call | `date`, `year` |
+| `nice_date(dt, lang, <reference date>)` with `dt` one day or less from it | none: the words of the table `_RELATIVE_DAYS` ("ontem", "hoje", "amanhã"; "ayer", "hoy", "mañana"), or the legacy writer for the other languages. Aragonese has no such words, so it keeps the weekday and the day, the month when the month or year differs, and the year when the year differs | not delegated, except `date` for Aragonese |
+| `nice_date_time(dt, lang, <reference date>, ...)` | `nice_date` and `nice_time` as above, joined with the word of the language: the article of the hour (`_at_pt` in `__init__.py`) for Portuguese, "a" for Spanish and Asturian, "á" or "ás" for Galician, "la ora" for Romanian, "a las" for Occitan, a comma (12-hour clock) or "a las" (24-hour clock) for Aragonese, the inessive case of the time for Basque, and the `date_time` template of `res/<lang>/date_time.json` for the other delegated languages that have this file (for example "um" in German, "om" in Dutch, no word in French). For Russian, the time is the legacy clock text (`legacy_time_ru`), not the text of `nice_time` | built from the shapes above |
+| `spoken.spoken_time(lang, ...)`, style `digits` or `units` | `spoken_time` with the same arguments | `time_clock`; `time_phrase` for Dutch, which refuses `units` with `UnsupportedForm` |
+| `spoken.spoken_time(lang, ...)`, style `phrase` | `spoken_time` with the same arguments; for Portuguese, `delegated_writer` as for `nice_time` | `time_phrase` (`time_period` for Portuguese with `period=True`); `time_clock` for Italian |
+| `spoken.spoken_date`, `spoken.spoken_year` | the same call; for Dutch, the year is a separate `spoken_year` call, and the years 1110 to 1999 with last two digits of 10 or more join two `spoken_year` calls with "honderd" | `date`, `year` |
 
 The checks of `ovos_date_parser.spoken` (range, weekday, refused case) run
 before the call, so the error type and text do not change. `UnsupportedForm`
@@ -64,30 +51,46 @@ turned into it.
 
 ## Delegated shapes by language
 
-| Shape | Portuguese | Italian | Spanish | German | Dutch | French | Galician | Asturian | Aragonese | Romanian | Occitan | Polish | Russian |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `time_24h`, minute not 0 | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` (minutes of the hours 0 and 12 stay) | `pl-PL` (the hour 0 stays) | legacy |
-| `time_24h_hour` | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` | `ast-ES` | `an-ES` ("en punto" stays) | `ro-RO`, `ro-MD` | `oc-FR` ("zèro zèro" stays) | `pl-PL` | legacy |
-| `time_clock` (`spoken.spoken_time`, style `digits` or `units`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy | legacy |
-| `time_phrase` (12-hour clock, no day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (minutes 0, 10, 15, 30, 40, 45) | `ro-RO`, `ro-MD` | `oc-FR` (00:15 and 12:15 stay) | `pl-PL` (whole hours and minutes 15, 30, 45) | `ru-RU` (minutes not 0; not 0:31 to 0:59 and 12:31 to 12:59) |
-| `time_period` (12-hour clock with a day period) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` | `de-DE`, `de-AT`, `de-CH` | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE`, `fr-CH` | `gl-ES` (hour word only) | `ast-ES` (hour word only) | `an-ES` (as `time_phrase`, no day period) | `ro-RO`, `ro-MD` | `oc-FR` (period of the moment) | `pl-PL` (as `time_phrase`, no day period) | `ru-RU` (as `time_phrase`) |
-| `date` (`nice_date`, the date part of `nice_date_time`, `spoken.spoken_date`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_date`, `nice_date_time`) | `de-DE`, `de-AT`, `de-CH` (`nice_date`, `nice_date_time`) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_date`, `nice_date_time`) | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` | legacy (the year is chronologia's) | legacy |
-| `year` (`nice_year`, `spoken.spoken_year`) | `pt-PT`, `pt-BR` | `it-IT`, `it-CH` | `es-ES`, `es-MX`, `es-AR` (`nice_year` only) | `de-DE`, `de-AT`, `de-CH` (`nice_year` only) | `nl-NL`, `nl-BE` | `fr-FR`, `fr-CA`, `fr-BE` (`nice_year` only) | `gl-ES` | `ast-ES` | `an-ES` | `ro-RO`, `ro-MD` | `oc-FR` | `pl-PL` (`nice_year` only) | legacy |
+A cell gives the regions that `DELEGATED` routes to chronologia for the shape. "Clock" covers the shapes `time_24h`, `time_24h_hour`, `time_phrase` and `time_period`. A language section below can keep the legacy text for some cases of a routed shape.
 
-For Spanish, German, French, Galician, Asturian, Aragonese, Romanian, Occitan and Polish,
-`ovos_date_parser.spoken`
-stays on the
-legacy path. It refuses them. For Dutch, `ovos_date_parser.spoken` routes the
-date, the time and the year to chronologia.
+| Language | Clock | `time_clock` | `date` | `year` |
+|---|---|---|---|---|
+| Portuguese | `pt-BR`, `pt-PT` | `pt-BR`, `pt-PT` | `pt-BR`, `pt-PT` | `pt-BR`, `pt-PT` |
+| Spanish | `es-AR`, `es-ES`, `es-MX` | no | `es-AR`, `es-ES`, `es-MX` | `es-AR`, `es-ES`, `es-MX` |
+| French | `fr-BE`, `fr-CA`, `fr-CH`, `fr-FR` | no | `fr-BE`, `fr-CA`, `fr-FR` | `fr-BE`, `fr-CA`, `fr-FR` |
+| Italian | `it-CH`, `it-IT` | `it-CH`, `it-IT` | `it-CH`, `it-IT` | `it-CH`, `it-IT` |
+| German | `de-AT`, `de-CH`, `de-DE` | no | `de-AT`, `de-CH`, `de-DE` | `de-AT`, `de-CH`, `de-DE` |
+| Dutch | `nl-BE`, `nl-NL` | no | `nl-BE`, `nl-NL` | `nl-BE`, `nl-NL` |
+| Danish | `da-DK` | no | no | no |
+| Kabyle | `kab-DZ` | no | no | no |
+| Aragonese | `an-ES` | no | `an-ES` | `an-ES` |
+| Asturian | `ast-ES` | no | `ast-ES` | `ast-ES` |
+| Czech | `cs-CZ` | no | no | `cs-CZ` |
+| English | `en-AU`, `en-CA`, `en-GB`, `en-IE`, `en-IN`, `en-NZ`, `en-US`, `en-ZA` | no | no | no |
+| Basque | no | no | `eu-ES` | `eu-ES` |
+| Galician | `gl-ES` | no | `gl-ES` | `gl-ES` |
+| Indonesian | `id-ID` | no | no | no |
+| Malay | `ms-MY` | no | no | no |
+| Norwegian Bokmål | `nb-NO` | no | no | no |
+| Norwegian Nynorsk | `nn-NO` | no | no | no |
+| Occitan | `oc-FR` | no | `oc-FR` | `oc-FR` |
+| Polish | `pl-PL` | no | no | `pl-PL` |
+| Romanian | `ro-MD`, `ro-RO` | no | `ro-MD`, `ro-RO` | `ro-MD`, `ro-RO` |
+| Russian | `ru-RU` | no | no | no |
+| Swedish | `sv-FI`, `sv-SE` | no | no | `sv-FI`, `sv-SE` |
+| Turkish | `tr-TR` | no | no | no |
+| Ukrainian | `uk-UA` | no | no | no |
 
-For Italian, every shape routes to chronologia. A tag that chronologia does
-not write (`it-SM`) takes the language reading.
+The Catalan, Arabic and Basque clocks are functions of `_delegate.py` (`time_ca`, `time_ar`, `time_eu`). They call chronologia for parts of the text, and `DELEGATED` has no clock entry for them. For Basque, `time_eu` takes the 24-hour clock from chronologia, except the hours 0 and 2.
+
+`ovos_date_parser.spoken` writes Dutch, Italian and Portuguese only. The sections below give the rules of the languages that have them. For each other language of the table, `_delegate.py` holds the rules and their sources.
 
 ## Portuguese
 
-Every Portuguese shape comes from chronologia. A tag with the region `BR`
-reads as `pt-BR`; every other Portuguese tag (`pt`, `pt-AO`, `pt-MZ`) reads as
-`pt-PT`. These rules set the text:
+The spoken clock, the date and the year of Portuguese come from chronologia,
+except for the cases that name another source below. A tag with the region
+`BR` reads as `pt-BR`; every other Portuguese tag (`pt`, `pt-AO`, `pt-MZ`)
+reads as `pt-PT`. These rules set the text:
 
 - 24-hour speech on a whole hour takes the noun: "treze horas", "uma hora"
   (Cunha & Cintra via Ciberdúvidas 32700, "às seis horas do dia primeiro de
@@ -99,9 +102,11 @@ reads as `pt-BR`; every other Portuguese tag (`pt`, `pt-AO`, `pt-MZ`) reads as
   hora" in `pt-BR`.
 - The 12-hour phrase of `pt-BR` keeps the shape of `pt-PT` at the minutes 0,
   15, 30, 35, 40, 45, 50 and 55 ("meia-noite e um quarto", "uma menos
-  vinte", "três em ponto"). chronologia `pt-BR` has no source for these
-  forms, and no source rules them for Brazil. The table `_PHRASE_REGION`
-  takes the `pt-PT` reading there. At 12:30 the sources disagree: Cunha &
+  vinte", "três em ponto"). The table `_PHRASE_REGION` takes the `pt-PT`
+  reading there. No saved source rules the minutes 15, 35, 40, 45, 50 and
+  55 for Brazil. For 45, Said Ali 1966 p. 49 has the example "às duas horas
+  e três quartos". "Em ponto" is Brazilian too (Caldas Aulete, "ponto":
+  "Chegou às dez horas em ponto"). At 12:30 the sources disagree: Cunha &
   Cintra 2017 p. 385 gives "meio-dia e meio" for Brazil, and the Senado
   Federal "Manual de Comunicação" says "Use meio-dia e meia (e não meio-dia e
   meio)". The text stays "meio-dia e meia".
@@ -123,9 +128,8 @@ reads as `pt-BR`; every other Portuguese tag (`pt`, `pt-AO`, `pt-MZ`) reads as
 An Italian year is one word. Accademia della Crusca, consulenza 86
 (Serianni): "l'undici ottobre millenovecentoottantanove", "il primo febbraio
 duemilatré". The chronologia reading ("millenovecentottantotto",
-"duemilaventiquattro") is the text of `nice_year` and `nice_date`. The comma
-that stood before the year in a date does not remain: "giovedì, ventotto
-marzo duemilaventiquattro". The day 1 stays "primo".
+"duemilaventiquattro") is the text of `nice_year` and `nice_date`. A date has
+no comma before the year: "giovedì, ventotto marzo duemilaventiquattro". The day 1 stays "primo".
 
 ## The Italian clock
 
@@ -170,8 +174,9 @@ These shapes keep the legacy text:
 The year, the date and the time of `es-ES`, `es-MX` and `es-AR` answer from
 chronologia. These rules set the text:
 
-- The day 1 is "primero" in America and "uno" in Spain (DPD, "primero" 3, and
-  "fecha"): "miércoles, primero de mayo" for `es-MX` and `es-AR`.
+- The day 1 is "primero" for `es-MX` and `es-AR` ("miércoles, primero de
+  mayo") and "uno" for `es-ES` (DPD, "primero" 3, and "fecha"). Each other
+  tag, such as `es-CO`, takes the reading of `es-ES`.
 - The minutes before the hour: "las doce menos diez" in Spain, "diez para las
   doce" in `es-MX` (DPD, "hora" 2.1.1). `es-AR` says "menos", as chronologia
   writes it.
@@ -191,9 +196,11 @@ chronologia. These rules set the text:
   Unicode CLDR es: "de la madrugada" from 00:01 to 05:59, "de la mañana" to
   11:59, "de la tarde" to 19:59, "de la noche" from 20:00. A phrase that names
   the next hour takes the period of that hour: "las ocho menos veinte de la
-  noche" at 19:40. At 00:00 the text is "las doce de la noche" (DPD, "hora"
-  2.2, "los números del 0 (para las doce de la noche)").
-- The spoken hour 12 keeps "de la mañana", as the legacy writer wrote it (DPD,
+  noche" at 19:40. At 00:00 the text is "las doce de la madrugada", from the
+  table `_LEGACY_TEXT` (CLDR es, morning1 from 00:00; DPD, "hora" 2.1, "de la
+  madrugada (desde la medianoche hasta que amanece)"). DPD "hora" 2.2 has
+  "las doce de la noche" only as a gloss of the number 0.
+- The spoken hour 12 keeps "de la mañana", as the legacy writer does (DPD,
   "hora" 2.1: "doce de la mañana, del día o del mediodía"; "mediodía": "doce
   de la mañana"). The table `_PERIOD_TEXT` replaces the "del mediodía" of
   chronologia. No source rules "del mediodía" for 12:01 to 12:59 or for "las
@@ -205,8 +212,7 @@ chronologia. These rules set the text:
 
 These shapes stay legacy:
 
-- `ovos_date_parser.spoken`, and the words "ayer", "hoy" and "mañana" (the
-  table `_RELATIVE_DAYS`).
+- The words "ayer", "hoy" and "mañana" (the table `_RELATIVE_DAYS`).
 - A BC year and a year outside 1 to 9999: the cardinal of ovos-number-parser,
   with "a.C." after a BC year.
 
@@ -235,17 +241,21 @@ The date, the year and the spoken `nice_time` of `de-DE`, `de-AT` and
   month in the same month. As in Italian, it names the month of a day on or
   before the reference day in the same month.
 - The 12-hour time reads the hour, "Uhr" and the minutes, as the legacy
-  writer did ("zehn Uhr fünf"; Duden, "Uhr": "elf Uhr sieben"). The quarter
-  and the half hour read as phrases: "Viertel nach zehn", "halb elf",
-  "Viertel vor elf" (DWDS, "Viertel" and "halb"). The table `_TIME_STYLES`
-  sets these styles. The legacy "viertel elf" and "dreiviertel elf" are
-  regional forms (DWDS, "dreiviertel": "dreiviertel (eins) österr.,
-  süddt.").
-- 00:00 is "Mitternacht" (Duden, "Mitternacht"), and the other minutes of
-  the hour 0 read "null Uhr" ("null Uhr elf"; Duden, "Mitternacht": "null
-  Uhr, vierundzwanzig Uhr, zwölf Uhr nachts"). The table `_HOUR_ZERO_TEXT`
-  holds the hour word. 12:00 is "zwölf Uhr", and 12:01 to 12:59 read
-  "zwölf Uhr" (DWDS, "Uhr": "Punkt zwölf Uhr mittags").
+  writer does ("zehn Uhr fünf"; Duden, "Uhr": "elf Uhr sieben").
+- The quarter and the half hour read as phrases: "viertel elf" at 10:15,
+  "halb elf" at 10:30 and "Viertel vor elf" at 10:45 (DWDS, "halb"; DWDS,
+  "Uhr": "(ein) Viertel vor sechs"). `de-AT` says "dreiviertel elf" at 10:45
+  (openthesaurus, "dreiviertel (eins)": "österr., süddt."). The table
+  `_TIME_STYLES` sets the phrase style, and the table `_QUARTER_WORDS` holds
+  "viertel" and "dreiviertel". openthesaurus marks both "viertel nach
+  (zwölf)" and "viertel (eins)" as regional, so the text at the first quarter
+  is the legacy one.
+- 00:00 is "Mitternacht" (Duden, "Mitternacht"). The other minutes of the
+  hour 0 read "null Uhr" ("null Uhr elf"; Duden, "Mitternacht": "null Uhr,
+  vierundzwanzig Uhr, zwölf Uhr nachts"), and the table `_HOUR_ZERO_TEXT`
+  holds the hour word. 12:00 is "zwölf Uhr", and the other minutes of the
+  hour 12 start with "zwölf Uhr" (DWDS, "Uhr": "Punkt zwölf Uhr mittags").
+  The quarter and half-hour phrases replace both forms at 15, 30 and 45.
 - The day period takes the bands of Unicode CLDR de: "nachts" to 04:59,
   "morgens" to 09:59, "vormittags" to 11:59, "mittags" to 12:59,
   "nachmittags" to 17:59, "abends" from 18:00. The hours 22 and 23 keep
@@ -257,8 +267,7 @@ The date, the year and the spoken `nice_time` of `de-DE`, `de-AT` and
 
 These shapes stay legacy:
 
-- `ovos_date_parser.spoken`, a BC year and the words "heute", "morgen" and
-  "gestern".
+- A BC year and the words "heute", "morgen" and "gestern".
 
 ## Dutch
 
@@ -266,11 +275,15 @@ The date, the year and the time of `nl-NL` and `nl-BE` answer from
 chronologia. These rules set the text:
 
 - No comma stands before the year in a date, as in Italian: "donderdag,
-  achtentwintig maart tweeduizend vierentwintig". The date names the month of
-  every day, as the legacy date does.
+  achtentwintig maart tweeduizend vierentwintig". A date in the year 2100,
+  3100 up to 9100 keeps the legacy comma: "zondag, achtentwintig maart,
+  eenentwintighonderd". The date names the month of every day, as the legacy
+  date does.
 - `ovos_date_parser.spoken` reads the years 1110 to 1999 with "honderd" in one
   word, "negentienhonderdveertien" (Taaladvies, "Uitspraak 2020"). `nice_year`
-  and `nice_date` read them as two words, "negentien veertien".
+  and `nice_date` read them as two words when the last two digits are 10 or
+  more, "negentien veertien". They read them as one word when the last two
+  digits are 00 to 09, "negentienhonderdnegen".
 - `nice_year` and `nice_date` keep the legacy text for 2100, 3100 up to 9100:
   "eenentwintighonderd" (e-ANS, 7.1.1.1.2). The spoken functions write "tweeduizend
   honderd".
@@ -290,7 +303,7 @@ These shapes stay legacy:
   chronologia's "middernacht" (CLDR nl dayPeriods).
 - A BC year and the words "vandaag", "morgen" and "gisteren".
 
-The years 1101 to 1109 and the like, 2100 to 2999 and the like, and the years
+The years 1101 to 1109 and the like, 2101 to 2999 and the like, and the years
 1, 1001, 2001 and so on answer from chronologia: "elfhonderdeen" (e-ANS
 7.1.1.1.2, "negentienhonderddrie"), "tweeduizend honderdvijftig" (Taaladvies,
 "Uitspraak 2020": the cardinal reading outside the hundreds) and "tweeduizend
@@ -336,8 +349,7 @@ These shapes stay legacy:
   ("mille neuf cent huitante"). "huitante" is the form of Vaud, Fribourg and
   Valais only (Dictionnaire de l'Académie française, 9th edition), so the
   legacy text stays ("mille-neuf-cent-quatre-vingt").
-- `ovos_date_parser.spoken`, a BC year and the words "aujourd'hui", "demain"
-  and "hier".
+- A BC year and the words "aujourd'hui", "demain" and "hier".
 
 ## Galician
 
@@ -432,7 +444,7 @@ A tag of the language `an` reads as `an-ES`. These rules set the text:
   a): "mierques, abril"). December is "aviento" (Biquipedia "Mes", Unicode
   CLDR an).
 - The year has no "y" after the hundreds (Ortografía 7.4, "ciento diez") or
-  after "mil" (the test of ovos-date-parser #292, "dos mil vinte"). 14 is
+  after "mil" ("dos mil vinte", which `test/test_an_delegated.py` pins). 14 is
   "catorce" (Omniglot, "Numbers in Aragonese").
 - `nice_day` writes "5 de chunyo", "15 d'agosto" or "chunyo 5" (Ortografía
   2.6, "l'11 d'agosto"; 8.2, "a 30 de chinero de 2021"), and "5" without the
@@ -576,6 +588,10 @@ A tag of the language `ru` reads as `ru-RU`. These rules set the text:
   Russian": "Сейчас четверть десятого", "Сейчас пять минут второго",
   "Сейчас без двадцати пяти минут пять"; masterrussian.com "How To Tell Time
   In Russian": "без пяти минут два (1:55)".
+- The next hour after "без" is "час" for the hour 1: "без четверти час" at
+  12:45, "без одной минуты час" at 12:59 and "без двадцати одной минуты час"
+  at 0:39. ruslanguage.ru: "Сейчас без четверти час"; masterrussian.com:
+  "say the word час for 1 hour".
 
 These shapes keep the legacy text:
 
@@ -583,15 +599,14 @@ These shapes keep the legacy text:
   "полдень".
 - The 24-hour clock: "ноль девять ровно", "тринадцать ноль два". The digits
   of chronologia ("девять ноль-ноль") have no saved source.
-- 0:31 to 0:59 and 12:31 to 12:59 read as digits ("двенадцать сорок"), and
-  0:45 and 12:45 read "без четверти час". chronologia cannot write "час"
-  after "без".
 - The day period bounds: "ночи" before 4, "утра" before 12, "дня" before
   18, "вечера" after. chronologia has the same bounds.
 - The date and the year: `res/ru/date_time.json`.
 - `nice_date_time` keeps the legacy clock text after "в" ("в девять
-  двадцать один"). The phrases do not take the case that "в" asks for ("в
-  половине седьмого"), and no saved source gives these forms.
+  двадцать один"). The phrases do not take the case that "в" asks for: the
+  half hour is "в половине седьмого" (Кузнецов, "половина": "Прийти в
+  половине восьмого"). No saved source gives the counted minutes ("пять
+  минут десятого") after "в".
 - A phrase that names the next hour takes the day period of the clock time:
   "без одной минуты двенадцать утра" at 11:59.
 - `nice_duration` reads `duration_plural_rule`, `duration_plural_forms`,
@@ -630,10 +645,10 @@ These shapes keep the legacy text:
 - The hour 0 of the 24-hour clock: "нуль нуль рівно", "нуль нуль двадцять
   один". The page gives no reading of it.
 - The date and the year: `res/uk/date_time.json`.
-- `nice_duration` reads `duration_plural_rule`, `duration_plural_forms`,
-  `duration_feminine_units` and `duration_rounding` of
-  `res/uk/date_words.json`: "одна хвилина", "дві години", "два дні",
-  "двадцять один день". CLDR uk gives "{0} дні" for 2 to 4 days.
+- `nice_duration` reads `plural_rule`, `plural_forms`, `feminine_units`,
+  `feminine_numerals` and `duration_rounding` of `res/uk/date_words.json`:
+  "одна хвилина", "дві години", "два дні", "двадцять один день". CLDR uk
+  gives "{0} дні" for 2 to 4 days.
 - `speech=False` reads `res/display_time.json`.
 
 ## Arabic
@@ -686,19 +701,78 @@ These shapes keep the legacy text:
    and `use_ampm`, every day of two years with and without a reference date, the years 1
    to 2100, and the `spoken` call shapes. Run it on `origin/dev`, and write one
    JSON line for each call with the text or the error.
-3. Add X to the sets of `DELEGATED` in `_delegate.py`, and make the
-   branch of `nice_time`, `nice_date`, `nice_year` and `nice_date_time` in
-   `__init__.py` for X like the one for Portuguese. Run the dump again and
-   compare the files.
+3. Add X to the sets of `DELEGATED` in `_delegate.py`. `nice_time`,
+   `nice_date` and `nice_year` then call chronologia for X. Add a branch in
+   `__init__.py` only for the cases that chronologia does not write, as the
+   Portuguese branches of `nice_date`, `nice_year` and `nice_date_time` do.
+   Run the dump again and compare the files.
 4. A difference is allowed only when the legacy text breaks a cited rule. Write
-   the rule in the commit. For any other difference, remove the region from
+   the rule and its source on this page. For any other difference, remove the region from
    that shape in `DELEGATED`. The legacy function keeps that shape.
 5. Delete from `dates_X.py` the functions that no remaining shape calls. Keep
    every name that `ovos_date_parser` exports.
-6. Add `test/test_X_chronologia_delegation.py` with the same tests as
-   `test/test_pt_chronologia_delegation.py`:
-   20 times equal to `spoken_time`, one stub that proves chronologia is
-   called, and one test for each shape that stays legacy.
+6. Add `test/test_X_chronologia_delegation.py` with the same kinds of test as
+   `test/test_pt_chronologia_delegation.py`: a list of times equal to
+   `spoken_time`, one stub that proves chronologia is called, and one test for
+   each shape that stays legacy.
+
+## References
+
+- Academia Aragonesa de la Lengua. Ortografía de l'aragonés. <https://www.academiaaragonesadelalengua.org/sites/default/files/ficheros-pdf/ortografia-aragones.pdf>
+- Academia de la Llingua Asturiana. 2001. Gramática de la Llingua Asturiana, 3rd edition. <https://alladixital.org/wp-content/uploads/2022/08/Gramatica-de-la-Llingua-Asturiana.pdf>
+- Académie française. Dictionnaire de l'Académie française, 9th edition. <https://www.dictionnaire-academie.fr/>
+- Académie française. Questions de langue: Nombres (écriture, accord). <https://www.academie-francaise.fr/questions-de-langue>
+- Accademia della Crusca. Consulenza linguistica 86, L'articolo con le date e le cifre (Serianni). <https://accademiadellacrusca.it/it/consulenza/x/86>
+- Accademia della Crusca. Items 48, 24272 (quotes Zingarelli and GDLI) and 2968. <https://accademiadellacrusca.it/>
+- Acordo Ortográfico da Língua Portuguesa. 1990. Portal da Língua Portuguesa.
+- Alibèrt. 2019. Principis gramaticals de l'occitan. IEAA.
+- Ankara Üniversitesi. Act de vorbire: Exprimarea timpului. <https://acikders.ankara.edu.tr/pluginfile.php/151630/mod_resource/content/1/Exprimarea%20timpului.%20Ceasul.pdf>
+- Arabic Without Walls (UC Davis). Chapter 9, grammar note "What time is it?". <https://arabicwithoutwalls.ucdavis.edu/chapter9/grammar_note9.html>
+- Batiuk. Уживання числівників для позначення часу і дат. <https://zno.if.ua/?p=3551>
+- Biquipedia. Mes. <https://an.wikipedia.org/wiki/Mes>
+- Carrera, A. 2010. Elements bàsics de llengua occitana. Generalitat de Catalunya. <https://llengua.gencat.cat/web/.content/documents/publicacions/altres/arxius/elementsbasicslloccitana.pdf>
+- Ciberdúvidas. Answer 32700, Numerais em datas. <https://ciberduvidas.iscte-iul.pt/consultorio/perguntas/numerais-em-datas/32700>
+- Conseil supérieur de la langue française. 1990. Les rectifications de l'orthographe. Journal officiel, Documents administratifs 100. <https://www.academie-francaise.fr/sites/academie-francaise.fr/files/rectifications_1990.pdf>
+- Cunha, C. and Cintra, L. 2017. Nova Gramática do Português Contemporâneo. Edições João Sá da Costa.
+- Dafinoiu, C., Nedelcu, V., Pascale, L. and Opreanu, L. 2020. Limba română pentru străini: nivel A1-A2. <https://dri.univ-ovidius.ro/en/images/2022-2023/Handbook%20-%20Romanian%20Language%20for%20Foreign%20Citizens%2C%20level%20A1-A2.pdf>
+- Dicio, Dicionário Online de Português. Entry on "zero". <https://www.dicio.com.br/>
+- Dicionário Caldas Aulete digital. Entry "ponto".
+- Digitales Wörterbuch der deutschen Sprache (DWDS). Entries "dreiviertel" (with the openthesaurus synonym line), "halb", "Jänner", "Uhr" and "Viertel". <https://www.dwds.de/wb/dreiviertel>, <https://www.dwds.de/wb/halb>, <https://www.dwds.de/wb/Uhr>, <https://www.dwds.de/wb/Viertel>
+- Duden online. Entries "Mitternacht" and "Uhr". <https://www.duden.de/rechtschreibung/Uhr>
+- e-ANS, Algemene Nederlandse Spraakkunst. Sections 7.1.1.1.2, <https://e-ans.ivdnt.org/topics/pid/topic-16981467104435191>, and 7.1.3.1, <https://e-ans.ivdnt.org/>
+- EGAP. A calidade da redacción administrativa. <https://egap.xunta.gal/recursos/pdf/[1_1334658193]A_CALIDADE_DA_REDACCION_ADMINISTRATIVA_PERSOAL_ADMON_LOCAL.pdf>
+- elon.io. Telling exact time (wpół do, za, po). <https://elon.io/learn-polish/lesson/telling-exact-time-(wp%C3%B3%C5%82-do-za-po)>
+- FLiP, Dúvidas Linguísticas. DID 1881, concordâncias com unidades (II). <https://www.flip.pt/Duvidas-Linguisticas/Duvida-Linguistica/DID/1881/>
+- Gobierno de Aragón. El aragonés en el aula 1. <https://lenguasdearagon.org/wp-content/uploads/2017/01/El-aragonés-en-el-aula-1.pdf>
+- Gottschewski. Die Uhrzeit (teaching sheet, University of Tokyo). <https://deutsch.c.u-tokyo.ac.jp/~Gottschewski/audimelius/Uhrzeiten.pdf>
+- Gramota.ru. Question 243028.
+- Jebelean, E. 2023. RLSdent: Manual de Limba română pentru studenții străini de la Medicină Dentară. <https://www.umft.ro/wp-content/uploads/2023/10/RLSdent-final-EBOOK_Manual-de-Limba-romana-pentru-studentii-straini-de-la-Medicina-Dentara.pdf>
+- Krieb-Stoian, S. 2026. Limba română pentru străini: Gramatica de bază. <https://ebooks.unitbv.ro/wp-content/uploads/woocommerce_uploads/2026/04/978-606-19-1823-2-work-sv7t6q.pdf>
+- Кузнецов, С. А. Большой толковый словарь русского языка. Entry "половина". <https://gramota.ru/poisk?query=половина&mode=slovari>
+- masterrussian.com. How To Tell Time In Russian.
+- oc.wikipedia. Lengadocian, revision 2493718. <https://oc.wikipedia.org/w/index.php?oldid=2493718>
+- Office québécois de la langue française. Banque de dépannage linguistique, pages 21242 and 23163. <https://vitrinelinguistique.oqlf.gouv.qc.ca/21242/>, <https://vitrinelinguistique.oqlf.gouv.qc.ca/23163/>
+- Omniglot. Numbers in Aragonese. <https://www.omniglot.com/language/numbers/aragonese.htm>
+- Onze Taal. Hoe spreek je 2026 uit? <https://onzetaal.nl/taalloket/hoe-spreek-je-jaartal-uit>
+- PWN, Poradnia językowa. Answers 19038 and 22882. <https://sjp.pwn.pl/poradnia>
+- RAE and ASALE. Diccionario panhispánico de dudas. Entries "fecha", "hora", "mediodía", "primero" and "uno". <https://www.rae.es/dpd/fecha>, <https://www.rae.es/dpd/hora>, <https://www.rae.es/dpd/uno>
+- RAG and ILG. 2012. Normas ortográficas e morfolóxicas do idioma galego, 23rd edition. <https://publicacions.academia.gal/index.php/rag/catalog/book/252>
+- Rat für deutsche Rechtschreibung. Amtliches Regelwerk der deutschen Rechtschreibung.
+- Real Academia Galega. Dicionario. Entries "cento" and "hora". <https://academia.gal/dicionario>
+- ruslanguage.ru. How to tell the time in Russian. <https://ruslanguage.ru/blog/how-to-tell-the-time-in-russian/>
+- Said Ali, M. 1966. Gramática Elementar da Língua Portuguêsa, 9th edition. Melhoramentos.
+- Senado Federal. Manual de Comunicação, Hora. <https://www12.senado.leg.br/manualdecomunicacao/estilos/hora>
+- Taaladvies.net (Nederlandse Taalunie). Half zes / halfzes. <https://taaladvies.net/half-zes-of-halfzes/>
+- Taaladvies.net (Nederlandse Taalunie). Kloktijden. <https://taaladvies.net/kloktijden-acht-uur-zeventien-of-zeventien-over-acht-of-dertien-voor-halfnegen/>
+- Taaladvies.net (Nederlandse Taalunie). Uitspraak 2020. <https://taaladvies.net/uitspraak-2020-twintig-twintig-of-tweeduizend-twintig/>
+- TLFi, Trésor de la langue française informatisé. Entries "heure" and "un". <https://www.cnrtl.fr/definition/heure>, <https://www.cnrtl.fr/definition/un>
+- Treccani. Entries "mattina", "mezzanotte", "mezzogiorno", "notte" and "ora". <https://www.treccani.it/>
+- Unicode Consortium. Unicode Common Locale Data Repository (CLDR). <https://cldr.unicode.org/>
+- Universidade de Vigo. 2013. En galego sen dúbida. ISBN 978-84-8158-645-9.
+- Wikipedia (ast). Arahal, revision 4853426. <https://ast.wikipedia.org/w/index.php?oldid=4853426>
+- Wikipedia (en). Date and time notation in Poland. <https://en.wikipedia.org/wiki/Date_and_time_notation_in_Poland>
+- Xunta de Galicia. 2001. Decreto 45/2001. <https://www.cultura.gal/sites/default/files/documents/normativa/decreto_45_2001_decreto_do_camino_de_santiago.pdf>
+- Xunta de Galicia. 2020. Decreto 13/2020, Diario Oficial de Galicia 28. <https://www.xunta.gal/dog/Publicados/2020/20200211/AnuncioG0244-100220-2_gl.html>
 
 ---
-[← Language writers](writers.md) · [Home](../README.md)
+[← Prev](writers.md) · [Home](index.md) · [Next →](adding-a-language.md)

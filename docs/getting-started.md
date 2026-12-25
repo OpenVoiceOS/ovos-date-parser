@@ -1,89 +1,76 @@
 # Getting started
 
 <!-- agent-hint
-covers: the path from install to a first date read from text and a first time written as words, in five steps
-source: ovos_date_parser/__init__.py (public functions), ovos_date_parser/duration.py
+covers: the path from the install to a date read from text and a time written as words, in five steps
+source: ovos_date_parser/__init__.py, test/test_deprecated_readers.py, test/parse_tests/test_parse_en.py, test/format_tests/test_format_en.py, test/test_writer_lang_linguatag.py, test/test_reader_lang.py
 generated: no
-verify: diff <(grep -E '^(from |import |[a-z_, ]+ = |print\()' docs/getting-started.md | .venv/bin/python -I -) <(grep -E '^print\(' docs/getting-started.md | sed 's/^print(.*)  *# //')
-see: how-it-works.md, api.md, languages.md, ../README.md
+verify: python3 docs/check_examples.py
+see: api.md, languages.md, how-it-works.md
 -->
 
-This page takes you from an empty directory to your first date read from text
-and your first time written as words, in five steps. Each comment after a
-`print` shows the output of a run in a fresh environment.
+This page takes you from the install to your first date read from text and your first time written as words. Each comment after a `print` shows the value that a test in `test/` asserts.
 
 ## Step 1: Install
 
-Make an environment and install the package. It needs no voice assistant.
+Make an environment and install the package:
 
 ```bash
 uv venv
 uv pip install --prerelease=allow ovos-date-parser
 ```
 
-Run each snippet of this page with `uv run python`, or with `.venv/bin/python`.
-Save a snippet to a file and pass the file name, or paste it into the prompt.
+Run each snippet of this page with `.venv/bin/python`.
 
 ## Step 2: Read a date from text
 
-`extract_datetime` gives the `datetime` that a phrase names and the words that
-are left over. A phrase like "next friday" counts from `anchorDate`. Pass a
-fixed anchor to get the same answer on every run.
+`extract_datetime` gives the `datetime` that a phrase names and the words that are left. A phrase such as "tomorrow" counts from `anchorDate`. Pass a fixed anchor to get the same answer on each run.
 
 ```python
 from datetime import datetime
 from ovos_date_parser import extract_datetime
 
-anchor = datetime(2024, 1, 5)
-when, leftover = extract_datetime("lets meet next friday at 8am", "en", anchorDate=anchor)
-print(when)  # 2024-01-12 08:00:00
-print(leftover)  # lets meet
+anchor = datetime(2017, 6, 27, 13, 4)
+when, rest = extract_datetime("tomorrow", "en", anchorDate=anchor)
+print(when, repr(rest))  # 2017-06-28 00:00:00 ''
 ```
+
+The answer is `None` when the text holds no date or time.
 
 ## Step 3: Read a duration from text
 
-`extract_duration` gives a `timedelta` and the words that are left over.
+`extract_duration` gives a `timedelta` and the words that are left.
 
 ```python
 from ovos_date_parser import extract_duration
 
-delta, leftover = extract_duration("set a timer for 5 minutes", "en")
-print(delta)  # 0:05:00
-print(leftover)  # set a timer
+delta, rest = extract_duration("It will take about 2 hours and 30 minutes", "en-us")
+print(delta, repr(rest))  # 2:30:00 'It will take about'
 ```
 
-## Step 4: Write a time, a date and a duration as words
-
-`nice_time`, `nice_date` and `nice_duration` give words that a speech engine can
-say.
+## Step 4: Write a time and a duration as words
 
 ```python
 from datetime import datetime
-from ovos_date_parser import nice_time, nice_date, nice_duration
+from ovos_date_parser import nice_time, nice_duration
 
-print(nice_time(datetime(2024, 1, 5, 15, 30), "en"))  # half past three
-print(nice_date(datetime(2024, 1, 5), "en"))  # friday, january fifth, twenty twenty four
-print(nice_duration(3690, "en"))  # one hour one minute thirty seconds
+print(nice_time(datetime(2017, 1, 31, 13, 22), "en"))  # one twenty-two
+print(nice_duration(61, "en"))  # one minute one second
 ```
+
+`nice_date`, `nice_date_time` and `nice_year` work the same way. `nice_relative_time` takes the reference time as its second argument and the language as its third argument, `lang`. See the [API reference](api.md#formatting).
 
 ## Step 5: Change the language
 
-Each call takes a language code as its second argument. Reading and writing
-cover different sets of languages, and [languages.md](languages.md) lists both.
+Each call in the snippets of this page takes a language code as its second argument. The languages that read and the languages that write are two different sets. [Languages](languages.md) lists both.
 
 ```python
 from datetime import datetime
-from ovos_date_parser import extract_datetime, nice_time
+from ovos_date_parser import extract_datetime, nice_weekday
 
-print(nice_time(datetime(2024, 1, 5, 15, 30), "de"))  # halb vier
-print(extract_datetime("amanhã às 15h30", "pt", anchorDate=datetime(2024, 1, 5)))  # [datetime.datetime(2024, 1, 6, 15, 30), '']
+when, rest = extract_datetime("om tre dager", "no", anchorDate=datetime(2017, 6, 27, 13, 4))
+print(when)  # 2017-06-30 13:04:00
+print(nice_weekday(datetime(2026, 3, 14), "de"))  # Samstag
 ```
 
-## Where to go next
-
-[How it works](how-it-works.md) shows which calls pass to chronologia and which
-code writes each language. The [API reference](api.md) lists every function with
-its parameters.
-
 ---
-[Index](index.md) · [← Home](../README.md) · [Adding a language →](adding-a-language.md)
+[Home](index.md) · [Next →](how-it-works.md)

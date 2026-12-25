@@ -1,157 +1,157 @@
 # Languages
 
 <!-- agent-hint
-covers: which languages the package reads, which it writes, and what each writer does
-source: ovos_date_parser/__init__.py:CHRONOLOGIA_LOCALES, nice_time; ovos_date_parser/duration.py:convert_duration; ovos_date_parser/res/*/
+covers: the languages that read and write, how a language tag resolves, the limits, and notes on single writers
+source: ovos_date_parser/__init__.py, ovos_date_parser/common.py, ovos_date_parser/res/, ovos_date_parser/spoken.py
 generated: no
-verify: sed '/^\x60\x60\x60/d' docs/languages.md | .venv/bin/python -I -m doctest -o ELLIPSIS -o NORMALIZE_WHITESPACE /dev/stdin
-see: api.md, adding-a-language.md
+verify: python3 docs/check_examples.py
+see: api.md, writers.md, adding-a-language.md
 -->
 
-This page lists the languages that `extract_datetime` and `extract_duration` read, the languages that the `nice_*` functions write, and the notes that apply to single writers.
+This page lists the languages that the package reads and writes, the rules for a language tag and the limits.
+
+## Support table
+
+"Reads" means that `extract_datetime` and `extract_duration` use chronologia. "Writes" covers the `nice_*` functions. "Spoken" covers the `spoken_*` functions. A tag whose language is not in the table takes a close language of the table when linguatag finds one: `gsw` and `lb` take German. Otherwise, dateparser reads the dates, no duration is read and no writer exists.
+
+Twelve priority rows come first. The other rows follow in code order.
+
+| Code | Language | Reads | Writes | Spoken |
+|---|---|---|---|---|
+| pt-PT | Portuguese (Portugal) | yes | all | yes |
+| pt-BR | Portuguese (Brazil) | yes | all | yes |
+| es-CO | Spanish (Colombia) | yes | all | no |
+| fr-FR | French | yes | all | no |
+| it-IT | Italian | yes | all | yes |
+| de-DE | German | yes | all | no |
+| nl-NL | Dutch | yes | all | yes |
+| da-DK | Danish | yes | all | no |
+| kab | Kabyle | yes | all | no |
+| hi-IN | Hindi | yes | none | no |
+| bn-IN | Bengali | yes | none | no |
+| mwr | Marwari | yes | none | no |
+| an | Aragonese | yes | no duration, no relative time | no |
+| ar | Arabic | yes | all | no |
+| ast | Asturian | yes | all | no |
+| az | Azerbaijani | yes | all | no |
+| be | Belarusian | yes | none | no |
+| bg | Bulgarian | yes | all | no |
+| bs | Bosnian | closest locale | all | no |
+| ca | Catalan | yes | all | no |
+| cs | Czech | yes | all | no |
+| cy | Welsh | yes | none | no |
+| el | Greek | yes | all | no |
+| en | English | yes | all | no |
+| eo | Esperanto | yes | none | no |
+| et | Estonian | yes | all | no |
+| eu | Basque | yes | all | no |
+| fa | Persian | yes | all | no |
+| fi | Finnish | yes | all | no |
+| fil | Filipino | yes | none | no |
+| fy | Western Frisian | yes | no duration, no relative time | no |
+| ga | Irish | yes | none | no |
+| gl | Galician | yes | all | no |
+| ha | Hausa | yes | none | no |
+| he | Hebrew | yes | all | no |
+| hr | Croatian | yes | all | no |
+| hu | Hungarian | yes | all | no |
+| hy | Armenian | yes | none | no |
+| id | Indonesian | yes | no date, no date and time, no year | no |
+| is | Icelandic | yes | none | no |
+| ja | Japanese | yes | none | no |
+| ka | Georgian | yes | none | no |
+| ko | Korean | yes | none | no |
+| lt | Lithuanian | yes | none | no |
+| lv | Latvian | yes | none | no |
+| mk | Macedonian | yes | none | no |
+| ms | Malay | yes | no date, no date and time, no year | no |
+| mt | Maltese | yes | none | no |
+| mwl | Mirandese | yes | none | no |
+| nb | Norwegian Bokmål | yes | all | no |
+| nn | Norwegian Nynorsk | yes | all | no |
+| oc | Occitan | yes | all | no |
+| pl | Polish | yes | all | no |
+| ro | Romanian | yes | all | no |
+| ru | Russian | yes | all | no |
+| sk | Slovak | yes | all | no |
+| sl | Slovenian | yes | all | no |
+| sq | Albanian | yes | none | no |
+| sr | Serbian | yes | none | no |
+| sv | Swedish | yes | all | no |
+| sw | Swahili | yes | none | no |
+| ta | Tamil | yes | none | no |
+| th | Thai | yes | none | no |
+| tr | Turkish | yes | all | no |
+| uk | Ukrainian | yes | all | no |
+| vi | Vietnamese | yes | none | no |
+| zh | Chinese | yes | none | no |
+
+The reading set is `CHRONOLOGIA_LOCALES` in `ovos_date_parser/__init__.py`. The writer set is `_WRITER_LANGS` in `ovos_date_parser/common.py`, which the package builds from its module and data files.
 
 ## Language tags
 
-Readers and writers read the tag with [linguatag](https://github.com/TigreGotico/linguatag). A tag reads the same in any letter case, with `_` or `-`, and with white space around it.
+[linguatag](https://github.com/TigreGotico/linguatag) reads each tag. A tag reads the same in any letter case, with `_` or `-`, and with white space around it.
 
-A reader standardizes the tag, then replaces its language with the closest locale of `CHRONOLOGIA_LOCALES`. So `deu` becomes `de`, `iw` becomes `he`, an individual Arabic or Azerbaijani language such as `arb` or `azj` becomes its macrolanguage, and `no` becomes `nb`, the written standard Bokmål. The region and the rest of the tag stay as they are. This is the function `_reader_lang` in `ovos_date_parser/__init__.py`.
+A reader standardizes the tag, and then replaces its language with the closest locale of `CHRONOLOGIA_LOCALES`, when linguatag finds one. So `deu` reads as `de`, `iw` as `he`, and `no` as `nb`. `CHRONOLOGIA_LOCALES` has no `bs`, so a Bosnian tag reads as the closest locale of the set.
 
-```python
->>> from ovos_date_parser import _reader_lang
->>> _reader_lang("  DEU "), _reader_lang("no"), _reader_lang("arb-XX"), _reader_lang("pt_BR")
-('de', 'nb', 'ar-XX', 'pt-BR')
-```
+A writer picks the closest language of the writer set with `writer_lang`. So `PT_BR` reaches Portuguese, `no` and `nob` reach Bokmål, `arz` reaches Arabic and `lb` reaches German. Bosnian has its own writer data, and its clock follows the Croatian writer. A tag that no writer language is close to, such as `fil` or `nbl`, has no writer.
 
-A writer finds its language with `writer_lang` in `ovos_date_parser/common.py`. It picks the writer language that the language subtag of the tag is closest to, so `PT_BR` reaches Portuguese in every writer, `no` and `nob` reach Bokmål, `deu` reaches German and `arz` reaches Arabic. A language within linguatag's match distance of a writer reads as that writer: `lb` as German, `mo` as Romanian and `prs` as Persian. Bosnian has a writer of its own, so `bs` and `bs-BA` write the Bosnian month and weekday names (`mart`, not `ožujak`). Its clock follows the Croatian one. A tag that no writer language is close to, such as `fil` or `xx`, raises `NotImplementedError`. Filipino does not reach Finnish, and South Ndebele (`nbl`) does not reach Bokmål.
+The Portuguese writers use the Brazilian forms when the region of the tag is `BR`. A bare `pt` reads as `pt-PT`.
 
-The Portuguese writers speak the Brazilian forms when the region of the tag is `BR`. A bare `pt` has the region `PT`.
+## Limits
 
-## Languages that read
-
-`extract_datetime` reads the 65 locales in `CHRONOLOGIA_LOCALES`:
-
-```text
-an Aragonese, ar Arabic, ast Asturian, az Azerbaijani, be Belarusian, bg Bulgarian, bn Bengali, ca Catalan
-cs Czech, cy Welsh, da Danish, de German, el Greek, en English, eo Esperanto
-es Spanish, et Estonian, eu Basque, fa Persian, fi Finnish, fil Filipino, fr French
-fy Western Frisian, ga Irish, gl Galician, ha Hausa, he Hebrew, hi Hindi, hr Croatian
-hu Hungarian, hy Armenian, id Indonesian, is Icelandic, it Italian, ja Japanese, ka Georgian, kab Kabyle
-ko Korean, lt Lithuanian, lv Latvian, mk Macedonian, ms Malay, mt Maltese, mwl Mirandese, mwr Marwari
-nb Norwegian Bokmål, nl Dutch, nn Norwegian Nynorsk, oc Occitan, pl Polish, pt Portuguese, ro Romanian
-ru Russian, sk Slovak, sl Slovenian, sq Albanian, sr Serbian, sv Swedish, sw Swahili
-ta Tamil, th Thai, tr Turkish, uk Ukrainian, vi Vietnamese, zh Chinese
-```
-
-The set has 65 codes.
-
-```python
->>> from ovos_date_parser import CHRONOLOGIA_LOCALES
->>> len(CHRONOLOGIA_LOCALES)
-65
-```
-
-Any other language goes to [dateparser](https://dateparser.readthedocs.io). The fallback reads absolute dates well and conversational phrases poorly, and it logs a warning.
-
-`extract_duration` reads the same locales through chronologia. A month or a year counts from the day of the call. A locale outside the set answers `(None, text)`. The `resolution` and `replace_token` options convert chronologia's answer, so a month or a year reaches them as a day count.
-
-## Languages that write
-
-All writers but `bs` are also reader locales, and `bs` reads as Croatian. The reader locales `bn`, `hi` and `mwr` have no writer, and `nice_time` raises `NotImplementedError` for each of them. The 40 writers have the codes `an, ar, ast, az, bg, bs, ca, cs, da, de, el, en, es, et, eu, fa, fi, fr, fy, gl, he, hr, hu, id, it, kab, ms, nb, nl, nn, oc, pl, pt, ro, ru, sk, sl, sv, tr, uk`. Thirty-six of them write the whole set of functions. Four write less:
-
-| Language | Missing |
-|---|---|
-| an Aragonese, fy Western Frisian | `nice_duration` and `nice_relative_time` raise `NotImplementedError` |
-| id Indonesian, ms Malay | `nice_date`, `nice_date_time` and `nice_year` raise `NotImplementedError` |
-
-The `spoken_time`, `spoken_date` and `spoken_year` functions in `ovos_date_parser/spoken.py` write Dutch, Italian and Portuguese only. Any other language raises `UnsupportedForm`.
-
-The function `nice_relative_time` uses one shared implementation, with a dedicated one for Basque. The function `nice_duration` has a dedicated writer for az. A shared writer that reads `res/<lang>/date_words.json` serves the rest.
+- A language with `none` in "Writes" raises `NotImplementedError` in `nice_time`, `nice_date`, `nice_year`, `nice_duration` and `nice_relative_time`. `nice_weekday`, `nice_month` and `nice_day` do not raise: they give the names of the process locale. `nice_duration` with `speech=False` gives digits for every tag.
+- `an` and `fy` raise `NotImplementedError` in `nice_duration` and `nice_relative_time`, and `id` and `ms` raise it in `nice_date`, `nice_date_time` and `nice_year`. See [issue 702](https://github.com/OpenVoiceOS/ovos-date-parser/issues/702).
+- `id` and `ms` have no weekday or month names. `nice_weekday`, `nice_month` and `nice_day` give the names of the process locale.
+- `nice_relative_time` raises `KeyError` for an instant at or before the reference in `ast`, `az`, `ca`, `cs`, `da`, `de`, `es`, `eu`, `fa`, `gl`, `hu`, `it`, `nl`, `pl`, `ru`, `sl`, `sv` and `uk`. See [issue 684](https://github.com/OpenVoiceOS/ovos-date-parser/issues/684).
+- `nice_duration` writes a wrong noun or number form after some numbers in some languages. See [issue 836](https://github.com/OpenVoiceOS/ovos-date-parser/issues/836) and, for Polish, [issue 790](https://github.com/OpenVoiceOS/ovos-date-parser/issues/790).
+- `nice_relative_time` says a whole number of seconds as a decimal in `pt`, `es`, `gl` and `ca`. See [issue 804](https://github.com/OpenVoiceOS/ovos-date-parser/issues/804).
+- Danish writes "minuter" and "en og tredivte". See [issue 749](https://github.com/OpenVoiceOS/ovos-date-parser/issues/749).
+- Italian `nice_date_time` writes "alle mezzanotte" at 00:00. See [issue 778](https://github.com/OpenVoiceOS/ovos-date-parser/issues/778).
+- `nice_span` has no decade, century or millennium label outside English, except the Arabic and Hebrew decades from the 1920s to the 1990s.
 
 ## Notes on single writers
-
-These examples ran against the code.
 
 French reads the 12-hour clock by default.
 
 ```python
->>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> nice_time(datetime(2024, 1, 5, 1, 22), "fr"), nice_time(datetime(2024, 1, 5, 7, 40), "fr")
-('une heure vingt-deux', 'huit heures moins vingt')
+from datetime import datetime
+from ovos_date_parser import nice_time
+
+nice_time(datetime(2017, 1, 31, 19, 40), "fr-fr")   # 'huit heures moins vingt'
 ```
 
-Catalan has four registers, selected with `TimeVariantCA`.
+Occitan says "e un quart" and "e mièja" after the hour, and names the next hour with "manca" from 31 minutes on.
 
 ```python
->>> from datetime import datetime
->>> from ovos_date_parser import TimeVariantCA, nice_time
->>> nice_time(datetime(2024, 1, 5, 15, 30), "ca")
-'les tres i trenta'
->>> nice_time(datetime(2024, 1, 5, 15, 30), "ca", variant=TimeVariantCA.BELL)
-'dos quarts de quatre de la tarda'
+from datetime import datetime
+from ovos_date_parser import nice_time
+
+nice_time(datetime(2023, 6, 5, 13, 15), "oc")   # 'una ora e un quart'
+nice_time(datetime(2023, 6, 5, 17, 30), "oc")   # 'cinc oras e mièja'
 ```
 
-Occitan says "e un quart" and "e mièja" after the hour. From 31 minutes on, the time names the next hour with "manca". Noon and midnight are "miègjorn" and "mièjanuèch".
+Romanian and Asturian say the quarter hours as phrases.
 
 ```python
->>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> [nice_time(datetime(2024, 1, 5, h, m), "oc") for h, m in [(1, 15), (5, 30), (1, 45), (10, 50), (12, 0), (0, 0)]]
-['una ora e un quart', 'cinc oras e mièja', 'doas oras manca un quart', 'onze oras manca dètz', 'miègjorn', 'mièjanuèch']
+from datetime import datetime
+from ovos_date_parser import nice_time
+
+nice_time(datetime(2023, 6, 5, 8, 15), "ro")                      # 'opt și un sfert'
+nice_time(datetime(2023, 6, 5, 7, 45), "ast", use_24hour=False)   # 'les ocho menos cuartu'
 ```
 
-Romanian says a quarter-hour with "un sfert" and "fără un sfert", where "fără" means minus. An exact hour takes "fix", and `use_ampm=True` adds a part of the day.
+Norwegian Bokmål uses the tens-first number forms.
 
 ```python
->>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> [nice_time(datetime(2024, 1, 5, 8, m), "ro") for m in (15, 30, 45, 0)]
-['opt și un sfert', 'opt și jumătate', 'nouă fără un sfert', 'opt fix']
->>> nice_time(datetime(2024, 1, 5, 8, 15), "ro", use_ampm=True)
-'opt și un sfert dimineața'
+from datetime import datetime
+from ovos_date_parser import nice_year
+
+nice_year(datetime(2021, 1, 1), "nb")   # 'to tusen og tjueen'
+nice_year(datetime(1984, 1, 1), "nb")   # 'nitten hundre og åttifire'
 ```
 
-Asturian follows the feminine-article convention, and `use_ampm=True` adds "de la madrugada", "de la mañana", "de la tarde" or "de la nueche".
-
-```python
->>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> nice_time(datetime(2024, 1, 5, 1, 0), "ast"), nice_time(datetime(2024, 1, 5, 7, 45), "ast")
-('la una', 'les ocho menos cuartu')
-```
-
-Norwegian Bokmål uses the tens-first number forms, so a year reads "to tusen og tjueen".
-
-```python
->>> from datetime import datetime
->>> from ovos_date_parser import nice_year
->>> nice_year(datetime(2021, 1, 1), "nb"), nice_year(datetime(1984, 1, 1), "nb")
-('to tusen og tjueen', 'nitten hundre og åttifire')
-```
-
-Danish `nice_year` takes `ad=True` to add "e.kr." and `bc=True` to add "f.kr.". When both are set, `bc` wins. The `ad` option has no effect in a language whose `year_format` resource has no `ad` key.
-
-```python
->>> from datetime import datetime
->>> from ovos_date_parser import nice_year
->>> nice_year(datetime(1984, 1, 1), "da", ad=True)
-'nitten hundrede og fire og firs e.kr.'
-```
-
-Kabyle writes a clock time with the conjunction `d` and the weekday and month names of the Kabyle calendar.
-
-```python
->>> from datetime import datetime
->>> from ovos_date_parser import nice_time
->>> nice_time(datetime(2024, 1, 5, 15, 30), "kab")
-'d ttlata u neṣṣ'
-```
-
-## Known gaps
-
-- `nice_year`, `nice_date` and `nice_date_time` do not exist for id and ms.
-- The decade and century labels of `nice_span` exist for English only, plus Arabic and Hebrew decades of the 20th century.
-- `nice_relative_time` uses one shared implementation, so its phrasing is not tuned to each language.
+[Delegated writers](delegating-writers.md) gives the rules of the languages that write through chronologia, with their sources.
 
 ---
-[Index](index.md) · [← Language writers](writers.md) · [Calendar helpers →](helpers.md)
+[← Prev](helpers.md) · [Home](index.md) · [Next →](writers.md)

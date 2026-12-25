@@ -19,10 +19,49 @@ import unittest
 from ovos_config.locale import get_default_tz as default_timezone
 
 from ovos_date_parser import (
-    nice_time, nice_date, nice_year
+    extract_datetime, extract_duration, nice_date, nice_date_time,
+    nice_duration, nice_time, nice_year
 )
 
 class TestNiceDateFormat_da(unittest.TestCase):
+    def test_nice_duration_minutes_da(self):
+        # issue #749. Retskrivningsordbogen: "minut", plural "minutter"
+        self.assertEqual(nice_duration(60, lang="da"), "et minut")
+        self.assertEqual(nice_duration(120, lang="da"), "to minutter")
+        self.assertEqual(nice_duration(5400, lang="da"),
+                         "en time tredive minutter")
+        # the reader understands what the writer says
+        for seconds in (120, 1800, 5400):
+            with self.subTest(seconds=seconds):
+                spoken = nice_duration(seconds, lang="da")
+                self.assertEqual(
+                    extract_duration(spoken, lang="da"),
+                    (datetime.timedelta(seconds=seconds), ""))
+
+    def test_day_ordinals_are_one_word_da(self):
+        # issue #749. Danish writes an ordinal below one hundred as one word:
+        # numtag tests/gold/da.jsonl, "enogtyvende"
+        units = ("en", "to", "tre", "fire", "fem", "seks", "syv", "otte",
+                 "ni")
+        for day, unit in enumerate(units, start=21):
+            with self.subTest(day=day):
+                self.assertIn(f"den {unit}ogtyvende januar",
+                              nice_date(datetime.datetime(2026, 1, day),
+                                        lang="da"))
+        # the reader finds the same day again: "den en og tyvende januar" was
+        # read as the 7th
+        anchor = datetime.datetime(2026, 1, 2)
+        for day in range(20, 32):
+            with self.subTest(read=day):
+                written = nice_date(datetime.datetime(2026, 1, day), lang="da")
+                spoken = written.rsplit(",", 1)[0]  # without the year
+                found = extract_datetime(spoken, anchorDate=anchor, lang="da")
+                self.assertEqual(found[0].date(),
+                                 datetime.date(2026, 1, day))
+        self.assertIn("den enogtredivte januar",
+                      nice_date_time(datetime.datetime(2026, 1, 31, 10, 0),
+                                     lang="da"))
+
     def test_nice_time_da_comprehensive(self):
         # issue #7: morning (AM) period, 24-hour format, midnight/noon
         # edge cases, and common minute intervals (00/15/30/45)

@@ -54,7 +54,6 @@ class TestIssue312Es(unittest.TestCase):
                                           anchorDate=ANCHOR)
         self.assertEqual((dt.hour, dt.minute), (12, 5))
 
-    @SPACED_CLOCK
     def test_twelve_oclock_manana_is_noon(self):
         dt, remainder = extract_datetime("12 05 de la mañana", lang="es",
                                           anchorDate=ANCHOR)

@@ -203,8 +203,6 @@ class TestOrdinarySpeechIsNotADate(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIsNone(parse(text))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="chronologia#1679: a fraction of the month reads as a date")
     def test_a_fraction_of_the_month_before_a_place(self):
         self.assertIsNone(parse("i spent a third of the month in paris"))
 

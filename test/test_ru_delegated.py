@@ -4,14 +4,14 @@ The oracle shares no code with chronologia or ovos-number-parser. The cited
 rules of the 12-hour clock: Gramota.ru вопрос № 243028, "Время можно
 передать словами половина девятого утра / вечера"; вопрос № 246508, "Без
 четверти пять."; ruslanguage.ru "How to tell the time in Russian": "Сейчас
-четверть десятого", "Сейчас пять минут второго", "Сейчас без двадцати пяти
-минут пять", "минута (for 1 and 21), минуты (for 2, 3, 4, 22, 23, 24) or
+четверть десятого", "Сейчас пять минут второго", "Сейчас без четверти
+час", "Сейчас без двадцати пяти минут пять", "минута (for 1 and 21), минуты (for 2, 3, 4, 22, 23, 24) or
 минут for the other numbers"; masterrussian.com "How To Tell Time In
-Russian": "без пяти минут два (1:55)", "одной, двадцати одной [...] минуты".
+Russian": "без пяти минут два (1:55)", "одной, двадцати одной [...] минуты",
+"say the word час for 1 hour".
 
 The other shapes keep the legacy text, because no source rules them: the
-whole hours, the 24-hour clock, the minutes 31 to 59 before the hour 1, the
-day period bounds and the duration forms.
+whole hours, the 24-hour clock, the day period bounds and the duration forms.
 """
 from datetime import datetime, timedelta
 
@@ -64,6 +64,7 @@ def clock(h, m, mode):
         return "полдень"
     twelve = h % 12 or 12
     nxt = twelve % 12 + 1
+    hour = "час" if nxt == 1 else _cardinal(nxt)
     period = " " + _period(h) if mode == "ampm" else ""
     if not m:
         if twelve == 1:
@@ -79,14 +80,12 @@ def clock(h, m, mode):
         text = (_cardinal(m, True) + " " + _form(m, "минута", "минуты", "минут")
                 + " " + _HOUR_GENITIVE[nxt])
     elif m == 45:
-        text = "без четверти " + ("час" if nxt == 1 else _cardinal(nxt))
-    elif nxt == 1:
-        text = "двенадцать " + _cardinal(m)
+        text = "без четверти " + hour
     else:
         left = 60 - m
         count = _GENITIVE[left] if left <= 20 else "двадцати " + _GENITIVE[left - 20]
         noun = "минуты" if left % 10 == 1 and left != 11 else "минут"
-        text = f"без {count} {noun} {_cardinal(nxt)}"
+        text = f"без {count} {noun} {hour}"
     return text + period
 
 
@@ -108,7 +107,8 @@ def test_every_minute(lang, mode):
     ((1, 5), "пять минут второго"), ((10, 20), "двадцать минут одиннадцатого"),
     ((4, 35), "без двадцати пяти минут пять"),
     ((1, 55), "без пяти минут два"), ((9, 45), "без четверти десять"),
-    ((12, 45), "без четверти час")])
+    ((12, 45), "без четверти час"), ((12, 59), "без одной минуты час"),
+    ((0, 39), "без двадцати одной минуты час")])
 def test_source_examples(hm, text):
     assert nice_time(datetime(2024, 3, 1, *hm), "ru") == text
 

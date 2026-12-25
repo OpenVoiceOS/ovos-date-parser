@@ -865,14 +865,12 @@ def _polish_clock(lang: str, dt: datetime, use_24hour: bool) -> str:
 #: словами половина девятого утра / вечера"; ruslanguage.ru "How to tell
 #: the time in Russian": "Сейчас четверть десятого", "Сейчас пять минут
 #: второго"; masterrussian.com "How To Tell Time In Russian": "без пяти минут
-#: два (1:55)". Both pages give the rule for every minute of the half hour. No source shows the legacy
-#: 12-hour digits ("час ноль пять") or "с четвертью" and "с половиной", so
-#: the 12-hour minutes take the phrases of chronologia. chronologia cannot
-#: write "час" after "без" (0:31 to 0:59, 12:31 to 12:59), and these minutes
-#: keep the legacy text. The whole hours ("час", "девять часов") and the
-#: 24-hour clock ("ноль девять ровно") keep the legacy text: the digits of
-#: chronologia ("девять ноль-ноль", the minutes "одна", "две") have no saved
-#: source.
+#: два (1:55)". Both pages give the rule for every minute of the half hour.
+#: No source shows the legacy 12-hour digits ("час ноль пять") or "с
+#: четвертью" and "с половиной", so the 12-hour minutes take the phrases of
+#: chronologia. The whole hours ("час", "девять часов") and the 24-hour clock
+#: ("ноль девять ровно") keep the legacy text: the digits of chronologia
+#: ("девять ноль-ноль", the minutes "одна", "две") have no saved source.
 _RU_HOURS = {2: "часа", 3: "часа", 4: "часа"}
 _RU_PERIODS = ((18, "вечера"), (12, "дня"), (4, "утра"), (0, "ночи"))
 _RU_QUARTERS = {15: " с четвертью", 30: " с половиной"}
@@ -914,11 +912,8 @@ def _russian_clock(lang: str, dt: datetime, use_24hour: bool,
                    use_ampm: bool) -> str:
     if use_24hour or not dt.minute:
         return legacy_time_ru(dt, use_24hour, use_ampm)
-    try:
-        return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
-                                  style="phrase", period=use_ampm)
-    except spoken.UnsupportedForm:
-        return legacy_time_ru(dt, use_24hour, use_ampm)
+    return spoken.spoken_time(lang, dt.hour, dt.minute, clock="12h",
+                              style="phrase", period=use_ampm)
 
 
 #: The Ukrainian clock. Batiuk, "Уживання числівників для позначення часу і

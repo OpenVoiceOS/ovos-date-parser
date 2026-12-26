@@ -50,9 +50,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                13, 22, 3, tzinfo=default_timezone())
 
         self.assertEqual(nice_time(dt, "ru", use_24hour=False),
-                         "час двадцать два")
+                         "двадцать две минуты второго")
         self.assertEqual(nice_time(dt, "ru", use_24hour=False, use_ampm=True),
-                         "час двадцать два дня")
+                         "двадцать две минуты второго дня")
         self.assertEqual(nice_time(dt, "ru", speech=False, use_24hour=False),
                          "1:22")
         self.assertEqual(nice_time(dt, "ru", speech=False, use_24hour=False, use_ampm=True),
@@ -90,9 +90,9 @@ class TestNiceDateFormat(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                13, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "ru", use_24hour=False),
-                         "час ноль два")
+                         "две минуты второго")
         self.assertEqual(nice_time(dt, "ru", use_24hour=False, use_ampm=True),
-                         "час ноль два дня")
+                         "две минуты второго дня")
         self.assertEqual(nice_time(dt, "ru", use_24hour=False, speech=False),
                          "1:02")
         self.assertEqual(nice_time(dt, "ru", use_24hour=False, speech=False, use_ampm=True),
@@ -110,9 +110,9 @@ class TestNiceDateFormat(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                0, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "ru", use_24hour=False),
-                         "двенадцать ноль два")
+                         "две минуты первого")
         self.assertEqual(nice_time(dt, "ru", use_24hour=False, use_ampm=True),
-                         "двенадцать ноль два ночи")
+                         "две минуты первого ночи")
         self.assertEqual(nice_time(dt, "ru", speech=False, use_24hour=False),
                          "12:02")
         self.assertEqual(nice_time(dt, "ru", speech=False, use_24hour=False, use_ampm=True),
@@ -130,9 +130,9 @@ class TestNiceDateFormat(unittest.TestCase):
         dt = datetime.datetime(2018, 2, 8,
                                1, 2, 33, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "ru", use_24hour=False),
-                         "час ноль два")
+                         "две минуты второго")
         self.assertEqual(nice_time(dt, "ru", use_24hour=False, use_ampm=True),
-                         "час ноль два ночи")
+                         "две минуты второго ночи")
         self.assertEqual(nice_time(dt, "ru", speech=False, use_24hour=False),
                          "1:02")
         self.assertEqual(nice_time(dt, "ru", speech=False, use_24hour=False, use_ampm=True),
@@ -150,14 +150,14 @@ class TestNiceDateFormat(unittest.TestCase):
         dt = datetime.datetime(2017, 1, 31,
                                12, 15, 9, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "ru", use_24hour=False),
-                         "двенадцать с четвертью")
+                         "четверть первого")
         self.assertEqual(nice_time(dt, "ru", use_24hour=False, use_ampm=True),
-                         "двенадцать с четвертью дня")
+                         "четверть первого дня")
 
         dt = datetime.datetime(2017, 1, 31,
                                5, 30, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "ru", use_24hour=False, use_ampm=True),
-                         "пять с половиной утра")
+                         "половина шестого утра")
 
         dt = datetime.datetime(2017, 1, 31,
                                1, 45, 00, tzinfo=default_timezone())
@@ -168,7 +168,7 @@ class TestNiceDateFormat(unittest.TestCase):
         lang = "ru"
         i = 1
         while (self.test_config[lang].get('test_nice_date') and
-               self.test_config[lang]['test_nice_date'].get(str(i).encode('utf8'))):
+               self.test_config[lang]['test_nice_date'].get(str(i))):
             p = self.test_config[lang]['test_nice_date'][str(i)]
             dp = ast.literal_eval(p['datetime_param'])
             np = ast.literal_eval(p['now'])
@@ -196,7 +196,7 @@ class TestNiceDateFormat(unittest.TestCase):
         lang = "ru"
         i = 1
         while (self.test_config[lang].get('test_nice_date_time') and
-               self.test_config[lang]['test_nice_date_time'].get(str(i).encode('utf8'))):
+               self.test_config[lang]['test_nice_date_time'].get(str(i))):
             p = self.test_config[lang]['test_nice_date_time'][str(i)]
             dp = ast.literal_eval(p['datetime_param'])
             np = ast.literal_eval(p['now'])
@@ -219,7 +219,7 @@ class TestNiceDateFormat(unittest.TestCase):
         lang = "ru"
         i = 1
         while (self.test_config[lang].get('test_nice_year') and
-               self.test_config[lang]['test_nice_year'].get(str(i).encode('utf8'))):
+               self.test_config[lang]['test_nice_year'].get(str(i))):
             p = self.test_config[lang]['test_nice_year'][str(i)]
             dp = ast.literal_eval(p['datetime_param'])
             dt = datetime.datetime(

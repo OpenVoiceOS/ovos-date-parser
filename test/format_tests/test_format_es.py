@@ -64,7 +64,7 @@ class TestNiceDateFormat(unittest.TestCase):
         self.assertEqual(nice_time(dt, lang="es", speech=False,
                                    use_24hour=True, use_ampm=True), "13:00")
         self.assertEqual(nice_time(dt, lang="es", use_24hour=True,
-                                   use_ampm=True), "las trece cero cero")
+                                   use_ampm=True), "las trece horas")
         dt = datetime.datetime(2017, 1, 31,
                                13, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="es", use_24hour=True),
@@ -134,8 +134,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                19, 40, 49, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, lang="es-es"),
                          "las ocho menos veinte")
+        # CLDR es dayPeriods: night1 starts at 20:00, the hour that is said
         self.assertEqual(nice_time(dt, lang="es-es", use_ampm=True),
-                         "las ocho menos veinte de la tarde")
+                         "las ocho menos veinte de la noche")
         self.assertEqual(nice_time(dt, lang="es-es", speech=False),
                          "7:40")
         self.assertEqual(nice_time(dt, lang="es-es", speech=False,

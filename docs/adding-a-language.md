@@ -1,69 +1,58 @@
 # Adding a language
 
-Every language lives in its own module, `ovos_date_parser/dates_<code>.py`,
-and is wired into the dispatcher functions in `ovos_date_parser/__init__.py`.
+<!-- agent-hint
+covers: the two paths for one more language, reading in chronologia and writing in this package, and the tests
+source: ovos_date_parser/__init__.py, ovos_date_parser/common.py, ovos_date_parser/_delegate.py, ovos_date_parser/res/en/, test/test_chronologia_routing.py, test/test_lang_parity.py
+generated: no
+verify: python3 docs/check_examples.py
+see: languages.md, writers.md, delegating-writers.md
+-->
 
-## 1. Functions to provide
+A language has two independent paths: reading, which chronologia owns, and writing, which this package owns. Look for the language in the [support table](languages.md#support-table), and do the path that it needs.
 
-Parsing:
+## Reading
 
-- `extract_datetime_<code>(text, anchorDate=None, default_time=None)` —
-  returns `[datetime, remaining_text]` or `None`. Handle at least: weekday
-  names, month + day (+ optional year), today/tomorrow/yesterday, relative
-  offsets ("in N hours/days/weeks"), morning/afternoon/evening qualifiers,
-  and digit times.
-- Duration parsing — the preferred path is the **shared duration engine**:
-  register a `DurationLexicon` (unit words + conjunctions) with
-  `register_duration_lexicon(...)` in `ovos_date_parser/duration.py`, then have
-  `extract_duration_<code>` delegate to
-  `extract_duration_generic(text, DURATION_LEXICONS["<code>"], ...)`. Languages
-  on this engine get `resolution` and `replace_token` support for free. A
-  standalone `extract_duration_<code>(text) -> (timedelta, remaining_text)` is
-  only needed when a language cannot use the shared lexicon.
+This package has no reader for a chronologia locale, so the language must exist in chronologia first. Follow [the chronologia guide](https://github.com/TigreGotico/chronologia/blob/dev/docs/adding-a-language.md).
 
-Formatting:
+When a chronologia release on PyPI reads the language, make two changes here:
 
-- `nice_time_<code>(dt, speech=True, use_24hour=False, use_ampm=False)`
-- `nice_date_<code>`, `nice_date_time_<code>`, `nice_year_<code>`,
-  `nice_weekday_<code>`, `nice_month_<code>`, `nice_day_<code>`
-- `nice_duration_<code>` (optional — `nice_duration_generic` covers basic
-  needs via a unit-word table)
+1. Raise the floor of `chronologia` in `pyproject.toml` to that release.
+2. Add the code to `CHRONOLOGIA_LOCALES` in `ovos_date_parser/__init__.py`.
 
-Use a structurally close existing language as the template; the es/pt/eu
-modules share one lineage, en/nl/de another.
+The entry gives the language both `extract_datetime` and `extract_duration`. `test/test_chronologia_routing.py` runs over `CHRONOLOGIA_LOCALES`, so it covers that code.
 
-Number words come from
-[ovos-number-parser](https://github.com/OpenVoiceOS/ovos-number-parser) —
-add the language there first if it is missing.
+Phrase files that this package adds, such as era phrases and scoped-date phrases, are in `ovos_date_parser/locale/<code>/*.voc`. A file there replaces the chronologia file of the same name.
 
-## 2. Resources
+## Writing
 
-Display formats (dates as strings for GUIs) live in
-`ovos_date_parser/res/<lang>/date_time.json`. Copy `res/en/date_time.json`
-and translate.
+The writer set comes from the files of the package: each module `dates_<code>.py`, and each folder `res/<code>/` with `date_time.json` or `date_words.json`.
 
-## 3. Dispatcher
+1. If `chronologia.spoken` writes the language, delegate the writer. Follow [the delegation steps](delegating-writers.md#to-delegate-language-x).
 
-Add the language-prefix branch to each matching top-level function in
-`__init__.py` (`extract_datetime`, `extract_duration`, `nice_time`,
-`nice_date`, ...).
+2. If not, write `nice_time_<code>(dt, speech=True, use_24hour=False, use_ampm=False)` in `ovos_date_parser/dates_<code>.py`. With `speech=False`, give the digit clock. Then add a `code == "<code>"` branch to `nice_time` in `__init__.py`. Without the branch, `nice_time` raises `NotImplementedError`.
 
-## 4. Tests
+3. Add the date family in one of two ways:
+   - Write `ovos_date_parser/res/<code>/date_time.json`. `DateTimeFormat` reads it for `nice_date`, `nice_date_time`, `nice_day`, `nice_weekday`, `nice_month` and `nice_year`. Copy `res/en/date_time.json` and translate it. The loader needs the keys `decade_format`, `hundreds_format`, `thousand_format` and `year_format`.
+   - Or write `nice_date_<code>`, `nice_date_time_<code>`, `nice_day_<code>`, `nice_weekday_<code>`, `nice_month_<code>` and `nice_year_<code>`, and add a branch to each matching function in `__init__.py`, as for `he`.
 
-Add `test/parse_tests/test_parse_<code>.py` and
-`test/format_tests/test_format_<code>.py`. Cover:
+4. Write `ovos_date_parser/res/<code>/date_words.json` with the keys of `res/en/date_words.json`: `second`, `seconds`, `minute`, `minutes`, `hour`, `hours`, `day`, `days` and `now`. `nice_duration` and `nice_relative_time` read it. Without `now`, `nice_relative_time` raises `KeyError` for an instant at or before the reference.
 
-- absolute dates ("june 5th 2023"), with and without year
-- relative dates against a fixed `anchorDate`
-- times in spoken and digit form, morning/evening disambiguation
-- durations, including fractions ("half an hour")
-- `None` returns for date-less input
-- `nice_time` across the special minutes (00, 15, 30, 45, o'clock styles)
-- `nice_date` shortening against `now` (today/tomorrow/yesterday)
+5. Number words come from [ovos-number-parser](https://github.com/OpenVoiceOS/ovos-number-parser). Add the language there first when it does not have them.
 
-Anchor expectations must come from reference material or native usage —
-never pin unverified engine output as gold.
+Put the source of each word beside its table, as the Basque clock in `_delegate.py` does.
 
-## 5. README
+## Tests
 
-Add the language rows to the parse and format matrices in `README.md`.
+Put writer tests in `test/format_tests/test_format_<code>.py` or `test/test_dates_<code>.py`. Cover:
+
+- `nice_time` for the minutes 00, 15, 30 and 45, with and without `use_24hour` and `use_ampm`
+- `nice_date` with a reference date: today, tomorrow and yesterday
+- `nice_duration` and `nice_relative_time`, also for a past instant
+- a `NotImplementedError` check for each form that the language does not write
+
+Take each expected string from a source, not from the output of the code. A reader test belongs in chronologia.
+
+Add the code to the last `LANGS` list in `test/test_lang_parity.py` when the language writes each function. Then add its row to the tables in [Languages](languages.md) and [Language writers](writers.md), and run `python3 docs/check_examples.py`.
+
+---
+[← Prev](delegating-writers.md) · [Home](index.md)

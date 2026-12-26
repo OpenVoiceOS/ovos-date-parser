@@ -818,5 +818,20 @@ def test_three_or_four_hours_is_the_same_as_four_hours(hour):
     assert _dt("om 3 of 4 uur", _at(hour)) == _dt("om 4 uur", _at(hour))
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("herinner me morgen van 3 tot 5 vanmiddag", datetime(2026, 10, 18, 15)),
+    ("morgen van 3 tot 5 vanmiddag", datetime(2026, 10, 18, 15)),
+])
+def test_a_range_of_hours_before_a_part_of_today(text, expected):
+    assert _dt(text, MORNING) == expected
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="https://github.com/TigreGotico/chronologia/issues/2116")
+def test_a_range_of_hours_starts_at_its_first_hour():
+    assert _dt("vandaag van 6 tot 8 vanavond", MORNING) == \
+        datetime(2026, 10, 17, 18)
+
+
 if __name__ == "__main__":
     unittest.main()

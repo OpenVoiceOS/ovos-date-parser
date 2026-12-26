@@ -62,7 +62,9 @@ dependencies = [
     # 0.74.0a1 writes the ru minutes before "час" ("без одной минуты час"),
     # which the Russian clock takes with no fallback.
     # 0.76.1a1 reads "24:00" as the end of the day, which the tests pin.
-    "chronologia>=0.76.1a1",
+    # 0.78.2a1 reads the nb and nn "går" of "hei hvordan går det" as no date.
+    # 0.78.5a1 reads nl "morgen van 3 tot 5 vanmiddag" with no exception.
+    "chronologia>=0.78.5a1",
 ]
 dynamic = ["version"]
 

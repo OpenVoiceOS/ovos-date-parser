@@ -1,5 +1,13 @@
 # Changelog
 
+## [22.0.4a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.4a1) (2026-12-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.3a3...22.0.4a1)
+
+**Merged pull requests:**
+
+- fix: require chronologia 0.78.5a1 and take its readings [\#843](https://github.com/OpenVoiceOS/ovos-date-parser/pull/843) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [22.0.3a3](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.3a3) (2026-12-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.3a2...22.0.3a3)
@@ -393,10 +401,6 @@
 ## [0.43.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.43.0a1) (2026-12-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.42.0a1...0.43.0a1)
-
-**Merged pull requests:**
-
-- feat: es, de and nl dates and years write through chronologia [\#732](https://github.com/OpenVoiceOS/ovos-date-parser/pull/732) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.42.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.42.0a1) (2026-12-04)
 

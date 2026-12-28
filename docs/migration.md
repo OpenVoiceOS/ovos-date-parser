@@ -54,11 +54,11 @@ chronologia has two writers. `chronologia.spoken` gives the words that a person 
 ```python
 >>> from datetime import datetime, timedelta
 >>> from chronologia import extract_timespan
->>> now = datetime(2026, 3, 11, 10, 0)
->>> found = extract_timespan("remind me tomorrow at 5 pm", "en", now)
+>>> anchor = datetime(2026, 3, 11, 10, 0)
+>>> found = extract_timespan("remind me tomorrow at 5 pm", "en", anchor)
 >>> found.span.start_datetime, found.remainder
 (datetime.datetime(2026, 3, 12, 17, 0), 'remind me')
->>> extract_timespan("hello", "en", now) is None
+>>> extract_timespan("hello", "en", anchor) is None
 True
 
 ```
@@ -72,7 +72,7 @@ True
 
 ```python
 >>> from chronologia import Reason
->>> found = extract_timespan("remind me tomorrow", "en", now, refuse=frozenset(Reason))
+>>> found = extract_timespan("remind me tomorrow", "en", anchor, refuse=frozenset(Reason))
 >>> found.span.start_datetime
 datetime.datetime(2026, 3, 12, 0, 0)
 
@@ -83,7 +83,7 @@ datetime.datetime(2026, 3, 12, 0, 0)
 ```python
 >>> from chronologia import extract_timespans
 >>> text = "lunch on friday and dinner on monday at 8 pm"
->>> [(m.char_span, m.text, m.span.start_datetime) for m in extract_timespans(text, "en", now)]
+>>> [(m.char_span, m.text, m.span.start_datetime) for m in extract_timespans(text, "en", anchor)]
 [((9, 15), 'friday', datetime.datetime(2026, 3, 13, 0, 0)), ((30, 44), 'monday at 8 pm', datetime.datetime(2026, 3, 16, 20, 0))]
 
 ```
@@ -99,7 +99,7 @@ The mentions do not overlap. `extract_datetime_spans` gives an expression twice,
 (datetime.timedelta(seconds=300), 'set a timer')
 >>> extract_duration("in two months", "en") is None
 True
->>> extract_duration("in two months", "en", now).duration.days
+>>> extract_duration("in two months", "en", anchor).duration.days
 61
 >>> [(m.char_span, m.duration) for m in extract_durations("boil 5 minutes then rest for an hour", "en")]
 [((5, 14), datetime.timedelta(seconds=300)), ((29, 36), datetime.timedelta(seconds=3600))]
@@ -116,7 +116,7 @@ True
 ```python
 >>> from chronologia import extract_candidates
 >>> HOLIDAYS = {"holiday_ref", "holiday_eve", "new_year_ref"}
->>> [c.span.start_datetime.date() for c in extract_candidates("when is christmas", "en", now) if c.construction in HOLIDAYS]
+>>> [c.span.start_datetime.date() for c in extract_candidates("when is christmas", "en", anchor) if c.construction in HOLIDAYS]
 [datetime.date(2026, 12, 25)]
 
 ```
@@ -128,9 +128,9 @@ True
 `extract_timespan` reads both. It needs no pattern table and no vocabulary.
 
 ```python
->>> extract_timespan("44 BC", "en", now).span.start.year
+>>> extract_timespan("44 BC", "en", anchor).span.start.year
 -43
->>> week = extract_timespan("the third week of may", "en", now).span
+>>> week = extract_timespan("the third week of may", "en", anchor).span
 >>> week.start_datetime.date(), week.end_datetime.date()
 (datetime.date(2026, 5, 18), datetime.date(2026, 5, 25))
 
@@ -173,7 +173,7 @@ True
 >>> from chronologia.spoken import spoken_date, spoken_date_time
 >>> spoken_date("en", day=12, month=3, year=2024, weekday=1)
 'Tuesday March twelfth twenty twenty-four'
->>> spoken_date("en", day=12, month=3, year=2026, now=now.date())
+>>> spoken_date("en", day=12, month=3, year=2026, now=anchor.date())
 'tomorrow'
 >>> spoken_date_time("en", 14, 30, day=12, month=3, year=2024, clock="12h", style="phrase")
 'March twelfth twenty twenty-four at half past two'
@@ -181,7 +181,7 @@ True
 ```
 
 - The functions take numbers, not a `datetime`. `weekday` is `dt.weekday()`, 0 for Monday.
-- `now` gives only the words for yesterday, today and tomorrow. `nice_date` also drops the month and the year that the two dates share. Leave those parts out of the call.
+- The argument `now=` gives only the words for yesterday, today and tomorrow. `nice_date` also drops the month and the year that the two dates share. Leave those parts out of the call.
 - The letter case and the punctuation differ: `nice_date` gives "tuesday, march twelfth, twenty twenty four".
 
 ## One part of a date
@@ -218,7 +218,7 @@ True
 - `nice_relative_time` speaks one unit. Round the distance to one unit before the call:
 
 ```python
->>> distance = datetime(2026, 3, 13, 10, 20) - now
+>>> distance = datetime(2026, 3, 13, 10, 20) - anchor
 >>> spoken_duration("en", timedelta(days=distance.days))
 'two days'
 
@@ -250,7 +250,7 @@ The end of each range here is the last day of the range, as in this package.
 
 ```python
 >>> from calendar import monthrange
->>> day = now.date()
+>>> day = anchor.date()
 >>> monday = day - timedelta(days=day.weekday())
 >>> monday, monday + timedelta(days=6)
 (datetime.date(2026, 3, 9), datetime.date(2026, 3, 15))

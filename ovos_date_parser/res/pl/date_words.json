@@ -6,5 +6,19 @@
   "day": "dzień",
   "minutes": "minut",
   "hours": "godzin",
-  "second": "sekunda"
+  "second": "sekunda",
+  "duration_rounding": "truncate",
+  "duration_plural_rule": {
+    "one": {"integer": {"equals": [1]}},
+    "few": {"integer": {"last_digit": [2, 3, 4], "not_last_two": [12, 13, 14]}}
+  },
+  "duration_plural_forms": {
+    "day": {"one": "dzień", "few": "dni", "other": "dni"},
+    "hour": {"one": "godzina", "few": "godziny", "other": "godzin"},
+    "minute": {"one": "minuta", "few": "minuty", "other": "minut"},
+    "second": {"one": "sekunda", "few": "sekundy", "other": "sekund"}
+  },
+  "duration_feminine_units": ["hour", "minute", "second"],
+  "feminine_numerals": {"dwa": "dwie"},
+  "source": "Unicode CLDR 49: common/supplemental/plurals.xml (pl), common/main/pl.xml (long duration units) and common/rbnf/pl.xml (%spellout-cardinal-feminine). Durations count whole units, so the fallback 'other' uses the CLDR 'many' form. duration_rounding: the old writer dropped the fraction of a second."
 }

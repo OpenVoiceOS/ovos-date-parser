@@ -6,5 +6,10 @@
   "day": "egun",
   "minutes": "minutu",
   "hours": "ordu",
-  "second": "segundo"
+  "second": "segundo",
+  "relative_units": {"second": "segundo", "minute": "minutu", "hour": "ordu", "day": "egun"},
+  "relative_one": "{unit} bat",
+  "year_suffix": {"a": "ko", "e": "ko", "i": "ko", "o": "ko", "u": "ko", "r": "reko", "": "eko"},
+  "day_suffix": {"a": "", "r": "ra", "": "a"},
+  "source": "year_suffix and day_suffix: Euskaltzaindia, Araua 37 ('Data nola adierazi'), '1983ko martxoaren 7a(n)', '1995eko martxoaren 7a(n)', 'urtarrilaren 20a': the year takes -ko after a vowel and -eko after a consonant, the day the article -a; a final r doubles ('hamarreko', 'hamarra') and a day word in -a takes no second -a ('hamaika'). relative_units and relative_one: the nouns and the word order of the relative-time writer that ovos-date-parser had before ('segundo bat', 'hogei segundo'), kept byte for byte."
 }

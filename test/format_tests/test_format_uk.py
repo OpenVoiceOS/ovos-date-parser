@@ -51,9 +51,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                13, 22, 3, tzinfo=default_timezone())
 
         self.assertEqual(nice_time(dt, "uk", use_24hour=False),
-                         "перша година двадцять два")
+                         "перша двадцять дві")
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, use_ampm=True),
-                         "перша година дня двадцять два")
+                         "перша двадцять дві дня")
         self.assertEqual(nice_time(dt, "uk", speech=False, use_24hour=False),
                          "1:22")
         self.assertEqual(nice_time(dt, "uk", speech=False, use_24hour=False, use_ampm=True),
@@ -64,9 +64,9 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "13:22")
         self.assertEqual(nice_time(dt, "uk", use_24hour=True, use_ampm=True),
-                         "тринадцять двадцять два")
+                         "тринадцята двадцять дві")
         self.assertEqual(nice_time(dt, "uk", use_24hour=True, use_ampm=False),
-                         "тринадцять двадцять два")
+                         "тринадцята двадцять дві")
 
         dt = datetime.datetime(2017, 1, 31,
                                13, 0, 3, tzinfo=default_timezone())
@@ -84,16 +84,16 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "13:00")
         self.assertEqual(nice_time(dt, "uk", use_24hour=True, use_ampm=True),
-                         "тринадцять рівно")
+                         "тринадцята година")
         self.assertEqual(nice_time(dt, "uk", use_24hour=True, use_ampm=False),
-                         "тринадцять рівно")
+                         "тринадцята година")
 
         dt = datetime.datetime(2017, 1, 31,
                                13, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "uk", use_24hour=False),
-                         "перша година нуль два")
+                         "перша година дві хвилини")
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, use_ampm=True),
-                         "перша година дня нуль два")
+                         "перша година дві хвилини дня")
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, speech=False),
                          "1:02")
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, speech=False, use_ampm=True),
@@ -104,16 +104,16 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "13:02")
         self.assertEqual(nice_time(dt, "uk", use_24hour=True, use_ampm=True),
-                         "тринадцять нуль два")
+                         "тринадцята година дві хвилини")
         self.assertEqual(nice_time(dt, "uk", use_24hour=True, use_ampm=False),
-                         "тринадцять нуль два")
+                         "тринадцята година дві хвилини")
 
         dt = datetime.datetime(2017, 1, 31,
                                0, 2, 3, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "uk", use_24hour=False),
-                         "дванадцята година нуль два")
+                         "дванадцята година дві хвилини")
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, use_ampm=True),
-                         "дванадцята година ночі нуль два")
+                         "дванадцята година дві хвилини ночі")
         self.assertEqual(nice_time(dt, "uk", speech=False, use_24hour=False),
                          "12:02")
         self.assertEqual(nice_time(dt, "uk", speech=False, use_24hour=False, use_ampm=True),
@@ -131,9 +131,9 @@ class TestNiceDateFormat(unittest.TestCase):
         dt = datetime.datetime(2018, 2, 8,
                                1, 2, 33, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "uk", use_24hour=False),
-                         "перша година нуль два")
+                         "перша година дві хвилини")
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, use_ampm=True),
-                         "перша година ночі нуль два")
+                         "перша година дві хвилини ночі")
         self.assertEqual(nice_time(dt, "uk", speech=False, use_24hour=False),
                          "1:02")
         self.assertEqual(nice_time(dt, "uk", speech=False, use_24hour=False, use_ampm=True),
@@ -144,26 +144,26 @@ class TestNiceDateFormat(unittest.TestCase):
                                    use_ampm=True),
                          "01:02")
         self.assertEqual(nice_time(dt, "uk", use_24hour=True, use_ampm=True),
-                         "нуль один нуль два")
+                         "перша година дві хвилини")
         self.assertEqual(nice_time(dt, "uk", use_24hour=True, use_ampm=False),
-                         "нуль один нуль два")
+                         "перша година дві хвилини")
 
         dt = datetime.datetime(2017, 1, 31,
                                12, 15, 9, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "uk", use_24hour=False),
-                         "чверть після дванадцятої години")
+                         "дванадцята п'ятнадцять")
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, use_ampm=True),
-                         "чверть після дванадцятої години")
+                         "дванадцята п'ятнадцять дня")
 
         dt = datetime.datetime(2017, 1, 31,
                                5, 30, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "uk", use_24hour=False, use_ampm=True),
-                         "половина після п'ятої години")
+                         "п'ята тридцять ранку")
 
         dt = datetime.datetime(2017, 1, 31,
                                1, 45, 00, tzinfo=default_timezone())
         self.assertEqual(nice_time(dt, "uk", use_24hour=False),
-                         "без четверті друга година")
+                         "перша сорок п'ять")
 
     def test_nice_date(self):
         lang = "uk"

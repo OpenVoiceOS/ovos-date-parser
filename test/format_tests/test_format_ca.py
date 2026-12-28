@@ -22,7 +22,7 @@ from ovos_config.locale import get_default_tz as default_timezone
 from ovos_date_parser import (
     nice_time
 )
-from ovos_date_parser.dates_ca import TimeVariantCA
+from ovos_date_parser import TimeVariantCA
 
 
 class TestNiceDateFormat(unittest.TestCase):

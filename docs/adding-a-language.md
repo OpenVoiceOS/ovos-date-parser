@@ -55,4 +55,4 @@ Take each expected string from a source, not from the output of the code. A read
 Add the code to the last `LANGS` list in `test/test_lang_parity.py` when the language writes each function. Then add its row to the tables in [Languages](languages.md) and [Language writers](writers.md), and run `python3 docs/check_examples.py`.
 
 ---
-[← Prev](delegating-writers.md) · [Home](index.md)
+[← Prev](delegating-writers.md) · [Home](index.md) · [Next →](migration.md)

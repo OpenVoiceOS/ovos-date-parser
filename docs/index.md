@@ -8,12 +8,15 @@ verify: python3 docs/check_examples.py
 see: ../README.md, ../AGENTS.md
 -->
 
+The package is deprecated. [Move to chronologia](migration.md) gives the replacement of each function.
+
 `ovos-date-parser` reads date, time and duration phrases in 65 locales and writes values as words in 40 languages.
 
 The [README](../README.md) holds the install command and a first example. The pages below are in reading order.
 
 | Page | What you get there |
 |---|---|
+| [Move to chronologia](migration.md) | The chronologia call that replaces each public function, and what differs |
 | [Getting started](getting-started.md) | Five steps from the install to a date in a second language |
 | [How it works](how-it-works.md) | The path of a call and the engine behind each function |
 | [API reference](api.md) | Each public function, its signature, its defaults and its errors |

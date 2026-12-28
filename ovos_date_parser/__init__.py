@@ -87,6 +87,10 @@ from ovos_date_parser.dates_he import (
 from ovos_date_parser.dates_hu import nice_time_hu
 from ovos_date_parser.dates_sl import nice_time_sl
 
+warnings.warn("ovos-date-parser is deprecated, use chronologia: "
+              "https://github.com/OpenVoiceOS/ovos-date-parser/blob/dev/docs/migration.md",
+              DeprecationWarning, stacklevel=2)
+
 
 @lru_cache(maxsize=4096)
 def _reader_lang(lang: str) -> str:

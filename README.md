@@ -8,6 +8,8 @@ verify: python3 docs/check_examples.py
 see: docs/index.md, docs/getting-started.md, docs/api.md, docs/languages.md
 -->
 
+**This package is deprecated.** Use [chronologia](https://github.com/TigreGotico/chronologia) for dates, times and lengths of time, and [numtag](https://github.com/TigreGotico/numtag) for numbers. This package gets no new languages and no fixes. [Move to chronologia](docs/migration.md) gives the replacement of each function.
+
 This library turns date, time and duration phrases into `datetime` and `timedelta` values. It turns those values back into words. It reads 65 locales through [chronologia](https://github.com/TigreGotico/chronologia) and writes 40 languages with its own `nice_*` functions.
 
 It is a plain Python package, and it needs no running voice assistant. [OpenVoiceOS](https://openvoiceos.org) skills use it.
@@ -42,6 +44,7 @@ print(nice_duration(61, "en"))  # one minute one second
 
 | Page | What you get there |
 |---|---|
+| [Move to chronologia](docs/migration.md) | The chronologia call that replaces each function |
 | [Getting started](docs/getting-started.md) | Read a date and a duration, write them as words, and change the language |
 | [How it works](docs/how-it-works.md) | The path of a call and the engine behind each function |
 | [API reference](docs/api.md) | Each public function, its signature and its defaults |
@@ -56,7 +59,7 @@ Runnable scripts are in [`examples/`](examples/).
 
 ## Related projects
 
-- [chronologia](https://github.com/TigreGotico/chronologia) reads the dates, times and durations for this library. `chronologia.spoken` writes many of the spoken forms. chronologia replaces this library, so new code can call it directly.
+- [chronologia](https://github.com/TigreGotico/chronologia) reads the dates, times and durations for this library. `chronologia.spoken` writes many of the spoken forms.
 - [ovos-number-parser](https://github.com/OpenVoiceOS/ovos-number-parser) supplies number words to the writers. [numtag](https://github.com/TigreGotico/numtag) replaces it.
 
 ## License

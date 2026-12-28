@@ -1,5 +1,17 @@
 # Changelog
 
+## [22.0.6a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.6a1) (2026-12-28)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.5a2...22.0.6a1)
+
+**Closed issues:**
+
+- pl: nice\_duration uses the wrong plural after 20 and 21 \(«dwadzieścia minuty»\) [\#790](https://github.com/OpenVoiceOS/ovos-date-parser/issues/790)
+
+**Merged pull requests:**
+
+- fix\(pl\): use Polish plural forms and feminine numerals in spoken durations [\#845](https://github.com/OpenVoiceOS/ovos-date-parser/pull/845) ([Debykyl88](https://github.com/Debykyl88))
+
 ## [22.0.5a2](https://github.com/OpenVoiceOS/ovos-date-parser/tree/22.0.5a2) (2026-12-28)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/22.0.5a1...22.0.5a2)
@@ -393,10 +405,6 @@
 ## [0.45.1a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.1a1) (2026-12-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-date-parser/compare/0.45.0a1...0.45.1a1)
-
-**Merged pull requests:**
-
-- fix: refuse every chronologia Reason in the readers [\#738](https://github.com/OpenVoiceOS/ovos-date-parser/pull/738) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.45.0a1](https://github.com/OpenVoiceOS/ovos-date-parser/tree/0.45.0a1) (2026-12-04)
 

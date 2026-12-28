@@ -173,15 +173,13 @@ True
 >>> from chronologia.spoken import spoken_date, spoken_date_time
 >>> spoken_date("en", day=12, month=3, year=2024, weekday=1)
 'Tuesday March twelfth twenty twenty-four'
->>> spoken_date("en", day=12, month=3, year=2026, now=anchor.date())
-'tomorrow'
 >>> spoken_date_time("en", 14, 30, day=12, month=3, year=2024, clock="12h", style="phrase")
 'March twelfth twenty twenty-four at half past two'
 
 ```
 
 - The functions take numbers, not a `datetime`. `weekday` is `dt.weekday()`, 0 for Monday.
-- The argument `now=` gives only the words for yesterday, today and tomorrow. `nice_date` also drops the month and the year that the two dates share. Leave those parts out of the call.
+- `spoken_date("en", day=12, month=3, year=2026, now=anchor.date())` gives "tomorrow". The argument `now` gives only the words for yesterday, today and tomorrow. `nice_date` also drops the month and the year that the two dates share. Leave those parts out of the call.
 - The letter case and the punctuation differ: `nice_date` gives "tuesday, march twelfth, twenty twenty four".
 
 ## One part of a date

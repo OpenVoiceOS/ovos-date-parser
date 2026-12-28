@@ -13,7 +13,11 @@ before a remainder, a round number takes the ordinal ("tysiąc dziewięćsetny",
 
 The other shapes keep the legacy text, because no source rules them: the
 hour 0 with "po północy", the 12-hour digits, 23:30 and 23:45, no day period,
-the nominative day of a date without "roku", and the duration forms.
+and the nominative day of a date without "roku".
+
+The duration forms follow Unicode CLDR 49: the Polish cardinal rules in
+common/supplemental/plurals.xml, the long units in common/main/pl.xml and
+the feminine cardinals in common/rbnf/pl.xml.
 """
 from datetime import datetime
 
@@ -174,19 +178,22 @@ def test_date_keeps_the_nominative_day(tag):
 
 @pytest.mark.parametrize("seconds, text", [
     (1, "jedna sekunda"),
-    (2, "dwa sekundy"),
+    (2, "dwie sekundy"),
     (5, "pięć sekund"),
     (12, "dwanaście sekund"),
     (20, "dwadzieścia sekund"),
-    (21, "dwadzieścia jeden sekundy"),
+    (21, "dwadzieścia jeden sekund"),
     (24, "dwadzieścia cztery sekundy"),
     (60, "jedna minuta"),
     (14 * 60, "czternaście minut"),
-    (20 * 60, "dwadzieścia minuty"),
-    (22 * 60, "dwadzieścia dwa minuty"),
+    (20 * 60, "dwadzieścia minut"),
+    (21 * 60, "dwadzieścia jeden minut"),
+    (22 * 60, "dwadzieścia dwie minuty"),
     (3600, "jedna godzina"),
     (13 * 3600, "trzynaście godzin"),
-    (20 * 3600, "dwadzieścia godziny"),
+    (20 * 3600, "dwadzieścia godzin"),
+    (21 * 3600, "dwadzieścia jeden godzin"),
+    (22 * 3600, "dwadzieścia dwie godziny"),
     (86400, "jeden dzień"),
     (2 * 86400 + 3661,
      "dwa dni jedna godzina jedna minuta jedna sekunda"),
@@ -198,5 +205,5 @@ def test_date_keeps_the_nominative_day(tag):
     (59.7, "pięćdziesiąt dziewięć sekund"),
     (3599.9, "pięćdziesiąt dziewięć minut pięćdziesiąt dziewięć sekund"),
 ])
-def test_duration_keeps_the_legacy_forms(seconds, text):
+def test_duration(seconds, text):
     assert nice_duration(seconds, "pl") == text

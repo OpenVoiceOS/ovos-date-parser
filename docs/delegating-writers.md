@@ -556,6 +556,13 @@ A tag of the language `pl` reads as `pl-PL`. These rules set the text:
   in a date the genitive, without "roku". PWN Poradnia 22882: "trzydziesty
   czerwca dwa tysiące dwudziestego trzeciego roku", and "roku" is read only
   when it is written.
+- `nice_duration` uses the Polish [cardinal rules](https://github.com/unicode-org/cldr/blob/release-49/common/supplemental/plurals.xml#L163-L168)
+  and [long unit forms](https://github.com/unicode-org/cldr/blob/release-49/common/main/pl.xml#L9587-L9732)
+  from Unicode CLDR 49. Only 1 takes the singular. Counts ending in 2–4
+  except 12–14 take the `few` form. All remaining whole counts, including
+  20 and 21, take `many`. Hours, minutes and seconds use the
+  [feminine numerals](https://github.com/unicode-org/cldr/blob/release-49/common/rbnf/pl.xml#L81-L104)
+  "jedna" for 1 and "dwie" for 2, including the final 2 in 22.
 
 These shapes keep the legacy text:
 
@@ -571,9 +578,6 @@ These shapes keep the legacy text:
   for "Który dziś jest?" and the genitive for "Kiedy?", and ranks neither.
 - "p.n.e." after a BC year. A year outside 1 to 9999 takes the ordinal of
   ovos-number-parser.
-- `nice_duration` reads `duration_plural_rule` and `duration_plural_forms`
-  of `res/pl/date_words.json`, and the count 1 of an hour, a minute or a
-  second is "jedna".
 - `speech=False` reads `res/display_time.json`.
 
 ## Russian

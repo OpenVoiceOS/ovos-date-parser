@@ -11,10 +11,10 @@ see: api.md, helpers.md, ../README.md
 This page gives the [chronologia](https://github.com/TigreGotico/chronologia) call for each public function of this package. The package is deprecated: it gets no new languages and no fixes. For numbers, use [numtag](https://github.com/TigreGotico/numtag).
 
 ```bash
-uv pip install --prerelease=allow "chronologia>=0.86.5a1"
+uv pip install --prerelease=allow "chronologia>=0.87.0a1"
 ```
 
-The examples on this page run with chronologia 0.86.5a1 and later.
+The examples on this page run with chronologia 0.87.0a1 and later.
 
 chronologia has two writers. `chronologia.spoken` gives the words that a person says. `chronologia.written` gives digits and names for a screen.
 
@@ -283,7 +283,7 @@ A language or a form with no data raises `chronologia.spoken.UnsupportedForm`, a
 ```
 
 - `chronologia.spoken.spoken_date_time` raises in about half of the languages that this package writes. Then join the date and the time in the sentence of the caller.
-- `spoken_time` with `style="phrase"` raises in `uk` for some times. Use `clock="24h"` there.
+- `spoken_time` with `style="phrase"` raises in `uk`. `clock="12h", style="digits", period=True` gives the text of this package.
 - Bosnian (`bs`) has a written form and no spoken form.
 - `nice_weekday`, `nice_month` and `nice_day` give English names for a language with no data. chronologia raises `UnsupportedForm`.
 
@@ -294,7 +294,7 @@ Pin the alpha that has the function that you call:
 | `chronologia.extract_durations` | `chronologia>=0.67.3a1` |
 | `chronologia.spoken.spoken_duration` | `chronologia>=0.76.0a1` |
 | `chronologia.written` | `chronologia>=0.78.0a1` |
-| The examples on this page | `chronologia>=0.86.5a1` |
+| The examples on this page | `chronologia>=0.87.0a1` |
 
 ## No replacement
 

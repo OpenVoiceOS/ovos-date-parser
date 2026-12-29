@@ -11,10 +11,10 @@ see: api.md, helpers.md, ../README.md
 This page gives the [chronologia](https://github.com/TigreGotico/chronologia) call for each public function of this package. The package is deprecated: it gets no new languages and no fixes. For numbers, use [numtag](https://github.com/TigreGotico/numtag).
 
 ```bash
-uv pip install --prerelease=allow "chronologia>=0.88.0a1"
+uv pip install --prerelease=allow "chronologia>=0.90.0a1"
 ```
 
-The examples on this page run with chronologia 0.88.0a1 and later.
+The examples on this page run with chronologia 0.90.0a1 and later.
 
 chronologia has two writers. `chronologia.spoken` gives the words that a person says. `chronologia.written` gives digits and names for a screen.
 
@@ -89,43 +89,43 @@ The anchor of these examples is Wednesday 11 March 2026 at 10:00.
 |---|---|---|
 | A day or a clock time: "tomorrow at 5 pm" | 12 March 17:00 | 12 March 17:00 |
 | A part of a day: "tomorrow morning" | 12 March 09:00, the middle of the span | 12 March 06:00 |
+| A clock time with a length, when its hours are those of a part of a day: "tomorrow at 6 pm for 3 hours" | 12 March 19:30, the middle of the span | 12 March 18:00 |
 | "until", "before": "until friday" | 13 March 00:00, the start of friday | 11 March 10:00, the anchor |
 
-An alarm for a part of a day rings hours too early when it takes the start of the span. This function gives the moment of `extract_datetime`. It cuts the span at midnight, and it gives the anchor when the middle of the span is in the past and the span is not at its end:
+An alarm for a part of a day rings hours too early when it takes the start of the span. `chronologia.moment(span, anchor)` gives the moment of `extract_datetime` for the first two rows of the table. For a clock time with a length, `moment` gives the start, which is the hour that the person said:
 
 ```python
->>> from chronologia import DAY_PARTS
->>> def moment(span, lang, anchor):
-...     start, end = span.start_datetime, span.end_datetime
-...     rows = [part for part in DAY_PARTS.values() if part.lang == lang]
-...     rows = rows or [part for part in DAY_PARTS.values() if part.lang is None]
-...     if (start.time(), end.time()) not in {(part.start, part.end) for part in rows}:
-...         return start
-...     midnight = datetime.combine(start.date() + timedelta(days=1), datetime.min.time())
-...     end = min(end, midnight)
-...     middle = start + (end - start) / 2
-...     return anchor if middle < anchor < end else middle
->>> for text in ("tomorrow at 5 pm", "tomorrow morning", "tonight"):
+>>> from chronologia import moment
+>>> for text in ("tomorrow at 5 pm", "tomorrow at noon", "tomorrow at 6 pm for 3 hours", "tomorrow morning", "tonight"):
 ...     span = extract_timespan(text, "en", anchor).span
-...     print(text, span.start_datetime.time(), moment(span, "en", anchor).time())
+...     print(text, span.start_datetime.time(), moment(span, anchor).time())
 tomorrow at 5 pm 17:00:00 17:00:00
+tomorrow at noon 12:00:00 12:00:00
+tomorrow at 6 pm for 3 hours 18:00:00 18:00:00
 tomorrow morning 06:00:00 09:00:00
 tonight 21:00:00 22:30:00
 
 ```
 
-`lang` is a language code with no region, and the anchor has no time zone here. Call the function only when `start_datetime` is not `None`.
+Pass the anchor that `extract_timespan` got. The answer has no time zone. It is `None` for a year that `datetime` does not have, such as "44 BC".
 
-For "until friday", the span is the time from the anchor to the end of friday. Read the date without the word "until" to get its start:
+For "until friday", the span is the time from the anchor to the end of friday, so `moment` gives the anchor. Read the date without the word "until" or "before", and call `moment` on that span:
 
 ```python
 >>> until = extract_timespan("until friday", "en", anchor).span
 >>> until.start_datetime, until.end_datetime
 (datetime.datetime(2026, 3, 11, 10, 0), datetime.datetime(2026, 3, 14, 0, 0))
->>> extract_timespan("friday", "en", anchor).span.start_datetime
-datetime.datetime(2026, 3, 13, 0, 0)
+>>> moment(until, anchor) == anchor
+True
+>>> for text in ("friday", "tonight", "tomorrow morning"):
+...     print(text, moment(extract_timespan(text, "en", anchor).span, anchor))
+friday 2026-03-13 00:00:00
+tonight 2026-03-11 22:30:00
+tomorrow morning 2026-03-12 09:00:00
 
 ```
+
+So "until tonight" is 22:30 and "before tomorrow morning" is 09:00, as `extract_datetime` gives them.
 
 ## Read each date with its position
 
@@ -221,7 +221,7 @@ True
 | `speech=False, use_ampm=True` | `chronologia.written.written_time` with `clock="12h"`. The marker is that of the language: es "2:30 p. m." |
 
 - Always pass `clock`. The default of `spoken_time` is `"24h"`, and the default of `written_time` is the clock of the language.
-- "noon" and "midnight" need `period=True`. Without it, both are "twelve o'clock". `period=True` gives the two words of this package in `bg`, `bs`, `cs`, `en`, `et`, `fa`, `fi`, `hr`, `hu`, `id`, `ms`, `ru`, `sk`, `sl` and `tr`. It gives only midnight in `ar`, `de`, `nb`, `nl`, `nn` and `sv`, and only noon in `da`. There, noon in `ar`, `nb`, `nn` and `sv` and midnight in `da` are "twelve" with the part of the day. At other hours `period=True` adds the part of the day, so pass it for 0:00 and 12:00 only.
+- "noon" and "midnight" need `period=True`. Without it, both are "twelve o'clock". `period=True` gives the two words of this package in `bg`, `bs`, `cs`, `en`, `et`, `fa`, `fi`, `hr`, `hu`, `id`, `ms`, `ru`, `sk`, `sl` and `tr`. It gives only midnight in `ar`, `de`, `nb`, `nl`, `nn`, `pl` and `sv`, and only noon in `da`. There, noon in `ar`, `nb`, `nn` and `sv` and midnight in `da` are "twelve" with the part of the day. At other hours `period=True` adds the part of the day, so pass it for 0:00 and 12:00 only.
 - The words of a phrase differ in most languages: 0:05 is "five past twelve", and this package gives "twelve oh five".
 - `spoken_time` gives the time with no article: es "dos y media", and this package gives "las dos y media". `standalone=True` gives the form that stands alone, and `at=True` gives the form after "at".
 
@@ -365,7 +365,7 @@ Pin the alpha that has the function that you call. Later alphas add languages to
 | `chronologia.extract_durations` | `chronologia>=0.67.3a1` |
 | `chronologia.spoken.spoken_duration` | `chronologia>=0.67.3a1` |
 | `chronologia.written` | `chronologia>=0.75.0a1` |
-| The examples on this page | `chronologia>=0.88.0a1` |
+| `chronologia.moment` and the examples on this page | `chronologia>=0.90.0a1` |
 
 ## No replacement
 

@@ -72,7 +72,8 @@ def test_a_module_holds_the_objects_of_chronologia(name):
 
 DAYS_AND_CLOCKS = {
     "en": ["tomorrow", "yesterday", "next monday", "on the 5th of may", "tomorrow at 5 pm", "at 7", "in two hours",
-           "in three days", "christmas", "next week", "march 2027", "this weekend"],
+           "in three days", "christmas", "next week", "march 2027", "this weekend", "at noon", "at midnight", "noon", "midnight",
+           "tomorrow at noon", "tomorrow at midnight", "tomorrow at 5 pm for 3 hours"],
     "fr": ["demain", "hier", "lundi prochain", "le 5 mai", "demain à 17 heures", "dans deux heures", "dans trois jours",
            "noël", "la semaine prochaine", "vendredi", "aujourd'hui"],
     "es": ["mañana", "ayer", "el próximo lunes", "el 5 de mayo", "mañana a las 5 de la tarde", "en dos horas",
@@ -95,7 +96,8 @@ UNTIL = {
     "en": [("until friday", "friday"), ("until easter", "easter"), ("until tomorrow", "tomorrow"),
            ("until may", "may"), ("until next week", "next week"), ("until 5 pm", "5 pm"),
            ("until tomorrow at 5 pm", "tomorrow at 5 pm"), ("until the 5th of may", "the 5th of may"),
-           ("before christmas", "christmas"), ("before friday", "friday")],
+           ("before christmas", "christmas"), ("before friday", "friday"),
+           ("until tonight", "tonight"), ("before tomorrow morning", "tomorrow morning")],
     "de": [("bis freitag", "freitag"), ("bis morgen", "morgen"), ("bis 17 uhr", "17 uhr"),
            ("bis zum 5. mai", "5. mai"), ("bis montag", "montag"), ("bis sonntag", "sonntag"),
            ("bis samstag", "samstag"), ("bis dienstag", "dienstag"), ("bis 18 uhr", "18 uhr"), ("bis mai", "mai")],
@@ -116,26 +118,44 @@ def test_a_day_or_a_clock_time_starts_at_the_same_moment(lang, phrase, page):
     found = extract_timespan(phrase, lang, ANCHOR, refuse=EVERY_KIND)
     start = found.span.start_datetime
     assert ovos_date_parser.extract_datetime(phrase, lang, ANCHOR) == [start, found.remainder]
-    assert page["moment"](found.span, lang, ANCHOR) == start
+    assert page["moment"](found.span, ANCHOR) == start
     assert ovos_date_parser.extract_datetime(phrase, lang, LISBON)[0] == start.replace(tzinfo=LISBON.tzinfo)
 
 
 @pytest.mark.parametrize("hour", [10, 23])
 @pytest.mark.parametrize("lang,phrase", pairs(PARTS_OF_A_DAY))
-def test_a_part_of_a_day_needs_the_function_of_the_page(lang, phrase, hour, page):
+def test_a_part_of_a_day_needs_moment(lang, phrase, hour, page):
     anchor = ANCHOR.replace(hour=hour)
     span = extract_timespan(phrase, lang, anchor, refuse=EVERY_KIND).span
     old = ovos_date_parser.extract_datetime(phrase, lang, anchor)[0]
-    assert old == page["moment"](span, lang, anchor)
+    assert old == page["moment"](span, anchor)
     assert old != span.start_datetime
 
 
 @pytest.mark.parametrize("lang,phrase", pairs(UNTIL))
-def test_until_starts_at_the_anchor(lang, phrase):
+def test_until_starts_at_the_anchor(lang, phrase, page):
     text, date = phrase
-    assert extract_timespan(text, lang, ANCHOR).span.start_datetime == ANCHOR
+    assert page["moment"](extract_timespan(text, lang, ANCHOR).span, ANCHOR) == ANCHOR
     old = ovos_date_parser.extract_datetime(text, lang, ANCHOR)[0]
-    assert old == extract_timespan(date, lang, ANCHOR).span.start_datetime
+    assert old == page["moment"](extract_timespan(date, lang, ANCHOR).span, ANCHOR)
+
+
+def test_the_hours_that_the_page_names():
+    # noon and midnight are clocks; "tonight" is the middle of 21:00 to 24:00
+    # and "tomorrow morning" the middle of 06:00 to 12:00
+    for phrase, day, hour, minute in (("tomorrow at noon", 12, 12, 0), ("until tonight", 11, 22, 30),
+                                      ("before tomorrow morning", 12, 9, 0)):
+        date = re.sub("^(until|before) ", "", phrase)
+        expected = datetime(2026, 3, day, hour, minute)
+        assert ovos_date_parser.extract_datetime(phrase, "en", ANCHOR)[0] == expected
+        assert chronologia.moment(extract_timespan(date, "en", ANCHOR).span, ANCHOR) == expected
+
+
+@pytest.mark.parametrize("phrase,start,middle", [("tomorrow at 6 pm for 3 hours", (18, 0), (19, 30)),
+                                                 ("tomorrow at noon for 6 hours", (12, 0), (15, 0))])
+def test_a_clock_with_the_hours_of_a_part_of_a_day(phrase, start, middle):
+    assert chronologia.moment(extract_timespan(phrase, "en", ANCHOR).span, ANCHOR) == datetime(2026, 3, 12, *start)
+    assert ovos_date_parser.extract_datetime(phrase, "en", ANCHOR)[0] == datetime(2026, 3, 12, *middle)
 
 
 @pytest.mark.parametrize("lang,phrase", pairs(DAYS_AND_CLOCKS))
@@ -171,7 +191,7 @@ BOTH = ["bg", "bs", "cs", "en", "et", "fa", "fi", "hr", "hu", "id", "ms", "ru", 
 
 
 @pytest.mark.parametrize("lang,given,lost", [(lang, [NOON, MIDNIGHT], []) for lang in BOTH]
-                         + [(lang, [MIDNIGHT], []) for lang in ("de", "nl")]
+                         + [(lang, [MIDNIGHT], []) for lang in ("de", "nl", "pl")]
                          + [(lang, [MIDNIGHT], [NOON]) for lang in ("ar", "nb", "nn", "sv")]
                          + [("da", [NOON], [MIDNIGHT])])
 def test_period_gives_noon_and_midnight_back(lang, given, lost):

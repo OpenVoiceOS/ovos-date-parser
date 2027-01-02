@@ -144,8 +144,7 @@ def test_spoken_clock_hours_are_still_read(text, expected):
 @pytest.mark.parametrize("text,expected", [
     ("alle tre e un quarto", datetime(2026, 10, 17, 15, 15)),
     ("alle 3 e un quarto", datetime(2026, 10, 17, 15, 15)),
-    _row("alle tre e tre quarti", datetime(2026, 10, 17, 15, 45),
-         marks=_defect("https://github.com/TigreGotico/chronologia/issues/1032")),
+    ("alle tre e tre quarti", datetime(2026, 10, 17, 15, 45)),
     ("alle tre e venti", datetime(2026, 10, 17, 15, 20)),
     ("alle 3 e venti", datetime(2026, 10, 17, 15, 20)),
     ("alle tre e quindici", datetime(2026, 10, 17, 15, 15)),
@@ -332,9 +331,9 @@ def test_a_single_date_is_unchanged():
 @pytest.mark.parametrize("text,expected", [
     ("il 3 alle 5", datetime(2026, 11, 3, 5)),
     ("il 20 alle 8", datetime(2026, 10, 20, 8)),
-    ("il 3", datetime(2026, 11, 3)),
+    _row("il 3", datetime(2026, 11, 3),
+         marks=_defect("https://github.com/TigreGotico/chronologia/issues/1035")),
 ])
-@_defect("https://github.com/TigreGotico/chronologia/issues/1035")
 def test_il_followed_by_a_number_is_that_day_of_the_month(text, expected):
     assert _dt(text) == expected
 

@@ -1002,10 +1002,9 @@ CLOCK_BEFORE_THE_OFFSET = [
      (datetime(2026, 12, 23, 21, 0), "")),
     ("de-DE", "um 9 Uhr eine Stunde vor Weihnachten",
      (datetime(2026, 12, 25, 8, 0), "")),
-    # chronologia reads "half of two weeks" after a clock as two weeks, so
-    # the holiday is read alone
+    # 0.5 x 2 weeks = 7 days before 25 Dec
     ("en-US", "at 9am half of two weeks before christmas",
-     (datetime(2026, 12, 25, 0, 0), "at 9am half of two weeks before")),
+     (datetime(2026, 12, 18, 9, 0), "")),
     # an offset that does not move the date is no offset
     ("en-US", "0 days before christmas",
      (datetime(2026, 12, 25, 0, 0), "0 days before")),
@@ -1320,17 +1319,15 @@ def test_a_default_time_does_not_replace_a_midnight_that_was_said(
     assert tuple(got) == (expected, "")
 
 
-@pytest.mark.parametrize("utterance,expected,remainder", [
-    ("easter at 25:00", datetime(2027, 3, 28, 0, 0), "at 25:00"),
-    ("good friday at 9am tomorrow", datetime(2027, 3, 26, 0, 0),
-     "at 9am tomorrow"),
-])
-def test_a_clock_chronologia_did_not_apply_stays_in_the_remainder(
-        utterance, expected, remainder):
-    """chronologia names a clock_time match in both phrases and leaves its
-    words in its own remainder; the words are not cut from ours either."""
-    assert extract_holiday_span(utterance, "en-US", REF) == (expected,
-                                                             remainder)
+def test_an_hour_that_does_not_exist_stays_in_the_remainder():
+    assert extract_holiday_span("easter at 25:00", "en-US", REF) == (
+        datetime(2027, 3, 28), "at 25:00")
+
+
+def test_a_holiday_takes_the_clock_beside_it_and_not_the_next_day():
+    """Two days that do not fit are two events: the clock stays with the first."""
+    assert extract_holiday_span("good friday at 9am tomorrow", "en-US", REF) == (
+        datetime(2027, 3, 26, 9), "tomorrow")
 
 
 def test_a_default_time_still_fills_a_holiday_with_no_time():
@@ -1395,9 +1392,8 @@ WEEKDAY_OUTSIDE_THE_HOLIDAY_PHRASES = [
 ]
 
 
-@pytest.mark.parametrize("utterance,expected", _known_defects(
-    WEEKDAY_OUTSIDE_THE_HOLIDAY_PHRASES,
-    {"good friday plans, remind me friday": "https://github.com/TigreGotico/chronologia/issues/1035"}))
+@pytest.mark.parametrize("utterance,expected",
+                         WEEKDAY_OUTSIDE_THE_HOLIDAY_PHRASES)
 def test_a_weekday_outside_the_holiday_phrase_keeps_the_engine_answer(
         utterance, expected):
     got = extract_datetime(utterance, "en-US", REF)

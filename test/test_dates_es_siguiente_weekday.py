@@ -341,8 +341,7 @@ def _xfail(issue):
     # the middle of the CLDR es morning band 06:00-12:00, on Sunday 18
     pytest.param("cada mañana", datetime(2026, 10, 18, 9),
                  marks=_xfail("https://github.com/TigreGotico/chronologia/issues/1034")),
-    pytest.param("la mañana de mañana", datetime(2026, 10, 18, 9),
-                 marks=_xfail("https://github.com/TigreGotico/chronologia/issues/1033")),
+    pytest.param("la mañana de mañana", datetime(2026, 10, 18, 9)),
     # mid-morning is the middle of the same band; 09:00 has passed on
     # Saturday, so it is Sunday 18 (class 3)
     pytest.param("a media mañana", datetime(2026, 10, 18, 9),

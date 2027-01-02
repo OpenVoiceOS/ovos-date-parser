@@ -320,14 +320,10 @@ class TestExtractDuration(unittest.TestCase):
         "2017-06-27 22:45:00", "erinnere mich"),
     pytest.param(
         "was ist das Wetter am freitag morgen",
-        "2017-06-30 07:30:00", "was ist das Wetter",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1033")),
+        "2017-06-30 07:30:00", "was ist das Wetter"),
     pytest.param(
         "starte die invasion um 3:45 pm am Donnerstag",
-        "2017-06-29 15:45:00", "starte die invasion",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
+        "2017-06-29 15:45:00", "starte die invasion"),
     pytest.param(
         "am montag bestelle kuchen von der bäckerei",
         "2017-07-03 00:00:00", "bestelle kuchen von der bäckerei"),
@@ -338,14 +334,10 @@ class TestExtractDuration(unittest.TestCase):
             strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1034")),
     pytest.param(
         "skype mama um 12:45 pm nächsten Donnerstag",
-        "2017-06-29 12:45:00", "skype mama",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
+        "2017-06-29 12:45:00", "skype mama"),
     pytest.param(
         "wie ist das Wetter nächsten Freitag morgen",
-        "2017-06-30 07:30:00", "wie ist das Wetter",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1033")),
+        "2017-06-30 07:30:00", "wie ist das Wetter"),
     pytest.param(
         "erinnere mich mama anzurufen am dritten august",
         "2017-08-03 00:00:00", "erinnere mich mama anzurufen"),
@@ -383,9 +375,7 @@ class TestExtractDuration(unittest.TestCase):
         "2017-06-28 11:00:00", "wie ist das wetter"),
     pytest.param(
         "Mache einen Termin um 12:45 pm nächsten donnerstag",
-        "2017-06-29 12:45:00", "Mache einen Termin",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
+        "2017-06-29 12:45:00", "Mache einen Termin"),
     pytest.param(
         "wie ist das wetter an diesem donnerstag?",
         "2017-06-29 00:00:00", "wie ist das wetter"),

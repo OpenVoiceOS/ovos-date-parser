@@ -161,9 +161,7 @@ class TestNormalize(unittest.TestCase):
                  marks=pytest.mark.xfail(
                      strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
     pytest.param('truca a la mare les 10:45 pm',
-                 "2017-06-27 22:45:00", 'truca a la mare',
-                 marks=pytest.mark.xfail(
-                     strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
+                 "2017-06-27 22:45:00", 'truca a la mare'),
     pytest.param('Toca satanic black metal 2 dies per a aquest divendres',
                  "2017-07-02 00:00:00", 'Toca satanic black metal',
                  marks=pytest.mark.xfail(
@@ -173,13 +171,9 @@ class TestNormalize(unittest.TestCase):
                  marks=pytest.mark.xfail(
                      strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1034")),
     pytest.param('Começa la invasió a les 3:45 pm de dijous',
-                 "2017-06-29 15:45:00", 'Começa la invasió',
-                 marks=pytest.mark.xfail(
-                     strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
+                 "2017-06-29 15:45:00", 'Começa la invasió'),
     pytest.param('Truca per Skype a la mare pròxim dijous a les 12:45 pm',
-                 "2017-06-29 12:45:00", 'Truca per Skype a la mare',
-                 marks=pytest.mark.xfail(
-                     strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
+                 "2017-06-29 12:45:00", 'Truca per Skype a la mare'),
     pytest.param('quin temps fa aquest divendres a mitja nit?',
                  "2017-06-30 00:00:00", 'quin temps fa',
                  marks=pytest.mark.xfail(

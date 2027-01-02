@@ -34,7 +34,6 @@ def _rows(rows, defects):
 # left over.
 _AFTER_DEFECTS = {}
 _INSIDE_DEFECTS = {
-    "lembra-me no dia 3 dez. obrigado": "https://github.com/TigreGotico/chronologia/issues/992",
     "erinnere mich um 8.30 uhr danke": "https://github.com/TigreGotico/chronologia/issues/1032",
 }
 _EXACT_DEFECTS = {}

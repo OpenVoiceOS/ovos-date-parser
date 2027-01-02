@@ -157,8 +157,6 @@ class TestMonthThenSpelledOrdinal(unittest.TestCase):
     def test_compound_ordinal(self):
         self.assertEqual(parse("march twenty-first")[0], at(2027, 3, 21))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1034")
     def test_with_article(self):
         self.assertEqual(parse("july the fourth")[0], at(2027, 7, 4))
 
@@ -173,7 +171,6 @@ class TestMonthThenSpelledOrdinal(unittest.TestCase):
     def test_month_alone_keeps_its_first_day(self):
         self.assertEqual(parse("july")[0], at(2027, 7, 1))
 
-    @pytest.mark.xfail(strict=True, reason=MODAL_MAY)
     def test_modal_may_is_not_read_as_a_day(self):
         # "may" after a subject is the modal verb, so no date is said
         # (Merriam-Webster, "may", verb)

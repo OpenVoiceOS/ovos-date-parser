@@ -227,15 +227,9 @@ ANCHOR = datetime(2017, 6, 27, 13, 4, tzinfo=default_timezone())
                  "آب و هوا چطوره"),
     # the middle of the 12:00-19:00 afternoon band
     pytest.param("هوای امروز بعد از ظهر چطوره؟", "2017-06-27 15:30:00",
-                 "هوای چطوره",
-                 marks=pytest.mark.xfail(
-                     strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
-    pytest.param("امروز بعد از ظهر", "2017-06-27 15:30:00", "",
-                 marks=pytest.mark.xfail(
-                     strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
-    pytest.param("فردا بعد از ظهر", "2017-06-28 15:30:00", "",
-                 marks=pytest.mark.xfail(
-                     strict=True, reason="https://github.com/TigreGotico/chronologia/issues/992")),
+                 "هوای چطوره"),
+    pytest.param("امروز بعد از ظهر", "2017-06-27 15:30:00", ""),
+    pytest.param("فردا بعد از ظهر", "2017-06-28 15:30:00", ""),
     pytest.param("ساعت ۱۴:۳۰", "2017-06-27 14:30:00", ""),
 ])
 def test_extractdatetime_open_fa(text, expected, remainder):

@@ -246,9 +246,7 @@ class TestParsingNatural(unittest.TestCase):
             strict=True, reason="https://github.com/TigreGotico/chronologia/issues/996")),
     pytest.param(
         "plan een afspraak in voor donderdagmiddag",
-        "2017-06-29 15:00:00", "plan een afspraak in voor",
-        marks=pytest.mark.xfail(
-            strict=True, reason="https://github.com/TigreGotico/chronologia/issues/1033")),
+        "2017-06-29 15:00:00", "plan een afspraak in voor"),
 ])
 def test_extractdatetime_nl_gaps(text, expected_date, expected_leftover):
     extracted, leftover = extract_datetime(text, lang="nl",

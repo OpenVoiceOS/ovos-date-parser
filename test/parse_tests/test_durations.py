@@ -94,7 +94,8 @@ class TestExtractDurationEu(unittest.TestCase):
 
     def test_calendar_units(self):
         duration, _ = extract_duration("bi hilabete", "eu")
-        self.assertAlmostEqual(duration.days, 61, delta=1)
+        # two months have 59 to 62 days
+        self.assertTrue(59 <= duration.days <= 62)
         duration, _ = extract_duration("hiru urte", "eu")
         self.assertAlmostEqual(duration.days, 1096, delta=2)
 
@@ -124,7 +125,8 @@ class TestExtractDurationHu(unittest.TestCase):
 
     def test_calendar_units(self):
         duration, _ = extract_duration("két hónap", "hu")
-        self.assertAlmostEqual(duration.days, 61, delta=1)
+        # two months have 59 to 62 days
+        self.assertTrue(59 <= duration.days <= 62)
         duration, _ = extract_duration("egy év", "hu")
         self.assertAlmostEqual(duration.days, 365, delta=1)
 

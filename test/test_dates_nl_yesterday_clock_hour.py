@@ -53,8 +53,6 @@ class TestJoinedDayParts(unittest.TestCase):
         # the middle of the nl evening band, 18:00 to 24:00 (ruling 10)
         self.assertEqual(_dt("gisteravond"), datetime(2026, 10, 16, 21))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1033")
     def test_yesterday_afternoon(self):
         self.assertEqual(_dt("gistermiddag"), datetime(2026, 10, 16, 15))
 
@@ -298,15 +296,11 @@ class TestPartOfDayStaysInItsClause(unittest.TestCase):
         self.assertEqual(_dt("vanavond kan ik niet, morgen om 10"),
                          datetime(2026, 10, 18, 10))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/992")
     def test_day_in_front_of_the_hour_decides_the_date(self):
         self.assertEqual(
             _dt("ik was gisteravond moe, herinner me morgen om 7 aan de afspraak"),
             datetime(2026, 10, 18, 7))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/992")
     def test_day_in_front_of_the_hour_decides_the_date_end_of_text(self):
         self.assertEqual(_dt("ik heb gisteravond gegeten, kom morgen om 9"),
                          datetime(2026, 10, 18, 9))

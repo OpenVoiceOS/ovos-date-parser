@@ -207,8 +207,6 @@ class TestYesterdayWords(unittest.TestCase):
         self.assertEqual(extract("gestern um 17 uhr")[0],
                          dt(2117, 9, 2, 17, 0))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="https://github.com/TigreGotico/chronologia/issues/1033")
     def test_morgen_still_tomorrow_and_morning(self):
         # "morgen" is tomorrow and "am morgen" is in the morning; the morning
         # has passed at the 13:30 anchor, so "am morgen" is the next morning,
